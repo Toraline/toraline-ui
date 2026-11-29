@@ -973,7 +973,7 @@ Um diálogo acima da página, para uma tarefa que precisa de toda a atenção. O
 - Foco: quando o diálogo abre, o foco vai para o elemento dentro dele que tem o atributo `data-overlay-autofocus`, ou para o próprio diálogo. Quando ele fecha, o foco volta para o elemento que o tinha antes, por exemplo o botão que o abriu. Quando esse elemento não está mais na página, o foco vai para o elemento de `fallbackFocus`.
 - Teclado: Tab e Shift+Tab ficam dentro do diálogo; depois do último elemento vem o primeiro. Escape fecha o diálogo. Com vários overlays abertos, Escape fecha só o mais novo.
 - Ponteiro: um clique na camada escura fecha o diálogo. Um clique que começa dentro do diálogo e termina na camada escura (a pessoa seleciona texto) não fecha. A página atrás não rola.
-- Leitor de tela: o diálogo tem `role="dialog"`, `aria-modal="true"` e `aria-labelledby` com o id do título dele.
+- Leitor de tela: o diálogo tem `role="dialog"`, `aria-modal="true"` e `aria-labelledby` com o id do título dele. Enquanto ele está aberto, o resto da página tem o atributo `inert`: um leitor de tela pula essa parte, e ela não recebe foco nem clique. Um elemento adicionado ao `<body>` depois que o diálogo abriu continua usável, por exemplo o menu de um ActionMenu dentro do diálogo. Um elemento que o próprio app deixou inerte continua inerte depois que o diálogo fecha.
 - Em uma tela com menos de 768 pixels de largura o diálogo é uma folha na parte de baixo da tela, com no máximo 92% da altura dela.
 - Elemento principal: o `<div role="dialog">`. `className`, todas as outras props e `ref` vão para ele. Esta é uma exceção a "className vai no elemento mais externo": o elemento mais externo é a camada escura. As partes têm `data-slot`: `backdrop`, `handle`, `header`, `title`, `actions`, `body`.
 - O diálogo é renderizado em `<body>` (um portal), então ele não renderiza nada no servidor.
@@ -1059,7 +1059,7 @@ A pergunta que a pessoa recebe antes de algo que ela digitou ser perdido. A bibl
 - Foco: o foco vai para o botão que continua a edição, a escolha segura. Quando a pergunta fecha, o foco volta para o elemento que o tinha antes.
 - Teclado: Tab e Shift+Tab ficam dentro da pergunta. Escape significa "continuar editando".
 - Ponteiro: um clique na camada escura não faz nada. A pessoa precisa escolher.
-- Leitor de tela: `role="alertdialog"`, `aria-modal="true"`, `aria-labelledby` (o título) e `aria-describedby` (a descrição).
+- Leitor de tela: `role="alertdialog"`, `aria-modal="true"`, `aria-labelledby` (o título) e `aria-describedby` (a descrição). Enquanto ela está aberta, o resto da página tem o atributo `inert`, inclusive um Modal ou um Drawer embaixo da pergunta.
 - `className`, todas as outras props e `ref` vão para o `<div role="alertdialog">`. As partes têm `data-slot`: `backdrop`, `title`, `description`, `buttons`.
 - Em um Modal ou um Drawer com `discardConfirmation`:
   - Uma pessoa que digitou em um campo dentro dele (um evento `input` ou `change`) e não enviou o formulário (um evento `submit`) recebe a pergunta antes de ele fechar: o botão com o xis, Escape, ou a camada escura do Modal.

@@ -12,6 +12,13 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-02 - The page behind a Modal is inert (OPS-30)
+- Context: an accessibility review found that while a Modal, a DeleteOverlay or a DiscardConfirmation is open, a screen reader can still read and use the page behind it. Only `aria-modal="true"` said that the page is covered.
+- Decision: `shared/overlay/inert-page.ts` keeps one list of the open overlays that cover the page. When one opens, it records the other children of `<body>`. Only what was behind the newest one gets the attribute `inert`; when an overlay closes, the list is computed again, so the overlays can close in any order. `useOverlayLayer` calls it for an overlay with `containFocus` (not Drawer), and makes the page usable again before the focus goes back to the element that had it, because an inert element cannot get the focus. For the same reason the fallback of a Modal (`fallbackFocus`) moved from an effect of Modal into the same cleanup of `useOverlayLayer`: the effects of a component are cleaned up in the order they are declared, so the effect of Modal ran while the page was still inert, and the focus went to `<body>`. An element that the app made inert itself is never changed.
+- Why: a menu of an ActionMenu or the panel of a DataGrid filter inside a Modal is rendered at the end of `<body>`, after the Modal opened. It is not recorded, so it stays usable.
+- Alternatives: the native `<dialog>` element with `showModal()` (the browser makes everything outside the dialog inert, so a menu rendered in `<body>` from inside the dialog would be inert too, and every such panel would have to move inside the dialog). `aria-hidden="true"` on the page (hides it from a screen reader only, the page can still get the focus and clicks).
+- Decided by: agent, to be confirmed in review
+
 ## 2026-12-01 - The pull request template, with the same headings in every repository (OPS-31)
 - Decision: `.github/pull_request_template.md` has four headings: Tickets (one line per ticket, `- OPS-6, for #39: <title>`, never a closing keyword), Changes, How to test, Notes (only when needed). A comment at the top says the title format: the ticket the branch belongs to, in the ticket's own format. The skill `/open-pr` reads the template when it exists, so a pull request it opens has these headings.
 - Decision: the same file goes to the boilerplate repository `monorepo-boilerplate`, in a pull request of its own, replacing its five headings ("What a person sees that is different", "What changed in the code", "How to check it", "The checks that were run", "Ticket"). The next repository made from it, and the next update of the other repositories, get the same file.

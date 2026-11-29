@@ -224,6 +224,68 @@ describe("Modal", () => {
     expect(onCloseFirst).toHaveBeenCalledTimes(1);
   });
 
+  test("while it is open, the page behind is inert; when it closes, the page is usable and gets the focus back", async () => {
+    const { container } = render(<Page />);
+    const user = await openModal();
+    expect(container.hasAttribute("inert")).toBe(true);
+    const backdrop = getDialog().parentElement as HTMLElement;
+    expect(backdrop.hasAttribute("inert")).toBe(false);
+
+    await user.keyboard("{Escape}");
+    expect(queryDialog()).toBeNull();
+    expect(container.hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(getOpener());
+  });
+
+  test("an element added to <body> after the dialog opened stays usable, for example the menu of an ActionMenu", async () => {
+    render(<Page />);
+    await openModal();
+    const menuLayer = document.createElement("div");
+    document.body.append(menuLayer);
+    expect(menuLayer.hasAttribute("inert")).toBe(false);
+    menuLayer.remove();
+  });
+
+  test("an element that the app made inert stays inert after the dialog closes", async () => {
+    const appLayer = document.createElement("div");
+    appLayer.setAttribute("inert", "");
+    document.body.append(appLayer);
+    render(<Page />);
+    const user = await openModal();
+    await user.keyboard("{Escape}");
+    expect(appLayer.hasAttribute("inert")).toBe(true);
+    appLayer.remove();
+  });
+
+  test("with two dialogs open, the page stays inert until the last one closes, in any order", () => {
+    const { container, rerender } = render(
+      <>
+        <Modal title="Product" onClose={() => undefined}>
+          The product
+        </Modal>
+        <Modal title="Recipe" onClose={() => undefined}>
+          The recipe
+        </Modal>
+      </>,
+    );
+    const firstBackdrop = screen.getByRole("dialog", { name: "Product" }).parentElement as HTMLElement;
+    const secondBackdrop = screen.getByRole("dialog", { name: "Recipe" }).parentElement as HTMLElement;
+    // The newest dialog covers the first one.
+    expect(firstBackdrop.hasAttribute("inert")).toBe(true);
+    expect(secondBackdrop.hasAttribute("inert")).toBe(false);
+
+    // The first one closes before the newest.
+    rerender(
+      <Modal title="Recipe" onClose={() => undefined}>
+        The recipe
+      </Modal>,
+    );
+    expect(container.hasAttribute("inert")).toBe(true);
+
+    rerender(<></>);
+    expect(container.hasAttribute("inert")).toBe(false);
+  });
+
   test("a click on the dark layer closes the dialog; a click inside does not", async () => {
     render(<Page />);
     const user = await openModal();
@@ -395,6 +457,22 @@ describe("Modal", () => {
       expect(queryDialog()).toBeNull();
       expect(screen.queryByRole("button", { name: "New client" })).toBeNull();
       expect(document.activeElement).toBe(screen.getByRole("button", { name: "Fallback" }));
+    });
+
+    test("fallbackFocus gets the focus after the page behind is no longer inert", async () => {
+      render(<PageWithOpen removeOpener />);
+      const user = userEvent.setup();
+      await user.click(getOpener());
+      const fallback = screen.getByRole("button", { name: "Fallback" });
+      // A browser does not move the focus to an inert element; jsdom does, so the test looks at the page when the focus comes.
+      let wasInertOnFocus: boolean | undefined;
+      fallback.addEventListener("focus", () => {
+        wasInertOnFocus = fallback.closest("[inert]") !== null;
+      });
+      expect(fallback.closest("[inert]")).not.toBeNull();
+      await user.click(screen.getByRole("button", { name: "Delete" }));
+      expect(document.activeElement).toBe(fallback);
+      expect(wasInertOnFocus).toBe(false);
     });
 
     test("fallbackFocus is not used while the button that opened the dialog is on the page", async () => {

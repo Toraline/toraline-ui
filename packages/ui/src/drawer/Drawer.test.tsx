@@ -162,8 +162,10 @@ describe("Drawer", () => {
   });
 
   test("the page next to the panel can still be clicked, and keeps the focus it gets", async () => {
-    render(<Page />);
+    const { container } = render(<Page />);
     const user = await openDrawer();
+    // The panel leaves the page usable: the page is not inert, unlike behind a Modal.
+    expect(container.hasAttribute("inert")).toBe(false);
     const other = screen.getByRole("button", { name: "Order 13" });
     await user.click(other);
     expect(document.activeElement).toBe(other);

@@ -46,6 +46,10 @@ Step 1 of the milestone Desktop UI (OPS-7): the components that the apps of Tora
 - OfflineBanner: the band in the warning colors that says the device has no connection, shown when the app gives `offline`, moved from Intraweb (OPS-15).
 - The catalog has a section "Pages": 5 example pages built only with the components of the library, a finance dashboard, an e-commerce list with filters and a cart, a personal calendar with the details of the selected day, an editable list with a details view and filters, and a food menu. The description of each page lists the parts that have no component yet (OPS-25 to OPS-29).
 
+### Fixed
+
+- Modal, DeleteOverlay and DiscardConfirmation: while one is open, the rest of the page has the attribute `inert`, so a screen reader can no longer read or use the page behind the dialog. Before, only `aria-modal="true"` said so, and some pairs of a screen reader and a browser ignore it. Drawer is unchanged: the page next to it stays usable. (OPS-30) An element added to `<body>` after the dialog opened (the menu of an ActionMenu inside it) stays usable.
+
 ## 0.3.1 (2026-11-16)
 
 Fixes found when the app Intraweb installed version 0.3.0 and compared 279 screenshots taken before and after (TOR-1223). After this version Intraweb needs no workaround, and the differences that version 0.3.0 recorded as known are gone. Nothing breaks: an app written for 0.3.0 builds unchanged. Two changes can be seen in an app that is not Intraweb; they are first in the list.
