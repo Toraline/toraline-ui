@@ -176,6 +176,19 @@ export { ListItem } from "./list-item/index.js";
 export type { ListItemProps } from "./list-item/index.js";
 export { DetailPanel } from "./detail-panel/index.js";
 export type { DetailField, DetailPanelProps } from "./detail-panel/index.js";
+// OPS-12: MoveButtons
+export { MoveButtons } from "./move-buttons/index.js";
+export type { MoveButtonsKey, MoveButtonsLabels, MoveButtonsProps } from "./move-buttons/index.js";
+// OPS-12: DragHandle and useDragReorder
+export { DragHandle, applyOrder, dragRowClass, moveKey, useDragReorder } from "./drag-reorder/index.js";
+export type {
+  DragHandleDragProps,
+  DragHandleLabels,
+  DragHandleProps,
+  DragReorder,
+  DragReorderKey,
+  DragRowProps,
+} from "./drag-reorder/index.js";
 // OPS-8: FilterBuilder
 export {
   FilterBuilder,
