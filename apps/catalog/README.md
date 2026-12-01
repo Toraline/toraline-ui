@@ -68,6 +68,7 @@ What the check does not cover: axe-core finds only the problems a program can fi
 | `.storybook/languages.ts` | The list of languages of the control **Language**: `en` and `pt-BR` |
 | `.storybook/preview.css` | The CSS of the catalog itself. It imports Tailwind CSS 4 and the Tailwind preset of `@toraline.tech/tokens`, and tells Tailwind to read the source of the components (`packages/ui/src`), so Tailwind builds the classes they use. It also gives the page behind a story the colors of the current theme |
 | `stories/*.stories.tsx` | The stories of one component |
+| `stories/pages/*.stories.tsx` | The section "Pages": example pages built only with the components of the library, one file per page with its sample data next to it (`*-data.ts`). The description of each page lists the parts that have no component yet (OPS-7) |
 | `stories/Tokens.mdx`, `stories/Tokens.stories.tsx`, `stories/tokens/` | The tokens page, its stories, and the tables they draw |
 | `stories/Guide.mdx`, `stories/Guide.stories.tsx`, `stories/guide/` | The guide page, its live examples as stories, and the components and CSS of the examples |
 | `stories/shared/` | Small helpers of the story files. `language.tsx` and `InLanguage.tsx` have the parts that read the language of the toolbar |

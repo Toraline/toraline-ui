@@ -117,6 +117,17 @@ test.each([lightTheme, darkTheme])(
       ["text-tertiary", "bg-selected"],
       ["text-secondary", "bg-selected"],
       ["text-secondary", "bg-subtle"],
+      // OPS-13: a link of Markdown in the preview box of MarkdownEditor.
+      ["text-brand", "bg-subtle"],
+      // OPS-23: the error kind of StateMessage and the error variant of StatusBadge.
+      ["text-error", "bg-error"],
+      // OPS-8: the warning of a FilterBuilder condition.
+      ["text-warning", "bg-surface"],
+      ["text-warning", "bg-subtle"],
+      // OPS-9: the title of a MonthCalendar item.
+      ["text-strong", "bg-primary-subtle"],
+      // OPS-15: the OfflineBanner.
+      ["text-warning", "bg-warning"],
     ];
     for (const [foreground, background] of pairs) {
       expect(

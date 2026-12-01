@@ -11,6 +11,8 @@ import type { ModalSize } from "@toraline.tech/ui";
 export function ModalExamples() {
   const [openSize, setOpenSize] = useState<ModalSize | null>(null);
   const [isNestedOpen, setIsNestedOpen] = useState(false);
+  // The Modal with the prop "open" is always rendered; this state is its "open".
+  const [isOpenWithProp, setIsOpenWithProp] = useState(false);
   const close = () => setOpenSize(null);
 
   return (
@@ -21,7 +23,21 @@ export function ModalExamples() {
             Open the Modal, size {size}
           </Button>
         ))}
+        <Button variant="secondary" onClick={() => setIsOpenWithProp(true)}>
+          Open the Modal with the prop open
+        </Button>
       </div>
+      <Modal
+        open={isOpenWithProp}
+        title="Opened with the prop open"
+        size="md"
+        onClose={() => setIsOpenWithProp(false)}
+      >
+        <p className="text-sm/5 text-body">
+          This Modal is always in the tree of the page. The prop open shows it or hides it; with
+          open=false nothing is on the page.
+        </p>
+      </Modal>
       {openSize === null ? null : (
         <Modal title={`New client (size ${openSize})`} size={openSize} onClose={close}>
           <form

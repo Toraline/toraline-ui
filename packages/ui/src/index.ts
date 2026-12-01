@@ -176,3 +176,153 @@ export { ListItem } from "./list-item/index.js";
 export type { ListItemProps } from "./list-item/index.js";
 export { DetailPanel } from "./detail-panel/index.js";
 export type { DetailField, DetailPanelProps } from "./detail-panel/index.js";
+// OPS-24: TagBadge
+export { TagBadge, isTagColor } from "./tag-badge/index.js";
+export type { TagBadgeProps } from "./tag-badge/index.js";
+// OPS-22: Skeleton
+export { Skeleton, SkeletonGroup, SkeletonValue } from "./skeleton/index.js";
+export type { SkeletonGroupProps, SkeletonProps, SkeletonValueProps } from "./skeleton/index.js";
+// OPS-20: Pagination
+export { Pagination } from "./pagination/index.js";
+export type { PaginationLabels, PaginationProps } from "./pagination/index.js";
+// OPS-12: MoveButtons
+export { MoveButtons } from "./move-buttons/index.js";
+export type { MoveButtonsKey, MoveButtonsLabels, MoveButtonsProps } from "./move-buttons/index.js";
+// OPS-12: DragHandle and useDragReorder
+export { DragHandle, applyOrder, dragRowClass, moveKey, useDragReorder } from "./drag-reorder/index.js";
+export type {
+  DragHandleDragProps,
+  DragHandleLabels,
+  DragHandleProps,
+  DragReorder,
+  DragReorderKey,
+  DragRowProps,
+} from "./drag-reorder/index.js";
+// OPS-17: Card
+export { Card, cardElements, cardVariants } from "./card/index.js";
+export type { CardElement, CardProps, CardVariant } from "./card/index.js";
+
+// OPS-13: Markdown and MarkdownEditor
+export { Markdown, MarkdownEditor } from "./markdown/index.js";
+export type { MarkdownEditorLabels, MarkdownEditorProps, MarkdownProps } from "./markdown/index.js";
+
+// OPS-8: FilterBuilder
+export {
+  FilterBuilder,
+  appendNode,
+  applyFilter,
+  conditionField,
+  countConditions,
+  emptyFilter,
+  filterFieldTypes,
+  filterOperators,
+  filterOperatorsByType,
+  filterProblems,
+  matchesFilter,
+  newCondition,
+  nodeAt,
+  operatorsOf,
+  removeNode,
+  updateNode,
+} from "./filter-builder/index.js";
+export type {
+  FilterBuilderLabels,
+  FilterBuilderProps,
+  FilterCondition,
+  FilterField,
+  FilterFieldType,
+  FilterFieldValue,
+  FilterGroup,
+  FilterNode,
+  FilterOperator,
+  FilterOperatorLabels,
+  FilterOption,
+  FilterPath,
+  FilterProblem,
+} from "./filter-builder/index.js";
+// OPS-16: Avatar
+export { Avatar, avatarSizes, initialsOf } from "./avatar/index.js";
+export type { AvatarProps, AvatarSize } from "./avatar/index.js";
+// OPS-16: UserMenu
+export { UserMenu } from "./user-menu/index.js";
+export type {
+  UserMenuAction,
+  UserMenuItem,
+  UserMenuLabels,
+  UserMenuLink,
+  UserMenuProps,
+} from "./user-menu/index.js";
+// OPS-11: ListSelect and MultiSelectList
+export { ListSelect, MultiSelectList } from "./list-select/index.js";
+export type {
+  ListSelectLabels,
+  ListSelectMultipleProps,
+  ListSelectOption,
+  ListSelectProps,
+  ListSelectSingleProps,
+  MultiSelectListLabels,
+  MultiSelectListProps,
+} from "./list-select/index.js";
+// OPS-10: RecordDetail, RecordDetailActions, ListWithDetail and BackToListLink
+export {
+  BackToListLink,
+  ListWithDetail,
+  RecordDetail,
+  RecordDetailActions,
+  isPlainClick,
+  recordDetailModes,
+  useInRecordDetail,
+} from "./record-detail/index.js";
+export type {
+  BackToListLinkLabels,
+  BackToListLinkProps,
+  ListWithDetailProps,
+  RecordDetailActionsProps,
+  RecordDetailLabels,
+  RecordDetailMode,
+  RecordDetailProps,
+} from "./record-detail/index.js";
+// OPS-14: Sidebar, NavTree and NavLink
+export {
+  NavLink,
+  NavTree,
+  Sidebar,
+  defaultSidebarLabels,
+  findActiveNavItem,
+  isNavPathActive,
+  navItemHasPending,
+  navItemPrimaryHref,
+} from "./sidebar/index.js";
+export type {
+  NavChild,
+  NavItem,
+  NavLinkLabels,
+  NavLinkProps,
+  NavSection,
+  NavTreeLabels,
+  NavTreeProps,
+  SidebarLabels,
+  SidebarProps,
+} from "./sidebar/index.js";
+// OPS-23: StateMessage
+export { StateMessage, stateMessageKinds } from "./state-message/index.js";
+export type { StateMessageKind, StateMessageProps } from "./state-message/index.js";
+// OPS-21: Select, the choices as a list
+export type { SelectOption } from "./select/index.js";
+// OPS-9: MonthCalendar
+export { MonthCalendar, shiftMonth } from "./month-calendar/index.js";
+export type { CalendarItem, DayOfWeek, MonthCalendarLabels, MonthCalendarProps } from "./month-calendar/index.js";
+// OPS-19: LoginForm
+export { LoginForm } from "./login-form/index.js";
+export type { LoginFormCredentials, LoginFormLabels, LoginFormProps } from "./login-form/index.js";
+// OPS-15: AppShell, ModuleShell, TopBar, SkipLink and OfflineBanner
+export { AppShell } from "./app-shell/index.js";
+export type { AppShellLabels, AppShellProps } from "./app-shell/index.js";
+export { ModuleShell, defaultModuleShellLabels } from "./module-shell/index.js";
+export type { ModuleApp, ModuleShellLabels, ModuleShellProps } from "./module-shell/index.js";
+export { TopBar } from "./top-bar/index.js";
+export type { TopBarProps } from "./top-bar/index.js";
+export { SkipLink, defaultSkipLinkLabels, mainContentId } from "./skip-link/index.js";
+export type { SkipLinkLabels, SkipLinkProps } from "./skip-link/index.js";
+export { OfflineBanner, defaultOfflineBannerLabels } from "./offline-banner/index.js";
+export type { OfflineBannerLabels, OfflineBannerProps } from "./offline-banner/index.js";

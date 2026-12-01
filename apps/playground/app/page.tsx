@@ -39,6 +39,82 @@ export default function Page() {
           The data components: DataTable, DataGrid, ListItem, DetailPanel
         </a>
       </p>
+      <p className="mt-4 text-sm text-secondary">The components moved from the apps (OPS-7):</p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/app-shell">
+          AppShell, ModuleShell, TopBar, SkipLink and OfflineBanner: the frame of a page of an app
+        </a>
+      </p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/card">
+          Card: the plain box around one item
+        </a>
+      </p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/filter-builder">
+          FilterBuilder: a button with a panel to build a filter from conditions
+        </a>
+      </p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/list-select">
+          ListSelect and MultiSelectList: a select with the look of the library, and a list of checkboxes with a search field
+        </a>
+      </p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/login-form">
+          LoginForm: the form of a login page
+        </a>
+      </p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/markdown">
+          Markdown and MarkdownEditor: Markdown text rendered, and its editor
+        </a>
+      </p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/month-calendar">
+          MonthCalendar: the month calendar, the grid and the list of the phone
+        </a>
+      </p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/pagination">
+          Pagination: the page controls of a list that is not a table
+        </a>
+      </p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/record-detail">
+          RecordDetail, RecordDetailActions, ListWithDetail and BackToListLink: the detail of a record next to its table
+        </a>
+      </p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/reorder">
+          MoveButtons, DragHandle and useDragReorder: reorder the rows of a list
+        </a>
+      </p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/sidebar">
+          Sidebar, NavTree and NavLink: the side menu of a desktop app, open and closed
+        </a>
+      </p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/skeleton">
+          Skeleton, SkeletonValue and SkeletonGroup: the gray shapes shown while content loads
+        </a>
+      </p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/state-message">
+          StateMessage: one line that says the state of a list, loading, empty or failed
+        </a>
+      </p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/tag-badge">
+          TagBadge: a tag with a name and a dot in the color the app chooses
+        </a>
+      </p>
+      <p className="mt-2">
+        <a className="text-brand underline" href="/user-menu">
+          Avatar and UserMenu: the avatar of a person, and the menu of the person who is signed in
+        </a>
+      </p>
 
       <section className="mt-6 rounded-xl border border-default bg-surface p-4 shadow-card">
         <h2 className="font-heading text-xl font-bold">A card</h2>
