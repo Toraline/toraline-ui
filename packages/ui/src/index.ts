@@ -298,6 +298,9 @@ export type {
 // OPS-9: MonthCalendar
 export { MonthCalendar, shiftMonth } from "./month-calendar/index.js";
 export type { CalendarItem, DayOfWeek, MonthCalendarLabels, MonthCalendarProps } from "./month-calendar/index.js";
+// OPS-19: LoginForm
+export { LoginForm } from "./login-form/index.js";
+export type { LoginFormCredentials, LoginFormLabels, LoginFormProps } from "./login-form/index.js";
 // OPS-15: AppShell, ModuleShell, TopBar, SkipLink and OfflineBanner
 export { AppShell } from "./app-shell/index.js";
 export type { AppShellLabels, AppShellProps } from "./app-shell/index.js";
