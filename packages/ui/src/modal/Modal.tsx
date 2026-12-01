@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
 import { DiscardConfirmation } from "../discard-confirmation/DiscardConfirmation.js";
 import type { DiscardConfirmationTexts } from "../discard-confirmation/DiscardConfirmation.js";
@@ -46,12 +46,19 @@ const handleClass = "mx-auto mt-2 h-1 w-10 rounded-full bg-handle md:hidden";
 const bodyClass = "p-4 md:p-6";
 
 export type ModalProps = Omit<ComponentProps<"div">, "title"> & {
+  /**
+   * false: the Modal renders nothing, and moves no focus and locks no scroll.
+   * true, or missing: the dialog is shown. An app that keeps the Modal in its
+   * tree writes open={isOpen}; an app that renders the Modal only while it is
+   * open leaves the prop out.
+   */
+  open?: boolean;
   /** The title of the dialog. It is also its name for a screen reader. */
   title: ReactNode;
   /**
    * Called when a person closes the dialog: the button with the cross, the
    * Escape key, or a click on the dark layer around it. The app then stops
-   * rendering the Modal.
+   * rendering the Modal, or sets "open" to false.
    */
   onClose: () => void;
   /** Buttons or links next to the title, before the button that closes the dialog. */
@@ -66,6 +73,13 @@ export type ModalProps = Omit<ComponentProps<"div">, "title"> & {
    * When missing: the dialog closes with no question.
    */
   discardConfirmation?: DiscardConfirmationTexts;
+  /**
+   * Where the focus goes when the dialog closes and the element that opened
+   * it is no longer on the page, for example the button of a deleted row.
+   * When missing, or when that element is still on the page: the focus goes
+   * back to that element.
+   */
+  fallbackFocus?: RefObject<HTMLElement | null>;
 };
 
 /**
@@ -74,21 +88,26 @@ export type ModalProps = Omit<ComponentProps<"div">, "title"> & {
  *
  * The app renders it while it is open, and stops rendering it in "onClose":
  * {isOpen ? <Modal title="New client" onClose={close}>...</Modal> : null}
+ * Or it keeps the Modal in its tree and opens it with the prop "open":
+ * <Modal open={isOpen} title="New client" onClose={close}>...</Modal>
  *
  * - The focus goes into the dialog when it opens: to the element with the
  *   attribute data-overlay-autofocus, or to the dialog itself.
  * - Tab and Shift+Tab stay inside the dialog.
  * - Escape closes the dialog. With several overlays open, only the newest.
  * - When it closes, the focus goes back to the element that had it before.
+ *   When that element left the page, the focus goes to "fallbackFocus".
  * - A click on the dark layer closes it. The page behind does not scroll.
  * - With "discardConfirmation": a person who typed in a field inside the
  *   dialog and did not send the form is asked before the dialog closes. A field
  *   with the attribute data-overlay-ignore-dirty does not count.
  * - "className", every other prop and "ref" go to the dialog, the element with role="dialog".
  */
-export function Modal(props: ModalProps) {
+export function Modal({ open = true, ...props }: ModalProps) {
   // The dialog is rendered into <body>, which the server does not have.
-  return useIsClient() ? <ModalDialog {...props} /> : null;
+  const isClient = useIsClient();
+  // With open={false} nothing is mounted, so no effect of the dialog runs.
+  return open && isClient ? <ModalDialog {...props} /> : null;
 }
 
 function ModalDialog({
@@ -98,15 +117,36 @@ function ModalDialog({
   size = "lg",
   closeLabel = "Close",
   discardConfirmation,
+  fallbackFocus,
   className,
   children,
   ref,
   ...panelProps
-}: ModalProps) {
+}: Omit<ModalProps, "open">) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   /** The click closes only when the press started on the dark layer: selecting text and letting go outside does not close. */
   const pressedBackdrop = useRef(false);
+
+  // The fallback the app gave last, read when the dialog closes.
+  const fallbackFocusRef = useRef(fallbackFocus);
+  useEffect(() => {
+    fallbackFocusRef.current = fallbackFocus;
+  }, [fallbackFocus]);
+
+  // This effect is before useOverlayLayer on purpose: it runs first, while
+  // the focus is still on the element that opened the dialog. When the dialog
+  // closes, useOverlayLayer gives the focus back to that element; that does
+  // nothing when the element left the page, so the fallback gets it.
+  useEffect(() => {
+    const opener = document.activeElement;
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) {
+        return;
+      }
+      fallbackFocusRef.current?.current?.focus();
+    };
+  }, []);
 
   const token = useOverlayToken();
   const { requestClose, isAsking, discard, keepEditing } = useUnsavedChanges({
