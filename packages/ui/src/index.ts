@@ -210,3 +210,6 @@ export type {
   FilterPath,
   FilterProblem,
 } from "./filter-builder/index.js";
+// OPS-9: MonthCalendar
+export { MonthCalendar, shiftMonth } from "./month-calendar/index.js";
+export type { CalendarItem, DayOfWeek, MonthCalendarLabels, MonthCalendarProps } from "./month-calendar/index.js";
