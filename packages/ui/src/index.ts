@@ -298,6 +298,8 @@ export type {
   SidebarLabels,
   SidebarProps,
 } from "./sidebar/index.js";
+// OPS-21: Select, the choices as a list
+export type { SelectOption } from "./select/index.js";
 // OPS-9: MonthCalendar
 export { MonthCalendar, shiftMonth } from "./month-calendar/index.js";
 export type { CalendarItem, DayOfWeek, MonthCalendarLabels, MonthCalendarProps } from "./month-calendar/index.js";
