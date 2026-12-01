@@ -176,3 +176,37 @@ export { ListItem } from "./list-item/index.js";
 export type { ListItemProps } from "./list-item/index.js";
 export { DetailPanel } from "./detail-panel/index.js";
 export type { DetailField, DetailPanelProps } from "./detail-panel/index.js";
+// OPS-8: FilterBuilder
+export {
+  FilterBuilder,
+  appendNode,
+  applyFilter,
+  conditionField,
+  countConditions,
+  emptyFilter,
+  filterFieldTypes,
+  filterOperators,
+  filterOperatorsByType,
+  filterProblems,
+  matchesFilter,
+  newCondition,
+  nodeAt,
+  operatorsOf,
+  removeNode,
+  updateNode,
+} from "./filter-builder/index.js";
+export type {
+  FilterBuilderLabels,
+  FilterBuilderProps,
+  FilterCondition,
+  FilterField,
+  FilterFieldType,
+  FilterFieldValue,
+  FilterGroup,
+  FilterNode,
+  FilterOperator,
+  FilterOperatorLabels,
+  FilterOption,
+  FilterPath,
+  FilterProblem,
+} from "./filter-builder/index.js";
