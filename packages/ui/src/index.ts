@@ -189,6 +189,10 @@ export type {
   DragReorderKey,
   DragRowProps,
 } from "./drag-reorder/index.js";
+// OPS-13: Markdown and MarkdownEditor
+export { Markdown, MarkdownEditor } from "./markdown/index.js";
+export type { MarkdownEditorLabels, MarkdownEditorProps, MarkdownProps } from "./markdown/index.js";
+
 // OPS-8: FilterBuilder
 export {
   FilterBuilder,
