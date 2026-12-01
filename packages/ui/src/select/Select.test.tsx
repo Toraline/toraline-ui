@@ -7,6 +7,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { Field } from "../field/index";
 import { controlSizes } from "../shared/control";
 import { Select } from "./index";
+import type { SelectOption } from "./index";
 
 afterEach(cleanup);
 
@@ -17,6 +18,13 @@ const options = (
     <option value="fixed">Fixed price</option>
   </>
 );
+
+/** The same choices as a list, for the prop "options". */
+const optionList: readonly SelectOption[] = [
+  { value: "monthly", label: "Monthly" },
+  { value: "hourly", label: "By the hour" },
+  { value: "fixed", label: "Fixed price" },
+];
 
 describe("Select", () => {
   test("is a native <select> with its options, in the size md", () => {
@@ -211,5 +219,108 @@ describe("Select", () => {
     expect(html).toContain('for="kind"');
     expect(html).toMatch(/<select [^>]*id="kind"/);
     expect(html).toMatch(/<select [^>]*aria-invalid="true"/);
+  });
+
+  describe("options: the choices as a list", () => {
+    test("renders one <option> for each item, in the order of the list, with its value and its text", () => {
+      render(<Select aria-label="Kind of contract" options={optionList} />);
+      const select = screen.getByRole("combobox", { name: "Kind of contract" }) as HTMLSelectElement;
+      const rendered = screen.getAllByRole("option") as HTMLOptionElement[];
+      expect(rendered.map((option) => option.value)).toEqual(["monthly", "hourly", "fixed"]);
+      expect(rendered.map((option) => option.textContent)).toEqual(["Monthly", "By the hour", "Fixed price"]);
+      expect(rendered.every((option) => option.disabled)).toBe(false);
+      expect(select.value).toBe("monthly");
+    });
+
+    test("a first item with the value \"\" is the text shown before a person chooses, as the apps use it", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      render(
+        <Select
+          aria-label="Tag"
+          options={[{ value: "", label: "All tags" }, ...optionList]}
+          value=""
+          onChange={onChange}
+        />,
+      );
+      const select = screen.getByRole("combobox") as HTMLSelectElement;
+      expect(select.value).toBe("");
+      expect(screen.getByRole("option", { name: "All tags" })).toHaveProperty("selected", true);
+      await user.selectOptions(select, "By the hour");
+      expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    test("an item with disabled is a disabled <option>, which cannot be chosen", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      render(
+        <Select
+          aria-label="Kind of contract"
+          options={[...optionList, { value: "retainer", label: "Retainer", disabled: true }]}
+          onChange={onChange}
+        />,
+      );
+      const select = screen.getByRole("combobox") as HTMLSelectElement;
+      const retainer = screen.getByRole("option", { name: "Retainer" }) as HTMLOptionElement;
+      expect(retainer.disabled).toBe(true);
+      // The other options are not disabled: the attribute is written only when the item asks for it.
+      expect((screen.getByRole("option", { name: "Monthly" }) as HTMLOptionElement).hasAttribute("disabled")).toBe(
+        false,
+      );
+      await user.selectOptions(select, "retainer").catch(() => undefined);
+      expect(select.value).toBe("monthly");
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    test("children wins over options when both are given", () => {
+      render(
+        <Select aria-label="Kind of contract" options={optionList}>
+          <option value="open">Open</option>
+          <option value="closed">Closed</option>
+        </Select>,
+      );
+      expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Open", "Closed"]);
+    });
+
+    test("defaultValue, value and onChange work with the list as with children", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      const { rerender } = render(
+        <Select aria-label="Kind of contract" options={optionList} defaultValue="fixed" />,
+      );
+      const select = screen.getByRole("combobox") as HTMLSelectElement;
+      expect(select.value).toBe("fixed");
+      rerender(<Select aria-label="Kind of contract" options={optionList} value="hourly" onChange={onChange} />);
+      expect(select.value).toBe("hourly");
+      await user.selectOptions(select, "monthly");
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(select.value).toBe("hourly");
+    });
+
+    test("inside Field, with the list: the label is linked to the select, and className goes to the Field", () => {
+      const { container } = render(
+        <Field label="Tag" className="w-full max-w-xs">
+          <Select name="tag" options={optionList} disabled />
+        </Field>,
+      );
+      const select = screen.getByRole("combobox", { name: "Tag" }) as HTMLSelectElement;
+      expect(select.tagName).toBe("SELECT");
+      expect(select.getAttribute("name")).toBe("tag");
+      expect(select.disabled).toBe(true);
+      expect(container.firstElementChild?.className.split(" ")).toEqual(expect.arrayContaining(["w-full", "max-w-xs"]));
+      expect(screen.getAllByRole("option")).toHaveLength(3);
+    });
+
+    test("renders on the server with the list", () => {
+      const html = renderToString(
+        <Field id="kind" label="Kind of contract">
+          <Select options={[...optionList, { value: "retainer", label: "Retainer", disabled: true }]} />
+        </Field>,
+      );
+      expect(html).toMatch(/<select [^>]*id="kind"/);
+      expect(html).toContain('<option value="monthly">Monthly</option>');
+      expect(html).toContain('<option value="hourly">By the hour</option>');
+      expect(html).toMatch(/<option [^>]*disabled=""[^>]*value="retainer">Retainer<\/option>|<option [^>]*value="retainer"[^>]*disabled=""[^>]*>Retainer<\/option>/);
+    });
   });
 });
