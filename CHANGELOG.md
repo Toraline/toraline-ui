@@ -6,7 +6,47 @@ The old package `@toraline/toraline-ui` (versions 0 and 1) is not in this list.
 
 The date of a version is the date in the local time of the person who started the release. The releases so far were started from Brasília (UTC-3). The time that npm records for a version is in UTC, and can be the next day.
 
-## 0.3.1 (not published yet)
+## 0.4.0 (not published yet)
+
+Step 1 of the milestone Desktop UI (OPS-7): the components that the apps of Toraline built on top of the library moved into it, and the catalog has a section "Pages" with example pages built only with the library's components. Nothing breaks: an app written for 0.3.1 builds unchanged. The `options` prop of Select and the `open` prop of Modal replace the components `SelectField` and `Dialog` of the apps.
+
+### New
+
+- FilterBuilder: a button "Filters" with a panel to build a filter from conditions (a field, an operator and a value, joined with AND or OR, with NOT and groups), with the filter model (`applyFilter`, `emptyFilter`, `filterProblems` and the other functions) and the prop `labels` with English defaults, moved from Intraweb (OPS-8).
+- MonthCalendar: a month calendar with the grid of the weeks from the breakpoint `md` and the list of the days with items under it, with `locale`, `labels` and `linkComponent`, moved from Intraweb (OPS-9).
+- RecordDetail: the full detail of a record, next to the table (`panel`) or on its own page (`page`), with a header that stays at the top, a link "Full screen", a menu of actions and a close button, moved from Intraweb (OPS-10).
+- RecordDetailActions: the save button of a form, in the header of the RecordDetail around it or at the end of the form, with the hook `useInRecordDetail`, moved from Intraweb (OPS-10).
+- ListWithDetail: a table with the detail of the open record next to it, with the helper `isPlainClick` for the link that opens it, moved from Intraweb (OPS-10).
+- BackToListLink: the link "Back to the table" above the detail on its own page, moved from Intraweb (OPS-10).
+- ListSelect: a select whose open list has the look of the library, for one value or several, with the texts as `labels`, moved from the portfolio site (OPS-11).
+- MultiSelectList: a choice of several items of a long list, always open, with a search field and a list of checkboxes, with the texts as `labels`, moved from Intraweb (OPS-11).
+- MoveButtons: two buttons that move a row of a list or a table one position up or down, with a live region that tells a screen reader the move and the focus kept on the row, moved from Intraweb (OPS-12).
+- DragHandle and useDragReorder: reorder the rows of a list or a DataGrid by a drag, with the functions `moveKey` and `applyOrder` and the class `dragRowClass` of the marked rows, moved from Intraweb (OPS-12).
+- Markdown: text written in Markdown, rendered with headings, lists, links, bold and italic text and tables; HTML inside the text is shown as text, moved from Intraweb (OPS-13).
+- MarkdownEditor: a text field for Markdown with the tabs "Write" and "Preview", made of Tabs and Textarea, with English texts in the prop `labels`, moved from Intraweb (OPS-13).
+- `@toraline.tech/ui` has 2 new dependencies, the packages Intraweb already ships: `react-markdown` 10.1.0 and `remark-gfm` 4.0.1, both MIT (OPS-13).
+- Sidebar: the side menu of a desktop app, open (288 pixels, the sections with their apps and pages) or closed (80 pixels, only the icons, each with a tooltip), with the link to the home page, the button that opens or closes it and a `footer` slot, moved from Intraweb (OPS-14).
+- NavTree: the sections of the menu with their apps; an app with pages is an accordion, with a guide line and a mark next to the current page, moved from Intraweb (OPS-14).
+- NavLink: one link of the menu, with an icon, a text and the number of pending items, moved from Intraweb (OPS-14).
+- Avatar: the picture of a person, or the initials of their name, in a circle of 32, 40 or 96 pixels, moved from Intraweb (`UserAvatar`) (OPS-16).
+- UserMenu: the avatar of the signed-in person as a button that opens a menu (`role="menu"`, arrow keys, Escape) with their name, the links of their personal area and an action such as "Sign out", moved from Intraweb (OPS-16).
+- Card: the plain box around one item, as a `div`, an `article`, a `section` or an `li`, in the variants `subtle` (the color of the page, a pale border) and `strong` (its own surface, a border and a shadow), moved from the portfolio (OPS-17).
+- Modal: the prop `open`. With `open={false}` the Modal renders nothing, moves no focus and does not lock the scroll of the page; with `open={true}` or without the prop it behaves as before. An app can keep the Modal in its tree, as the apps did with their own `Dialog`, which Modal replaces: merged from the portfolio and the boilerplate (OPS-18).
+- Modal: the prop `fallbackFocus`, a ref to the element that gets the focus when the dialog closes and the element that opened it left the page, for example the button of a deleted row. From the `Dialog` of the portfolio and the boilerplate (OPS-18).
+- LoginForm: the form of a login page, an email field, a password field and one button, with `labels` in English by default, `error` as an alert above the button and `pending` while the sign-in runs, moved from the portfolio monorepo and the boilerplate (OPS-19).
+- Pagination: the page controls of a list that is not a table, a `<nav>` with the button for the page before, the page that is shown and the button for the page after, with `labels` in English by default, moved from the portfolio monorepo (OPS-20).
+- Select: the prop `options` (a list of `{ value, label, disabled? }`, type `SelectOption`) renders the `<option>` elements when `children` is not given, so `<Field label="..."><Select options={...} /></Field>` replaces the component `SelectField` of the portfolio monorepo and of the boilerplate; no new component (OPS-21).
+- Skeleton, SkeletonValue and SkeletonGroup: the gray shapes shown while content loads, one shape sized by classes, a shape inside a line of text with a word for a screen reader, and the group of shapes of one part of a page that says once what is loading (`role="status"`, `aria-busy`), moved from the portfolio (OPS-22).
+- StateMessage: one line that says the state of a list or a page, `loading`, `empty` or `error`, in a bordered box with an optional action under the text (`role="status"` for loading and empty, `role="alert"` for error), moved from the portfolio (OPS-23).
+- TagBadge: a tag with its name and a dot in the color the app chooses (`#RRGGBB`), the text and the background as token classes, moved from the boilerplate (OPS-24).
+- AppShell: the frame of a page of an app, with the slots `sidebar` (shown from 1024 pixels), `topBar`, `phoneNavigation` (both hidden from 1024 pixels), `banner` and the content in a `<main>` with the id of the skip link, moved from Intraweb (OPS-15).
+- ModuleShell: the header of a module, with the name of the module, the title and the description of the current app, the main action of the page, and the message for a person who may see no app of the module, moved from Intraweb (OPS-15).
+- TopBar: the bar of 56 pixels at the top of a small screen, with the names of the current module and page and the actions of the app, moved from Intraweb (OPS-15).
+- SkipLink: the first link of a page, hidden until it has the focus; a press moves the focus to the main element, moved from Intraweb (OPS-15).
+- OfflineBanner: the band in the warning colors that says the device has no connection, shown when the app gives `offline`, moved from Intraweb (OPS-15).
+- The catalog has a section "Pages": 5 example pages built only with the components of the library, a finance dashboard, an e-commerce list with filters and a cart, a personal calendar with the details of the selected day, an editable list with a details view and filters, and a food menu. The description of each page lists the parts that have no component yet (OPS-25 to OPS-29).
+
+## 0.3.1 (2026-11-16)
 
 Fixes found when the app Intraweb installed version 0.3.0 and compared 279 screenshots taken before and after (TOR-1223). After this version Intraweb needs no workaround, and the differences that version 0.3.0 recorded as known are gone. Nothing breaks: an app written for 0.3.0 builds unchanged. Two changes can be seen in an app that is not Intraweb; they are first in the list.
 

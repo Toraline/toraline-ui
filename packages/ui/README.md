@@ -563,6 +563,7 @@ A select: a control where a person chooses one value of a list. It has no label 
 
 ```tsx
 import { Field, Select } from "@toraline.tech/ui";
+import type { SelectOption } from "@toraline.tech/ui";
 
 <Field label="Kind of contract" error={kindError}>
   <Select name="kind" defaultValue="monthly">
@@ -575,21 +576,33 @@ import { Field, Select } from "@toraline.tech/ui";
   <option value="open">Open</option>
   <option value="closed">Closed</option>
 </Select>
+
+const tagOptions: SelectOption[] = [
+  { value: "", label: "All tags" },
+  { value: "1", label: "Home" },
+  { value: "2", label: "Work", disabled: true },
+];
+
+<Field label="Tag" className="max-w-xs">
+  <Select name="tag" value={tag} onChange={changeTag} options={tagOptions} />
+</Field>
 ```
 
 | Prop | Values | Meaning |
 |---|---|---|
 | `size` | `"md"` (default), `"sm"` | The sizes of every form control (`controlSizes`): `md` is 48 pixels high on a small screen and 40 pixels from the breakpoint `lg`, `sm` is 32 pixels. It replaces the HTML attribute `size` |
 | `children` | `<option>` and `<optgroup>` elements | The choices |
+| `options` | `SelectOption[]`: items `{ value, label, disabled? }` | The choices as a list: one `<option>` for each item, in the order of the list, read when `children` is missing. A first item with the value `""` is the text shown before a person chooses. An item with `disabled: true` is shown but cannot be picked |
 | `aria-invalid` | `true` | The select has the red border of a field that is not valid. Field sets it when it has an error |
 | `disabled` | The HTML attribute | The select cannot get the focus and cannot be changed. It has a quiet background and a quiet text |
 
 - It is a native `<select>`: the browser shows the list of choices and handles the keyboard. The library hides the arrow of the browser and shows its own, 12 pixels from the right edge.
+- The choices are `<option>` children or the list `options`. `children` wins when both are given. `<Field label="Tag"><Select options={tagOptions} /></Field>` is a labelled select in one piece: it replaces the component `SelectField` that the portfolio monorepo and the boilerplate had, with `label` on Field and `options` on Select; `className` goes on Field to size the whole field, or on Select to size the control alone.
 - The box, the sizes and the focus, disabled and not valid looks are the ones of TextInput (`controlClassNames`), as in Intraweb.
 - The arrow is an image inside a class, as in Intraweb. An image in a class cannot read a token, so its line is the grey `#667085` in every theme.
 - Main native element: the `<select>`. `className`, every other prop (`name`, `value`, `defaultValue`, `onChange`, `required`) and `ref` go to it. A width class of the app (`w-auto`, `w-40`) replaces the full width.
 - Screen reader: inside Field, the label, the hint and the error message are linked to it. Alone, it needs `aria-label`.
-- The type `SelectProps` is exported. It has no `"use client"`.
+- The types `SelectProps` and `SelectOption` are exported. It has no `"use client"`.
 
 ### `Textarea`
 
@@ -943,10 +956,11 @@ export function NewClient() {
 }
 ```
 
-A dialog above the page, for a task that needs the whole attention. The app renders the Modal while it is open, and stops rendering it in `onClose`. There is no prop `open`.
+A dialog above the page, for a task that needs the whole attention. The app renders the Modal while it is open and stops rendering it in `onClose`, or it keeps the Modal in its tree and shows it with the prop `open`.
 
 | Prop | Values | Meaning |
 |---|---|---|
+| `open` | `true` (default), `false` | `false`: the Modal renders nothing, moves no focus and does not lock the scroll of the page. `true`: the dialog is shown |
 | `title` | Text or elements. Required | The title of the dialog. It is also its name for a screen reader |
 | `onClose` | A function. Required | Called when a person closes the dialog: the button with the cross, the Escape key, or a click on the dark layer |
 | `children` | Elements | The content |
@@ -954,14 +968,16 @@ A dialog above the page, for a task that needs the whole attention. The app rend
 | `size` | `"md"`, `"lg"` (default), `"xl"`, `"full"` | The widest the dialog gets: 512, 672, 896 and 1152 pixels |
 | `closeLabel` | Text. When missing: `"Close"` | The name of the button that closes, for a screen reader |
 | `discardConfirmation` | `{ title, description, discardLabel, keepEditingLabel }` | The 4 texts of the question before unsaved changes are lost. When missing: the dialog never asks. See [`DiscardConfirmation`](#discardconfirmation) |
+| `fallbackFocus` | A ref to an element | Where the focus goes when the dialog closes and the element that opened it left the page, for example the button of a deleted row. When missing: no element gets the focus in that case |
 
-- Focus: when the dialog opens, the focus goes to the element inside it that has the attribute `data-overlay-autofocus`, or to the dialog itself. When it closes, the focus goes back to the element that had it before, for example the button that opened it.
+- Focus: when the dialog opens, the focus goes to the element inside it that has the attribute `data-overlay-autofocus`, or to the dialog itself. When it closes, the focus goes back to the element that had it before, for example the button that opened it. When that element is no longer on the page, the focus goes to the element of `fallbackFocus`.
 - Keyboard: Tab and Shift+Tab stay inside the dialog; after the last element comes the first. Escape closes the dialog. With several overlays open, Escape closes only the newest one.
 - Pointer: a click on the dark layer closes the dialog. A press that starts inside the dialog and ends on the dark layer (a person selects text) does not. The page behind does not scroll.
 - Screen reader: the dialog has `role="dialog"`, `aria-modal="true"` and `aria-labelledby` with the id of its title.
 - On a screen less than 768 pixels wide the dialog is a sheet at the bottom of the screen, at most 92% of its height.
 - Main element: the `<div role="dialog">`. `className`, every other prop and `ref` go to it. This is an exception to "className goes on the outermost element": the outermost element is the dark layer. The parts have `data-slot`: `backdrop`, `handle`, `header`, `title`, `actions`, `body`.
 - The dialog is rendered in `<body>` (a portal), so it renders nothing on the server.
+- With `open={false}` nothing is rendered, on the server and in the browser: `<Modal open={isOpen} title="New client" onClose={() => setIsOpen(false)}>` is the same as rendering the Modal only while `isOpen` is true.
 - The list `modalSizes` and the types `ModalProps` and `ModalSize` are exported.
 - It is a Client Component. `onClose` is a function, so the file of the app that renders a Modal is a Client Component too. `title`, `actions` and `children` can be elements that a Server Component made.
 
@@ -1974,6 +1990,1000 @@ import { Button, DetailPanel } from "@toraline.tech/ui";
 - The inner parts have `data-slot`: `header`, `title`, `body`, `fields`, `footer`.
 - The types `DetailPanelProps` and `DetailField` are exported.
 - It has no `"use client"`: it also renders in a Server Component. A panel with `onClose` needs a Client Component around it, because a function cannot go from a Server Component to the browser.
+
+## The components moved from the apps (OPS-7)
+
+Step 1 of the milestone Desktop UI: the components that the apps of Toraline built on top of the library (Intraweb, the portfolio monorepo and the boilerplate) moved into it, with the look and the behaviour they had in the app. What changed in each one is in `docs/decisions.md`, one entry per ticket.
+
+### `FilterBuilder`
+
+A button "Filters" with a panel to build a filter from conditions on the fields of a list: each condition has a field, an operator and a value. The conditions are joined with AND or OR, can be negated with NOT, and can be put in groups. The app keeps the filter, which is plain data, and filters its records with `applyFilter`.
+
+```tsx
+import { useState } from "react";
+import { FilterBuilder, applyFilter, emptyFilter } from "@toraline.tech/ui";
+import type { FilterField } from "@toraline.tech/ui";
+
+type Product = { name: string; price: number | null; active: boolean };
+
+const fields: FilterField<Product>[] = [
+  { id: "name", label: "Name", type: "text", value: (product) => product.name },
+  { id: "price", label: "Price", type: "number", value: (product) => product.price },
+  { id: "active", label: "Active", type: "boolean", value: (product) => product.active },
+];
+
+function Products({ products }: { products: Product[] }) {
+  const [filter, setFilter] = useState(emptyFilter());
+  const rows = applyFilter(products, filter, fields);
+  return (
+    <>
+      <FilterBuilder fields={fields} value={filter} onChange={setFilter} />
+      <ul>{rows.map((product) => <li key={product.name}>{product.name}</li>)}</ul>
+    </>
+  );
+}
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `fields` | A list of `FilterField<T>` | The fields a person can filter by: `id` (short, stable, safe in an address), `label`, `type` (`"text"`, `"number"`, `"enum"`, `"boolean"`, `"list"`), `options` (the choices of an `"enum"`, required for it) and `value(row)`, which reads the value of one record. A new condition starts on the first field. With no field, the buttons that add are disabled |
+| `value` | A `FilterGroup` | The filter. Start with `emptyFilter()` |
+| `onChange` | A function `(next) => void` | Receives the new filter after each change. The filter given in `value` is not changed |
+| `maxDepth` | A number. Default `2` | How many levels of group inside a group a person can add. `0`: only conditions |
+| `labels` | An object | The texts of the panel. Each one that is missing has its English default. See below |
+| `align` | `"right"` (default), `"left"` | Which edges of the button and the panel line up, as in `Popover` |
+| `panelClassName` | Text | Classes for the panel, after the width of the library (704 pixels, never wider than the window less 32 pixels) |
+| `disabled` | The HTML attribute | The button cannot be pressed |
+
+- It is a [`Popover`](#popover): a secondary `Button` whose text counts the conditions (`"Filters"`, `"Filters (3)"`), and a panel under it. Enter, Space and a press open the panel; Escape and a press outside close it and give the focus to the button.
+- The panel: the root group, and a line at the bottom with a hint (`labels.hint`) and the button "Clear filters", shown only while there is a condition. A group is a `role="group"` named "Filter" (the root) or "Group 2.1" (its place). A group has a checkbox NOT, a select "All the conditions (AND)" / "Any condition (OR)", its conditions and groups, and the buttons "Condition" and "Group". A group inside the filter has a quiet background (`bg-subtle`), a border, and the button "Remove the group". A new group starts with the other join of its parent and one condition.
+- A condition has a checkbox NOT, a select of the field, a select of the operator, the control of the value, and a button with a cross that removes it. A change of the field starts the condition again on the new field, and keeps NOT.
+- The operators of each kind of field, in `filterOperatorsByType`: text `contains`, `eq` ("is equal to"), `starts`, `empty`; number `eq` ("="), `gt`, `gte`, `lt`, `lte`, `empty`; enum `is`; boolean `is`; list `has` ("contains"), `empty`. The control of the value: a `TextInput` for a text and a list, a `DecimalInput` for a number (a comma or a point as the decimal mark), a `Select` with the `options` for an enum, a `Select` "Yes" / "No" for a boolean, and no control for `empty`.
+- A condition whose field is not in `fields` (for example from an old link) shows a warning in `text-warning` with the button that removes it. `applyFilter` ignores it; `filterProblems(filter, fields)` lists such conditions as data (`{ kind: "unknown-field", field }` or `{ kind: "unknown-operator", field, op }`), for the app to write its message.
+- `applyFilter(rows, filter, fields)` is the filter of the app Intraweb: a text is matched without accents and case; a number is read with `parseDecimalInput`; a list matches when one of its items is the value; a condition with no value yet, or a number that is not valid, lets every record pass; an empty group too. `matchesFilter`, `countConditions`, `newCondition`, `emptyFilter`, `nodeAt`, `updateNode`, `removeNode`, `appendNode`, `conditionField` and `operatorsOf` are exported for an app that edits or stores the filter itself.
+- The texts (`labels`), with their defaults: `button(count)` (`"Filters"`, `"Filters (3)"`), `buttonName(count)` (`"Advanced filters"`, `"Advanced filters, 3 conditions"`), `filter` (`"Filter"`), `group(position)` (`"Group 2.1"`), `not` (`"NOT"`), `negateFilter` (`"Negate the whole filter"`), `negateGroup` (`"Negate the group"`), `negateCondition` (`"Negate the condition"`), `join` (`"Combine the conditions"`), `joinGroup` (`"Combine the conditions of the group"`), `joinAll` (`"All the conditions (AND)"`), `joinAny` (`"Any condition (OR)"`), `removeGroup` (`"Remove the group"`), `removeCondition` (`"Remove the condition"`), `noConditions` (`"No condition. Add one to filter the list."`), `addCondition` (`"Condition"`), `addGroup` (`"Group"`), `field` (`"Field"`), `operator` (`"Operator"`), `value` (`"Value"`), `valuePlaceholder` (`"Value"`), `numberPlaceholder` (`"0"`), `yes` (`"Yes"`), `no` (`"No"`), `unknownField(fieldId)` (`"Unknown field \"color\" (ignored)"`), `operators` (the text of each operator for each kind of field; an app that changes one gives the whole object), `hint` (`"The filter is in the address of the page: save the link to come back to it."`; `null` shows no line) and `clear` (`"Clear filters"`).
+- Main native element: the `<button>` that opens the panel. Every other prop and `ref` go to it. `className` goes to the outermost element, which holds the button and the panel. The inner parts have `data-slot`: `trigger` and `panel` (from `Popover`), `content`, `group` (with `data-depth`), `group-header`, `not`, `join`, `remove-group`, `empty`, `condition`, `field`, `operator`, `value`, `remove-condition`, `unknown-field`, `add`, `add-condition`, `add-group`, `footer`, `hint`, `clear`.
+- The types `FilterBuilderProps`, `FilterBuilderLabels`, `FilterField`, `FilterFieldType`, `FilterFieldValue`, `FilterOption`, `FilterOperator`, `FilterOperatorLabels`, `FilterCondition`, `FilterGroup`, `FilterNode`, `FilterPath` and `FilterProblem` are exported, and the lists `filterFieldTypes`, `filterOperators` and `filterOperatorsByType`. The component has `"use client"`; the lists, the types and the functions of the filter are in files without it.
+
+### `MonthCalendar`
+
+A month calendar: the grid of the weeks on a screen 768 pixels wide or more, and the list of the days that have an item on a narrower screen. The app holds the month shown.
+
+```tsx
+import Link from "next/link";
+import { MonthCalendar } from "@toraline.tech/ui";
+import type { CalendarItem } from "@toraline.tech/ui";
+
+const items: CalendarItem[] = [
+  { key: 1, title: "Halloween party", start: "2026-11-07", time: "18:00", href: "/events/1" },
+  { key: 2, title: "Christmas fair", start: "2026-11-28", end: "2026-12-01" },
+];
+
+<MonthCalendar
+  label="Events"
+  items={items}
+  month={month}
+  onMonthChange={setMonth}
+  today="2026-11-07"
+  locale="pt-BR"
+  linkComponent={Link}
+  labels={{ today: "Hoje", previousMonth: "Mês anterior", nextMonth: "Próximo mês" }}
+/>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `label` | Text | The name of what is on the calendar, for a screen reader, for example `"Events"`. It names the component, the table and the list of the phone |
+| `items` | A list of `CalendarItem` | What the calendar shows. `key` (the key of React), `title`, `start` (the first day, `"YYYY-MM-DD"`), `end` (the last day, included; empty: one day), `time` (shown before the title on the first day, for example `"18:00"`), `href` (with it, the item is a link), `details` (small elements under the title on the first day and in the list of the phone, for example a `StatusBadge`) |
+| `month` | `"YYYY-MM"` | The month shown. The app holds it, for example in the address of the page |
+| `onMonthChange` | A function | Called with the new month, `"YYYY-MM"`, when a person presses one of the 3 buttons |
+| `today` | `"YYYY-MM-DD"` | Today: marked in the grid and in the list, and the month that the button "Today" asks for. The app gives it, so the server and the browser draw the same calendar |
+| `locale` | A locale name, `"en-US"` when missing | The names of the months and of the days, and the first day of the week, for example `"pt-BR"` |
+| `firstDayOfWeek` | `0` to `6` | The first column of the grid: `0` is Sunday, `1` is Monday. When missing, the locale decides: Sunday for `"en-US"` and `"pt-BR"`, Monday for `"de-DE"` |
+| `labels` | An object, each key optional | The texts: `previousMonth` ("Previous month"), `today` ("Today"), `nextMonth` ("Next month"), `todayNote` ("today", after the date of today in the list of the phone), `continues` ("continues:", said by a screen reader before an item on a day that is not its first day), `empty` ("Nothing this month."), `byDay` (a function that names the list of the phone: `(label) => \`${label} by day\``) |
+| `linkComponent` | A component, `"a"` when missing | Renders an item with `href`. It receives `href`, `className` and `children`. A Next.js app gives the `Link` of `next/link` |
+
+- The grid is a `<table>` with a caption, shown from the breakpoint `md` of Tailwind CSS (a screen 768 pixels wide or more). The headers are the days of the week (the short name, with the long name in `abbr`). Each day is a `<time>` named with its full date. Today's cell has `aria-current="date"`, and its number is a filled circle in the main color. A day of the month before or after has the quiet background `bg-subtle`.
+- An item of several days is drawn on each of its days. In the grid its corners are square where it continues on the day before or after, so it looks like one bar across the week. On the days after the first one a screen reader hears the text of `labels.continues` before the title.
+- On a narrower screen the grid is hidden and an `<ol>` lists only the days that have an item, one card for each day, with the date as a heading of level 3. Today's card has `aria-current="date"` and the word of `labels.todayNote` after the date. With no item in the month the list is the text of `labels.empty`. This list is the one of the app Intraweb; it is redesigned later, in the milestone Mobile UI.
+- The 3 buttons are an `IconButton` (the month before), a `Button` (today) and an `IconButton` (the month after), all `secondary` and `sm`. "Today" is disabled while the month of today is shown. The name of the month is a heading of level 2 with `aria-live="polite"`, so a screen reader says the new month after a press.
+- The dates are texts (`"YYYY-MM-DD"`), counted in UTC, so a time zone never moves a day. The function `shiftMonth(month, delta)` is exported: `shiftMonth("2026-12", 1)` is `"2027-01"`.
+- Known limits. The first day of the week comes from the week information of `Intl.Locale`, which a browser may not have (Firefox on 2026-12-01): that browser gets Sunday. An app that needs Monday in every browser gives `firstDayOfWeek={1}`. The names of the months and of the days come from the Intl data of the place where the component renders; when the server's data and the browser's data differ (for example `"Mo"` and `"Mo."` for German), React reports a hydration mismatch and keeps the browser's text.
+- Main native element: the `<section>`, named with `label` and the month. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `header`, `title`, `controls`, `grid`, `weekday`, `day`, `day-number`, `day-items`, `item`, `item-link`, `item-text`, `time`, `details`, `list`, `empty`, `list-day`, `list-day-title`, `list-day-items`.
+- The types `MonthCalendarProps`, `CalendarItem`, `MonthCalendarLabels` and `DayOfWeek` are exported. It is a Client Component, because the buttons call `onMonthChange`; the app's file that gives the function is a Client Component too. `shiftMonth` and the types are in a file with no `"use client"`, so a Server Component can read them.
+
+### `RecordDetail`
+
+The full detail of a record, the same component in two modes: next to the table (`panel`, inside `ListWithDetail`) or on the record's own page (`page`). The header stays at the top while the content scrolls.
+
+```tsx
+import { ActionMenu, RecordDetail, StatusBadge } from "@toraline.tech/ui";
+import Link from "next/link";
+
+<RecordDetail
+  mode="panel"
+  title={product.name}
+  status={<StatusBadge label="Active" variant="success" />}
+  fullPageHref={`/products/${product.id}`}
+  linkComponent={Link}
+  onClose={closeDetail}
+  actions={
+    <ActionMenu trigger="button" aria-label={`Actions of ${product.name}`} items={actions}>
+      Actions
+    </ActionMenu>
+  }
+  labels={{ fullScreen: "Tela cheia", close: "Fechar" }}
+>
+  <ProductForm product={product} />
+</RecordDetail>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `mode` | `"panel"` or `"page"`. Default `"panel"` | `panel`: next to the table, without covering it. `page`: the record's own page, without the table. The list `recordDetailModes` is exported |
+| `title` | Text or elements. Required | The title, an `<h2>`, usually the name of the record. It is the name of the detail for a screen reader |
+| `status` | Elements | Shown next to the title, usually a `StatusBadge` |
+| `actions` | Elements | Buttons at the right of the header, for example an `ActionMenu` with `trigger="button"` |
+| `fullPageHref` | Text | The address of the record's own page. In the mode `panel` it is the link "Full screen"; in `page` it is not used |
+| `linkComponent` | A component. Default `"a"` | Renders the link "Full screen". A Next.js app gives the `Link` of `next/link` |
+| `onClose` | A function | Called on a press of the close button, in the mode `panel`. Without it, or in `page`, there is no close button |
+| `labels` | `{ fullScreen, close }` | The texts. Defaults: `"Full screen"` and `"Close"`. A missing text keeps its default |
+| `children` | Elements | The content. A form inside it puts its actions in the header with `RecordDetailActions` |
+
+- The parts and the classes are the ones of the RecordDetail of the app Intraweb (`components/ui/record-detail.tsx`): a card (`bg-surface`, `shadow-card`, a corner of 12 pixels) with a header and the content under it.
+- The header stays at the top while the content scrolls (`sticky`). On a screen less than 1024 pixels wide it stops 56 pixels under the top of the window, under the top bar of Intraweb, which also stays at the top; from 1024 pixels it stops at the top. An app with another top bar selects `[data-slot="header"]` in its CSS.
+- In the mode `panel`, from a screen 1280 pixels wide (`xl`), the whole detail stays in place 20 pixels under the top of the window, is at most the height of the window minus 40 pixels, and its content scrolls.
+- The title has the values of Intraweb's text style `heading-section` in the mode `panel` (18 pixels, weight 500) and of `heading-page` in the mode `page` (24 pixels, weight 600). A long title stays on one line and ends with "…".
+- The order in the header: the title, the status, and on the right the actions of the form (`RecordDetailActions`), the link "Full screen" (a `ButtonLink`, `ghost`, `sm`, with an arrow icon), `actions`, and the close button (a `CloseButton`).
+- Main native element: the `<section>`, named by its title (`aria-labelledby`). `className`, every other prop and `ref` go to it, and `data-mode` holds the mode. The HTML attribute `title` is not accepted: `title` is the title of the detail. The inner parts have `data-slot`: `header`, `title`, `actions`, `form-actions`, `full-page-link`, `body`.
+- Keyboard: Tab goes to the actions of the form, the link "Full screen", `actions` and the close button, then into the content. Enter on the close button closes.
+- While the record loads, the app gives its own text as `children` and `aria-busy="true"`.
+- The types `RecordDetailProps`, `RecordDetailMode` and `RecordDetailLabels` are exported. The file has `"use client"`; a Server Component can still render it, and reads `recordDetailModes` from the package.
+
+### `RecordDetailActions`
+
+The actions of the main form of a record: the save button and the message "saved". Inside a `RecordDetail` they go to its header, which stays at the top; anywhere else (the dialog that creates a record) they are a row at the end of the form.
+
+```tsx
+import { useId } from "react";
+import { Button, RecordDetailActions, useInRecordDetail } from "@toraline.tech/ui";
+
+function ProductForm() {
+  const formId = useId();
+  const inDetail = useInRecordDetail();
+  return (
+    <form id={formId} onSubmit={save}>
+      {/* The fields. */}
+      <RecordDetailActions className="sm:col-span-2">
+        {saved ? <p role="status">Product saved.</p> : null}
+        {inDetail ? null : (
+          <Button variant="ghost" onClick={cancel}>
+            Cancel
+          </Button>
+        )}
+        <Button type="submit" form={formId} size={inDetail ? "sm" : "md"}>
+          Save
+        </Button>
+      </RecordDetailActions>
+    </form>
+  );
+}
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `children` | Elements | The save button, with `form={id}`, and the message "saved" |
+| `className` | Classes | Used only outside a `RecordDetail`, for example to place the row in the grid of the form |
+
+- In the header the button is outside the `<form>`, so it needs `form={id}` with the id of the form. A press still submits the form.
+- `useInRecordDetail()` is `true` inside a `RecordDetail`. A form then shows only "Save", with no "Cancel": the close button and the link "Back to the table" do that. Outside, it shows "Cancel" too.
+- On the server, and in the first render in the browser, the header is not on the page yet, so inside a `RecordDetail` the actions render nothing; they appear right after. Outside a `RecordDetail` they render on the server.
+- Main native element: the `<div>` of the row, inside and outside (`data-slot="record-detail-actions"`). Every other prop and `ref` go to it.
+- The type `RecordDetailActionsProps` is exported. The file has `"use client"`.
+
+### `ListWithDetail`
+
+A table with the detail of the open record next to it, without covering it.
+
+```tsx
+import { ListWithDetail, RecordDetail } from "@toraline.tech/ui";
+
+<ListWithDetail
+  detail={
+    openProduct ? (
+      <RecordDetail key={openProduct.id} mode="panel" title={openProduct.name} onClose={closeDetail}>
+        <ProductForm product={openProduct} />
+      </RecordDetail>
+    ) : null
+  }
+>
+  <DataGrid columns={columns} rows={products} getRowKey={(product) => product.id} />
+</ListWithDetail>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `detail` | Elements | The open detail, usually a `RecordDetail` with `mode="panel"`. Without it, the table takes the whole width |
+| `children` | Elements | The table, usually a `DataGrid` |
+
+- From a screen 1280 pixels wide (`xl`) the two share the width: the detail takes 52%, and at most 768 pixels. Below that the detail comes before the table.
+- The link of the record's name in the table opens the detail: a plain press opens it next to the table, and Ctrl, Cmd, Shift or the middle button lets the browser follow the link (a new tab). The helper `isPlainClick(event)` tells the two apart: `onClick={(event) => { if (isPlainClick(event)) { event.preventDefault(); openDetail(product.id); } }}`.
+- Main native element: the outer `<div>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `list`, `detail`.
+- The type `ListWithDetailProps` is exported. It has no `"use client"`.
+
+### `BackToListLink`
+
+The link "Back to the table" above a `RecordDetail` with `mode="page"`: it goes back to the table, usually with the record open next to it.
+
+```tsx
+import { BackToListLink } from "@toraline.tech/ui";
+import Link from "next/link";
+
+<BackToListLink
+  href={`/products?product=${product.id}`}
+  linkComponent={Link}
+  labels={{ backToList: "Voltar para a tabela" }}
+/>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `href` | Text. Required | The address of the table, usually with the record open next to it |
+| `linkComponent` | A component. Default `"a"` | Renders the link. A Next.js app gives the `Link` of `next/link` |
+| `labels` | `{ backToList }` | The text. Default `"Back to the table"` |
+
+- A small link in the quiet text color (`text-secondary`), darker under the pointer, with an arrow of 16 pixels before the text. It shows the focus ring of the library.
+- Main native element: the link. `className`, every other prop and `ref` go to it. The arrow has `data-slot="icon"`.
+- The types `BackToListLinkProps` and `BackToListLinkLabels` are exported. It has no `"use client"`.
+
+### `ListSelect`
+
+A select whose open list has the look of the library, not the look of the browser: a control that shows the chosen value with an arrow, and under it a list with a surface, a border and a shadow. One value, or several with `multiple`.
+
+```tsx
+import { ListSelect } from "@toraline.tech/ui";
+
+<ListSelect
+  label="Topic"
+  options={[{ value: "", label: "All topics" }, { value: "ai", label: "AI" }]}
+  value={topic}
+  onChange={setTopic}
+/>
+
+<ListSelect
+  multiple
+  label="Topics"
+  options={topics}
+  value={chosenTopics}
+  onChange={setChosenTopics}
+  labels={{ placeholder: "All topics", count: (count) => `${count} topics`, clear: "Clear" }}
+/>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `label` | Text or elements | The visible name of the control, shown above it and linked to it |
+| `options` | A list of `{ value, label }` | The choices, in the order they are shown. `value` is a text, `label` the text of the choice |
+| `multiple` | `true` or missing | Several choices can be chosen. The list stays open while the person chooses |
+| `value` | A text; with `multiple`, a list of texts | The value of the chosen choice, or the values of the chosen choices |
+| `onChange` | A function | Called with the value that the person chose; with `multiple`, with the values of the chosen choices, in the order of `options` |
+| `labels` | An object | The texts: `placeholder` (the control when nothing is chosen, `"Choose…"`), `count` (the control when more than 2 choices are chosen, `(count) => "3 chosen"`) and `clear` (the button that removes every choice, `"Clear"`). The ones that are missing are in English |
+
+- The control shows the name of the chosen choice. With `multiple` it shows the names of 1 or 2 choices, and the text of `labels.count` for more. When no choice is chosen, it shows `labels.placeholder`. With `multiple` and at least one choice, a button with `labels.clear` is at the right of the label and removes every choice.
+- The control has the box of the form controls of the library (`TextInput`, `Select`): 48 pixels high on a small screen and 40 pixels from the breakpoint `lg`. The open list has the look of a menu (`rounded-lg`, `border-subtle`, `bg-surface`, `shadow-lg`), is at least as wide as the control and at most 352 pixels wide, or the width of the window minus 32 pixels, is at most 256 pixels high and scrolls inside itself. It opens under the control, or above it when the window has no room under it (`data-side` is `"bottom"` or `"top"`). It sits above the page content (`z-20`) and does not push it down.
+- Keyboard, with the focus on the control: Enter, Space, the Down arrow and the Up arrow open the list on the first chosen row; Home and End open it on the first and the last row. The arrows, Home and End move over the rows, and stop at both ends. Enter and Space choose the row: with one value the list closes, with `multiple` it stays open and the same key removes the choice again. Escape closes the list and the focus stays on the control. Tab closes the list and moves on, without choosing. A letter goes to the next row that starts with the typed letters, with no difference of capital letters or accents. A click outside closes the list.
+- Screen reader: it follows the pattern "select-only combobox" of the WAI-ARIA Authoring Practices. The control has the role `combobox`, `aria-haspopup="listbox"`, `aria-expanded`, and keeps the focus the whole time. The list has the role `listbox` (`aria-multiselectable="true"` with `multiple`) and each row the role `option` with `aria-selected`. `aria-activedescendant` names the row that the keys are on; that row also has `data-active`.
+- Main native element: the control, a `<div>` with the role `combobox`. Every other prop and `ref` go to it; `className` goes to the outermost element. The inner parts have `data-slot`: `list-select` (the outermost element), `label-row`, `label`, `clear`, `control`, `value`, `arrow`, `list`, `option`, `check`.
+- The types `ListSelectProps`, `ListSelectSingleProps`, `ListSelectMultipleProps`, `ListSelectLabels` and `ListSelectOption` are exported.
+- It is a Client Component, because it holds state. `onChange` is a function, so the file of the app that uses it is a Client Component too.
+
+### `MultiSelectList`
+
+A choice of several items of a long list, always open: a search field and a list of checkboxes.
+
+```tsx
+import { MultiSelectList } from "@toraline.tech/ui";
+
+<p className="text-sm font-medium text-strong">Suppliers</p>
+<MultiSelectList
+  label="Suppliers of the ingredient"
+  options={suppliers.map((supplier) => ({ value: supplier.id, label: supplier.name }))}
+  selected={form.suppliers}
+  onChange={(selected) => update("suppliers", selected)}
+  labels={{ empty: "No supplier yet." }}
+/>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `label` | Text | The name of the group, for a screen reader. It is not shown: the app writes the visible title above the list |
+| `options` | A list of `{ value, label }` | The items, in the order they are shown. `value` is a text or a number, `label` the text of the item |
+| `selected` | A list of values | The values of the chosen items |
+| `onChange` | A function | Called with the values of the chosen items, in the order they were chosen |
+| `disabled` | The HTML attribute | The search field and every box are disabled |
+| `labels` | An object | The texts: `search` (the name of the search field for a screen reader, `(label) => "Search in " + label`), `searchPlaceholder` (`"Search…"`), `selectedCount` (`(count) => "2 selected"`), `empty` (the message when `options` is empty, `"Nothing to choose."`) and `noResults` (the row when the search finds nothing, `"No result for the search."`). The ones that are missing are in English |
+
+- The search keeps only the items whose text contains the typed text, with no difference of capital letters. It does not change the choice: an item chosen before stays chosen while it is hidden by the search. The search field does not count as a change for the question "discard the changes?" of `Modal` and `Drawer` (it has `data-overlay-ignore-dirty`).
+- Next to the search field, the text of `labels.selectedCount` says how many items are chosen. With no item in `options`, the text of `labels.empty` is shown in the place of the list.
+- The list is at most 224 pixels high and scrolls inside itself. Each row is a `CheckboxControl` inside a `<label>` with the text of the item: a press on the text changes the box, Space changes it, and a screen reader says the text and "checked" or "not checked". Tab goes to the search field, then to each box.
+- Main native element: the `<fieldset>`. `className`, every other prop and `ref` go to it. `label` is its `<legend>`, which only a screen reader reads. The inner parts have `data-slot`: `search-row`, `search-icon`, `count`, `empty`, `list`, `option`, `no-results`.
+- The values are texts by default. For a list of records with a numeric id, give the type: `MultiSelectList<number>`, or let TypeScript read it from `options`.
+- The types `MultiSelectListProps`, `MultiSelectListLabels` and `ListSelectOption` are exported.
+- It is a Client Component, because it holds the search text. `onChange` is a function, so the file of the app that uses it is a Client Component too.
+
+### `MoveButtons`
+
+Two buttons that move a row of a list or a table one position up or down. They are the keyboard way to reorder; a drag ([`DragHandle` and `useDragReorder`](#draghandle-and-usedragreorder)) is the pointer way.
+
+```tsx
+import { MoveButtons, moveKey } from "@toraline.tech/ui";
+
+const ids = products.map((product) => product.id);
+
+{products.map((product, index) => (
+  <li key={product.id}>
+    {product.name}
+    <MoveButtons
+      label={product.name}
+      previous={ids[index - 1]}
+      next={ids[index + 1]}
+      disabled={isSaving}
+      onMove={(target) => reorder(moveKey(ids, product.id, target))}
+    />
+  </li>
+))}
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `label` | Text | The name of the row for a screen reader, for example the name of the product. The name of the up button is `Move <label> up` |
+| `previous` | A key (text or number) | The key of the row above. When missing, the row is the first one and the up button is disabled |
+| `next` | A key | The key of the row below. When missing, the row is the last one and the down button is disabled |
+| `disabled` | `true`, `false` | Both buttons disabled, for example while the app saves the order. When missing: `false` |
+| `onMove` | Function | Called with the key of the row that the moved row takes the place of: `previous` for the up button, `next` for the down button. `moveKey(keys, from, to)` gives the keys in the new order |
+| `labels` | Object | The texts, each one with an English default: `moveUp(label)`, `moveDown(label)` (the names of the buttons), `moveUpTitle`, `moveDownTitle` (their tooltips), `movedUp(label)`, `movedDown(label)` (what a screen reader hears after a press) |
+
+- Each button is an [`IconButton`](#iconbutton) of the size `sm` (32 pixels) with an arrow, as in Intraweb.
+- After a press, a live region (a hidden element whose text a screen reader reads when it changes) says `labels.movedUp(label)` or `labels.movedDown(label)`, for example `Carrot cake moved up`. The text is set on the press, before the app saves the order.
+- When the pressed button becomes disabled after the move (the row reached the top or the bottom, or the app disabled the buttons while it saves), the focus would be lost to the page. The component gives it back: to the pressed button when it is enabled again, else to the other button. The focus is not taken from an element the person moved it to.
+- Main native element: the wrapper `<span>` around the two buttons (`inline-flex`, 4 pixels between the buttons). `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `move-up`, `move-down`, `status` (the live region).
+- The types `MoveButtonsProps`, `MoveButtonsLabels` and `MoveButtonsKey` are exported. It has `"use client"`: the live region and the focus are state.
+
+### `DragHandle` and `useDragReorder`
+
+Reorder the rows of a list or a table by a drag, with the native drag and drop of the browser. The hook `useDragReorder` gives the props of the handle and of each row; `DragHandle` is the six dots at the start of a row that start the drag. The drag is the pointer way to reorder; the keyboard way is [`MoveButtons`](#movebuttons), so a list has both.
+
+```tsx
+import { DragHandle, MoveButtons, dragRowClass, moveKey, useDragReorder } from "@toraline.tech/ui";
+
+const ids = products.map((product) => product.id);
+const drag = useDragReorder<number>((list, keys) => reorder(keys));
+
+<ol aria-label="Products">
+  {products.map((product, index) => (
+    <li key={product.id} {...drag.rowProps("products", product.id, ids)} className={`flex gap-2 ${dragRowClass}`}>
+      <DragHandle label={product.name} {...drag.handleProps("products", product.id)} />
+      {product.name}
+      <MoveButtons
+        label={product.name}
+        previous={ids[index - 1]}
+        next={ids[index + 1]}
+        onMove={(target) => reorder(moveKey(ids, product.id, target))}
+      />
+    </li>
+  ))}
+</ol>
+```
+
+`useDragReorder(onReorder)` returns an object with two functions:
+
+| Function | Meaning |
+|---|---|
+| `handleProps(list, key)` | The props of the handle of the row `key` of the list `list`: `draggable`, `onDragStart`, `onDragEnd`. Spread them on a `DragHandle` |
+| `rowProps(list, key, keys)` | The props of the row: `onDragOver`, `onDrop`, and the marks `data-dragging="true"` on the dragged row and `data-drag-over="true"` on the row where it will drop. `keys` are the keys of the list in their order on the screen |
+
+`onReorder(list, keys)` is called after a drop that changes the order, with the id of the list and its keys in the new order. Each list has an id (`list`), and a row drops only in its own list: the products of one category cannot drop in another.
+
+The props of `DragHandle`:
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `label` | Text | The name of the row for the tooltip, for example the name of the product. The tooltip is `Drag <label>` |
+| `disabled` | `true`, `false` | The row cannot be dragged: `draggable`, `onDragStart` and `onDragEnd` are left out, and the handle has `data-disabled="true"`. When missing: `false` |
+| `labels` | Object | The texts: `drag(label)`, the tooltip, with an English default |
+
+- The handle is hidden from a screen reader (`aria-hidden="true"`) and cannot get the focus: a screen reader uses the buttons. It is 20 pixels wide; the pointer over it is a hand (`cursor-grab`), a closed hand while the row is dragged. Disabled, it has the muted color and half of its opacity.
+- The class `dragRowClass` draws the marks of the hook. An app puts it on each row, next to the `rowProps`: the row where the dragged row will drop has the selected background (`bg-selected`) and an outline of 2 pixels inside its edge in the focus color; the dragged row has 75% of its opacity. A [`DataGrid`](#datagrid) takes the hook's `rowProps` and this class in its prop `rowProps`, and the handle and the buttons in `rowActions`.
+- The image under the pointer during the drag is the whole row (`<tr>` or `<li>`), not only the handle.
+- Two functions help the app: `moveKey(keys, from, to)` takes the key `from` to the position of `to` (before it when it goes up, after it when it goes down; it returns the same array when nothing moves). `applyOrder(items, getKey, keys)` puts the items of `keys` in that order in the positions they already have, and leaves the other items where they are: what a filtered list on the screen needs.
+- Main native element of `DragHandle`: the `<span>`. `className`, every other prop and `ref` go to it. The prop `label` is the text of the tooltip; the HTML attribute `title` is not a prop. The icon has `data-slot="icon"`.
+- The types `DragHandleProps`, `DragHandleLabels`, `DragReorder`, `DragHandleDragProps`, `DragRowProps` and `DragReorderKey` are exported. `DragHandle`, `moveKey`, `applyOrder` and `dragRowClass` have no `"use client"`; the hook has it.
+
+### `Markdown`
+
+Text written in Markdown, rendered: headings, paragraphs, lists, links, bold and italic text, and tables.
+
+```tsx
+import { Markdown } from "@toraline.tech/ui";
+
+<Markdown content={note.body} />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `content` | Text | The text in Markdown. HTML inside it is shown as text, not interpreted |
+| `className` | Classes | Added after the library's classes. `text-base` replaces the small text |
+
+- It renders nothing when the text is empty or has only spaces and line breaks.
+- The text is `text-sm` with the line height `leading-relaxed`, in the color `text-body`, with 12 pixels between the blocks, as in Intraweb. The GitHub flavour of Markdown is on: tables, task lists, strikethrough, and a bare address is a link.
+- A heading of the text is two levels lower than its mark, so that a heading written by a person never competes with the title of the page: `# Title` is an `<h3>` with the values of the text style `heading-card`, `## Title` an `<h4>` with the values of `label`, and `### Title` an `<h5>` in the medium weight. A link is `text-brand`, underlined, and opens in a new tab. A table is as wide as the box, and a wider one scrolls sideways.
+- Safe by default: HTML inside the text is escaped and shown as text, and a link with an unsafe address (`javascript:`) has no address.
+- It uses the packages `react-markdown` 10.1.0 and `remark-gfm` 4.0.1 (both MIT), which are dependencies of this package: an app installs nothing else.
+- Main native element: the `<div>` around the text. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `heading`, `list`, `link`, `table-scroll`, `table`, `header-cell`, `cell`.
+- The type `MarkdownProps` is exported. It has no `"use client"`: it also renders in a Server Component.
+
+### `MarkdownEditor`
+
+A text field for Markdown with a preview: the tab "Write" shows a textarea, the tab "Preview" shows the text rendered by [`Markdown`](#markdown). It has no label of its own: put it inside [`Field`](#field).
+
+```tsx
+"use client";
+import { useState } from "react";
+import { Field, MarkdownEditor } from "@toraline.tech/ui";
+
+function NoteForm() {
+  const [body, setBody] = useState("");
+  return (
+    <Field id="note-body" label="Notes" hint="Shown to the client.">
+      <MarkdownEditor value={body} onChange={setBody} rows={6} />
+    </Field>
+  );
+}
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `value` | Text | The text in Markdown. Required: the app holds it |
+| `onChange` | `(value: string) => void` | Called with the whole new text each time a person changes it. Required |
+| `rows` | A number | The height of the textarea, in lines of text. When missing: 8 |
+| `disabled` | The HTML attribute | The textarea cannot be changed. The tabs still work, so a person can read the preview |
+| `labels` | An object | The texts of the editor. Each one that is missing has its English default. See below |
+
+The texts of `labels` (type `MarkdownEditorLabels`):
+
+| Text | English default | Where |
+|---|---|---|
+| `modes` | `Editor mode` | The name of the row of tabs, for a screen reader |
+| `write` | `Write` | The tab that shows the textarea |
+| `preview` | `Preview` | The tab that shows the rendered text |
+| `nothingToPreview` | `Nothing to preview.` | The preview of an empty text |
+| `help` | `Accepts Markdown: ## title, - item, 1. step, **bold**.` | The help text under the editor. Each example is in a `<code>` |
+
+- The editor is always controlled: `value` and `onChange` are required, and `onChange` receives the text, not an event, as in Intraweb.
+- The tabs are [`Tabs`](#tabs). The textarea is [`Textarea`](#textarea) in the fixed-width font (`font-mono`). The preview is a quiet box (`bg-subtle`, `border-default`, `rounded-md`, 96 pixels high at least) with the text rendered by `Markdown`, or the text `nothingToPreview` when the text is empty. The help text is `text-xs text-tertiary`.
+- Keyboard: the one of Tabs. Tab moves the focus to the selected tab, then into the textarea. The Left and Right arrow keys change the mode.
+- Screen reader: inside Field, the label, the hint and the error message are linked to the textarea, and the help text is read with it (`aria-describedby`). Alone, it needs `aria-label`. The selected tab has `aria-selected="true"`.
+- Main native element: the `<textarea>`. Every other prop (`name`, `placeholder`, `maxLength`, `required`, `readOnly`, `aria-label`) and `ref` go to it. While the tab "Preview" is selected the textarea is not on the page, so `ref` points to nothing and a native form does not send its value. `className` goes to the outermost `<div>`. The inner parts have `data-slot`: `tabs`, `textarea`, `preview`, `empty`, `help`.
+- The types `MarkdownEditorProps` and `MarkdownEditorLabels` are exported. It has `"use client"`: it holds the selected tab.
+
+### `Sidebar`
+
+The side menu of a desktop app: open, it shows the sections with their apps and pages; closed, only the icons.
+
+```tsx
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Clock, Store } from "lucide-react";
+import { Sidebar } from "@toraline.tech/ui";
+import type { NavSection } from "@toraline.tech/ui";
+
+const sections: NavSection[] = [
+  { id: "prontera", label: "Prontera", items: [{ id: "hours", href: "/hours", label: "Hours", icon: Clock }] },
+  {
+    id: "juno",
+    label: "Juno",
+    items: [
+      {
+        id: "juno-management",
+        href: "/juno",
+        label: "Juno management",
+        icon: Store,
+        children: [
+          { href: "/juno/catalog", label: "Catalog" },
+          { href: "/juno/stock", label: "Stock", badge: 3 },
+        ],
+      },
+    ],
+  },
+];
+
+<Sidebar
+  sections={sections}
+  currentPath={usePathname()}
+  linkComponent={Link}
+  logo={Logo}
+  open={open}
+  onOpenChange={setOpen}
+  footer={(open) => <UserMenu showName={open} />}
+/>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `sections` | A list of `NavSection` | The sections of the menu. A section has `id`, `label` and `items`, a list of `NavItem`. An item (an app) has `id`, `href`, `label`, `icon` (a component, see [Icons](#icons)) and `children`, a list of `NavChild`. A child (a page) has `href`, `label` and `badge`, the number of its pending items |
+| `currentPath` | Text | The path of the page the person is on, for example `"/juno/stock"`. The link of that page has `aria-current="page"`. A Next.js app gives the result of `usePathname()` |
+| `linkComponent` | A component | Renders each link. It receives `href`, `className`, `aria-current`, `aria-label`, `onClick` and `children`. When missing: `"a"`. A Next.js app gives the `Link` of `next/link`, so a press does not load the whole page again |
+| `open` | `true`, `false` | Whether the menu is open, when the app holds the state (controlled). Give it together with `onOpenChange` |
+| `onOpenChange` | A function | Called with the new state (`true` for open) when a person presses the button that opens or closes the menu |
+| `defaultOpen` | `true`, `false` | Whether the menu starts open, when the component holds the state (uncontrolled). When missing: `true` |
+| `logo` | A component | The logo of the app, shown in the link to the home page: a component that draws an `<svg>` with the color of the text, as an icon. It is 32 pixels high while the menu is open and 28 while it is closed |
+| `homeHref` | Text | The address of the home page. When missing: `"/"` |
+| `footer` | Elements, or a function | What the app puts at the bottom of the menu, for example the user and a button that installs the app. A function receives whether the menu is open, so the app can show less while it is closed |
+| `labels` | An object | The texts: `home` ("Home"), `navigation` ("Main", the name of the navigation region), `openMenu` ("Open menu"), `closeMenu` ("Close menu"), `withPending` ("with pending items") and `pendingCount(count)` ("3 pending"). When missing, or for each missing text: the English default |
+
+- Open, the menu is 288 pixels wide: the link to the home page with the logo beside the text, the button that closes the menu, the sections ([`NavTree`](#navtree)) and the footer. Closed, it is 80 pixels wide: the logo above the text, the button that opens the menu, one icon of 48 pixels for each app, and the footer. Each icon links to the first page of its app and has a tooltip with the name of the app; the current app has the brand colors and a mark at the left edge, and an app with pending items has a dot. A line separates two sections. The width moves only for a person who did not ask for less motion.
+- The app decides where the menu is shown and remembers the choice. Intraweb shows it from 1024 pixels, open from 1280 pixels, stores the choice in `localStorage` and gives `open` and `onOpenChange`. The library stores nothing.
+- The current app comes from `currentPath`, with the exported function `findActiveNavItem(sections, currentPath)`: the item whose address, or whose page's address, is the longest start of the current path (`"/hours/providers"` is the item "Providers", not the item "Hours"). An app can call it too, for example for the title of the page. The functions `isNavPathActive(currentPath, href)`, `navItemHasPending(item)` and `navItemPrimaryHref(item)` are exported as well.
+- The 3 icons the menu draws itself are the ones of Intraweb: the two of the toggle button and the arrow of an accordion. The app gives no icon for them.
+- Keyboard: Tab goes through the home link, the toggle button, the links and the footer. Enter or Space on the toggle button opens or closes the menu.
+- Screen reader: the toggle button has `aria-expanded`. The links are in a navigation region named `labels.navigation`. In the closed menu, the line between two sections is a separator named after the section it starts, and an app with pending items is named "Juno management, with pending items".
+- Main native element: the outermost `<div>`, with `data-state="open"` or `data-state="closed"`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `header`, `home-link`, `toggle`, `nav`, `closed-items`, `closed-section`, `separator`, `closed-item`, `closed-link`, `current-mark`, `pending`, `footer`, and the ones of `NavTree`.
+- The types `SidebarProps`, `SidebarLabels`, `NavSection`, `NavItem` and `NavChild` are exported. It has `"use client"`: an app renders it from a Client Component, as the shell of Intraweb does, because the icons and the link component are components.
+
+### `NavTree`
+
+The sections of the menu of a desktop app, each with a title and its apps: an app with pages is an accordion, an app without pages is a link.
+
+```tsx
+import Link from "next/link";
+import { NavTree } from "@toraline.tech/ui";
+
+<NavTree sections={sections} currentPath={pathname} linkComponent={Link} onNavigate={closeDrawer} />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `sections` | A list of `NavSection` | The sections of the menu, as in [`Sidebar`](#sidebar) |
+| `currentPath` | Text | The path of the page the person is on. The link of that page has `aria-current="page"`, and the accordion of its app starts open |
+| `linkComponent` | A component | Renders each link. It receives `href`, `className`, `aria-current`, `onClick` and `children`. When missing: `"a"` |
+| `labels` | An object | The texts: `withPending` ("with pending items") and `pendingCount(count)` ("3 pending"). When missing, or for each missing text: the English default |
+| `onNavigate` | A function | Called after a press on a link. A drawer that holds the tree on a small screen closes with it |
+
+- Each section is a `<section>` named by its title, an `<h2>` in small capital letters. Its apps are a list, 2 pixels apart.
+- An app with pages is a button of 40 pixels with the icon, the name and an arrow. A press shows or hides the list of its pages, which has a guide line at the left and a mark on the line next to the current page. A page with pending items shows the number in a [`CountBadge`](#countbadge). While the accordion is closed, a dot after the name says that a page has pending items.
+- The accordion of the app of the current page starts open. When the current path moves to another app, that app's accordion opens too. An accordion a person closed stays closed while the path moves inside the same app.
+- An app without pages is a [`NavLink`](#navlink).
+- Keyboard: Tab goes through the buttons and the links. Enter or Space on a button opens or closes its accordion.
+- Screen reader: a button has `aria-expanded`, `aria-controls` with the id of its list while it is open, and `aria-current="true"` when its app is the app of the current page. The link of the current page has `aria-current="page"`. The ids come from React, so two trees on one page (a menu and a drawer) do not share them.
+- Main native element: the outermost `<div>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `section`, `heading`, `items`, `item`, `accordion-button`, `label`, `pending`, `pages`, `page`, `current-mark`, `page-link`, `badge`.
+- The types `NavTreeProps` and `NavTreeLabels` are exported. It has `"use client"`.
+
+### `NavLink`
+
+One link of the menu of a desktop app: an icon, a text and the number of pending items.
+
+```tsx
+import Link from "next/link";
+import { Clock } from "lucide-react";
+import { NavLink } from "@toraline.tech/ui";
+
+<NavLink href="/hours" label="Hours" icon={Clock} current={pathname === "/hours"} badge={3} linkComponent={Link} />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `href` | Text | The address of the page |
+| `label` | Text | The text of the link |
+| `icon` | A component | The icon, see [Icons](#icons). It is decoration: a screen reader skips it |
+| `current` | `true`, `false` | `true` when the link is the current page: it has `aria-current="page"` and the brand colors. When missing: `false` |
+| `badge` | A number | The pending items of the page. A [`CountBadge`](#countbadge) with the number is shown when it is more than 0 |
+| `linkComponent` | A component | Renders the link. It receives `href`, `className`, `aria-current`, `onClick` and `children`. When missing: `"a"` |
+| `labels` | An object | The text: `pendingCount(count)` ("3 pending"), what the badge means for a screen reader. When missing: the English default |
+
+- The link is 40 pixels high, with an icon of 20 pixels, the text in the small size and the medium weight of the heading font, and the badge at the right. A long text is cut with three dots. At rest the text is quiet (`text-secondary`); under the pointer it has a light background; on the current page it has the brand color on a light brand background.
+- Main native element: the link, the element that `linkComponent` renders. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `label`, `badge`.
+- The types `NavLinkProps` and `NavLinkLabels` are exported. It has no `"use client"`.
+
+### `Avatar`
+
+The picture of a person, or the initials of their name, in a circle.
+
+```tsx
+import { Avatar } from "@toraline.tech/ui";
+
+<Avatar name="Ana Souza" src={person.photoUrl} size="lg" />
+<Avatar name="Ana Souza" aria-hidden={false} role="img" aria-label="Ana Souza" />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `name` | Text. Required | The name of the person. Its initials are shown when there is no picture: the first letter of the first word and of the last word (`"Ana Souza"` gives `AS`), or the first 2 letters of a name with one word |
+| `src` | Text | The address of the picture. When missing or empty, the initials are shown |
+| `size` | `"sm"`, `"md"` (default), `"lg"` | 32, 40 or 96 pixels, the sizes of Intraweb |
+
+- It is decoration: it has `aria-hidden="true"`, so a screen reader skips it. The element around it gives the name of the person, for example the button of [`UserMenu`](#usermenu). An app that shows the avatar alone makes it visible with `aria-hidden={false}`, `role="img"` and `aria-label`.
+- The initials are in the heading font with the medium weight, in the brand color on a quiet brand background (`bg-primary-muted text-brand`). The picture fills the circle and keeps its proportions, on `bg-subtle`.
+- The picture is a plain `<img>` with an empty `alt`, as in Intraweb. The library does not import Next.js.
+- Main native element: the `<span>`. `className`, every other prop and `ref` go to it. The picture has `data-slot="picture"`.
+- The list `avatarSizes`, the function `initialsOf(name)` and the types `AvatarProps` and `AvatarSize` are exported. It has no `"use client"`: it also renders in a Server Component.
+
+### `UserMenu`
+
+The avatar of the person who is signed in, as a button that opens a menu with their name, the links of their personal area and an action such as "Sign out". Intraweb shows it at the bottom of the side menu.
+
+```tsx
+"use client";
+
+import Link from "next/link";
+import { CircleUserRound, LogOut } from "lucide-react";
+import { UserMenu } from "@toraline.tech/ui";
+
+<UserMenu
+  name={user.name}
+  description={`Level ${user.level}`}
+  src={user.avatarUrl}
+  badge={user.level}
+  showName={!collapsed}
+  linkComponent={Link}
+  items={[
+    { key: "account", label: "My account", href: "/personal/account", icon: CircleUserRound },
+    { key: "sign-out", label: "Sign out", icon: LogOut, onSelect: signOut, dividerBefore: true },
+  ]}
+/>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `name` | Text. Required | The name of the person. It is in the header of the menu and in the name of the button, and gives the initials of the avatar |
+| `description` | Text | A second line under the name, for example the level of the person. It is also in the name of the button, after a comma |
+| `src` | Text | The address of the picture of the person. When missing or empty, the avatar shows the initials |
+| `badge` | Text or elements | A short text at the bottom right corner of the avatar, for example the level. Shown only while `showName` is false |
+| `showName` | `true`, `false` (default) | `true`: the name and the description are shown next to the avatar, and the button is as wide as its container, as in the open side menu of Intraweb. `false`: the avatar alone, in a round button |
+| `items` | A list of items. Required | The items of the menu, in the order they are shown. A link has `href`; an action has `onSelect`, and can have `disabled` and `hint` (why it cannot be chosen). Both have `key`, `label`, `icon` and `dividerBefore` (`true` draws a line above the item). With no item, the component renders nothing |
+| `linkComponent` | A component. When missing: `"a"` | The component that renders each link. It receives `href`, `className`, `role`, `tabIndex`, `onClick` and `children`. A Next.js app gives the `Link` of `next/link` |
+| `labels` | An object | The texts. Each one that is missing has its English default. See below |
+
+The texts (`labels`), with their defaults: `menu(name)` (`"Menu of Ana Souza"`), the name of the button and of the menu for a screen reader.
+
+- The look of the menu is the one of [`ActionMenu`](#actionmenu): the same box, the same items. The menu is 256 pixels wide, is rendered in `<body>` and opens under the button, lined up to its left edge. It opens above when there is no room below, and stays inside the window.
+- Keyboard, on the button: Enter, Space and the Down arrow open the menu with the focus on the first item; the Up arrow opens it with the focus on the last. In the menu: the arrows move between items and go around, Home and End go to the first and the last, a letter goes to the next item that starts with it, Enter and Space choose the item, Escape closes the menu and gives the focus back to the button, Tab closes the menu. A press outside the menu closes it.
+- A link closes the menu and leaves the page to the browser or to `linkComponent`. An action closes the menu, gives the focus back to the button and calls `onSelect`. A disabled action can get the focus, says its `hint`, and cannot be chosen.
+- Screen reader: the button has the name `labels.menu(name)` and the description after a comma (`"Menu of Ana Souza, Level 3"`), as a hidden text inside the button. The avatar, the badge and the visible texts of `showName` are decoration. The button has no `aria-label`, so the visible text and the name cannot differ for a tool that follows speech (WCAG 2.5.3). The menu (`role="menu"`) has the name `labels.menu(name)`; each group of items is a `role="group"`.
+- Main native element: the `<button>`. `className`, every other prop and `ref` go to it; `disabled` disables it. The inner parts have `data-slot`: `trigger`, `picture`, `badge`, `label`, `texts`, `name`, `description`, `menu`, `header`, `group`, `item`.
+- The types `UserMenuProps`, `UserMenuItem`, `UserMenuLink`, `UserMenuAction` and `UserMenuLabels` are exported. It is a Client Component (`"use client"`), because it holds whether the menu is open; its items have functions, so the file of the app that uses it is a Client Component too.
+
+### `Card`
+
+The plain box around one item: a border, a corner and a padding, with no header and no parts of its own.
+
+```tsx
+import { Card } from "@toraline.tech/ui";
+
+<ul className="flex flex-col gap-3">
+  {tasks.map((task) => (
+    <Card as="li" key={task.id} className="flex flex-col gap-3">
+      <h3>{task.name}</h3>
+      <p>{task.note}</p>
+    </Card>
+  ))}
+</ul>
+
+<Card as="article" variant="strong">
+  <h3>Design tokens in practice</h3>
+  <p>How one set of tokens gives two themes to every app.</p>
+</Card>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `as` | `"div"` (default), `"article"`, `"section"`, `"li"` | The HTML element of the card: a `<div>` for a box with no meaning of its own, an `<article>` for an item that stands alone, a `<section>` for a part of a page, an `<li>` for one item of a list (inside a `<ul>` or an `<ol>`) |
+| `variant` | `"subtle"` (default), `"strong"` | `subtle`: the color of the page (`bg-page`), the pale border `border-default` and no shadow, for one item of a list. `strong`: its own surface (`bg-surface`), the border `border-default` and the shadow `shadow-card`, for a grid of many cards |
+| `children` | Elements | The content of the card. The app writes it: a heading, a text, buttons |
+
+- Every card has the corner `rounded-xl` (16 pixels) and a padding of 16 pixels (`p-4`). It has no header: for a card with a title, a subtitle and actions, use [`Panel`](#panel).
+- The lists `cardVariants` and `cardElements` are exported.
+- A small text on a subtle card uses `text-secondary` or darker: on the background of the page the contrast of `text-tertiary` is 4.47 in the light theme, below the 4.5 that the accessibility rule asks.
+- Main native element: the element that `as` names. `className` is added after the library's classes, so a class of the app for the layout of the content (`flex flex-col gap-3`) is added, and a class for the same CSS property replaces the library's (`p-6` replaces `p-4`). Every other prop and `ref` go to the element. The card writes its variant as `data-variant`. It has no inner part, so no `data-slot`.
+- The types `CardProps`, `CardVariant` and `CardElement` are exported. It has no `"use client"`.
+
+### `LoginForm`
+
+The form of a login page: an email field, a password field and one button, built from `Field`, `TextInput` and `Button`.
+
+```tsx
+import { LoginForm } from "@toraline.tech/ui";
+
+<LoginForm
+  labels={{ submit: "Sign in" }}
+  error={loginFailed ? "The email or the password is not correct." : undefined}
+  pending={loginRequest.isPending}
+  onSubmit={({ email, password }) => loginRequest.mutate({ email, password })}
+/>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `onSubmit` | A function | Called with `{ email, password }` when the person sends the form with both fields filled. The email has no space at its ends |
+| `labels` | An object, each key optional | The texts: `email`, `password`, `submit`, `emailRequired`, `passwordRequired`. A missing text is the English one: "Email", "Password", "Log in", "Type your email.", "Type your password." |
+| `error` | Text or elements | The error of a failed sign-in. It is shown above the button, in a region with `role="alert"`, which a screen reader reads at once. The fields keep what was typed |
+| `pending` | `true` or `false` | `true` while the sign-in request runs: the button shows a spinner and has `aria-busy="true"`, and a press or the Enter key sends nothing. The fields can still be typed in |
+
+- The parts are 16 pixels apart, one above the other. The error box has the classes `border-error`, `bg-error` and `text-error`.
+- A press on the button, or the Enter key in a field, with an empty field sends nothing: each empty field gets the message of `labels` under it, linked to it by `Field` (`aria-describedby` and `aria-invalid="true"`), and the focus moves to the first empty field. The message goes away when the person fills the field. An email of spaces only counts as empty.
+- The email field has `type="email"` and `autoComplete="username"`; the password field has `type="password"` and `autoComplete="current-password"`. The form has `noValidate`, so the browser shows no message of its own.
+- Main native element: the `<form>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `email-field` and `password-field` (the two `Field`), `alert` (the error box) and `submit` (the button).
+- The types `LoginFormProps`, `LoginFormLabels` and `LoginFormCredentials` are exported.
+- It is a Client Component, because it holds what the person typed. `onSubmit` is a function, so the file of the app that uses it is a Client Component too.
+
+### `Pagination`
+
+The page controls of a list that is not a table: the button for the page before, the page that is shown ("Page 2 of 3"), and the button for the page after.
+
+```tsx
+import { Pagination } from "@toraline.tech/ui";
+
+<Pagination
+  page={page}
+  pageCount={pageCount}
+  onPageChange={setPage}
+  labels={{ navigation: "Pages of the list" }}
+/>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `page` | A number, required | The number of the page that is shown. The first page is 1 |
+| `pageCount` | A number, required | How many pages the list has. With 1 or less the component shows nothing |
+| `onPageChange` | A function, required | Called with the number of the page that the person asked for: `page - 1` or `page + 1` |
+| `labels` | An object, each key optional | The texts. `navigation`: the name of the group for a screen reader ("Pagination"). `previous` and `next`: the text of the two buttons ("Previous", "Next"). `status`: a function that receives the page and the number of pages and returns the text between the buttons ("Page 2 of 3") |
+
+- The two buttons are the [`Button`](#button) of this library, `secondary` and `sm`. The button for the page before is disabled on the first page, and the button for the page after on the last page. There are no page number buttons.
+- The text between the buttons has `aria-live="polite"`: a screen reader says the new page after a press.
+- The controls are in one line, 12 pixels apart (`gap-3`), and go to the next line when the place is narrow. The text has the small size and the quiet color (`text-sm text-secondary`).
+- The page controls inside a table are the ones of [`DataGrid`](#datagrid), which does not use this component.
+- Main native element: the `<nav>`, named by `labels.navigation`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `previous`, `status`, `next`.
+- The types `PaginationProps` and `PaginationLabels` are exported. It is a Client Component, because it has the event handlers of the buttons; the file of the app that gives `onPageChange` is a Client Component too.
+
+### `Skeleton`, `SkeletonValue` and `SkeletonGroup`
+
+The gray shapes shown while content loads: one shape, a shape inside a line of text, and the group of shapes of one part of a page.
+
+```tsx
+import { Panel, Skeleton, SkeletonGroup, SkeletonValue } from "@toraline.tech/ui";
+
+<SkeletonGroup label="Loading the contract.">
+  <Panel>
+    <Skeleton className="h-7 w-40" />
+    <Skeleton className="h-4 w-full" />
+    <Skeleton className="h-8 w-24" />
+  </Panel>
+</SkeletonGroup>
+
+<p>
+  Checks: <SkeletonValue label="loading" className="h-4 w-40" />
+</p>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `className` (Skeleton) | Classes | The size and the shape: `h-4 w-40` for a line of text, `h-24 w-full` for a block, `size-10 rounded-full` for a circle. The shape has no size of its own |
+| `label` (SkeletonValue) | Text | What the shape stands for, for a screen reader that reads the line. It is not shown. When missing: `Loading` |
+| `className` (SkeletonValue) | Classes | The size of the shape. When missing: `h-4 w-24`, one short value |
+| `label` (SkeletonGroup) | Text | What is loading, for a screen reader: `Loading the tasks.`. It is not shown. The app gives it, translated |
+| `children` (SkeletonGroup) | Elements | The shapes, laid out like the content they stand for |
+| `className` (SkeletonGroup) | Classes | The layout of the shapes, for example `flex flex-col gap-2`. The group has no classes of its own |
+
+- A shape has the background `bg-muted`, which follows the theme, and the corner `rounded-md`. It pulses slowly (`motion-safe:animate-pulse`): a person who asked the device for less motion sees a still shape.
+- `Skeleton` is a block (`block`). It says nothing to a screen reader (`aria-hidden="true"`).
+- `SkeletonValue` sits in a line of text (`inline-block align-middle`) and holds its label for a screen reader only (`sr-only`): the label of a field stays, and only its value is gray. It announces nothing by itself.
+- `SkeletonGroup` has `role="status"` and `aria-busy="true"`, so a screen reader says the sentence when it has time and knows that the part is busy. The sentence is in the group for a screen reader only, and names the group (`aria-labelledby`). Only this part of the page is gray; the rest stays in its place.
+- Main native element: the `<span>` of `Skeleton` and of `SkeletonValue`, the `<div>` of `SkeletonGroup`. `className`, every other prop and `ref` go to it. `data-slot`: `skeleton`, `skeleton-value`, `skeleton-group`, and `label` on the sentence of the group.
+- The types `SkeletonProps`, `SkeletonValueProps` and `SkeletonGroupProps` are exported. No file has `"use client"`.
+
+### `StateMessage`
+
+One line that says the state of a list or a page, loading, empty or failed, in a bordered box.
+
+```tsx
+import { Button, StateMessage } from "@toraline.tech/ui";
+
+<StateMessage kind="loading">Loading the todos.</StateMessage>
+
+<StateMessage kind="empty">You have no todo yet.</StateMessage>
+
+<StateMessage
+  kind="error"
+  action={<Button variant="secondary" size="sm" onClick={() => todos.refetch()}>Try again</Button>}
+>
+  The todos could not be loaded.
+</StateMessage>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `kind` | `loading`, `empty`, `error` | What the message says: the answer is not there yet, the answer has no rows, or the request failed. Required; the list `stateMessageKinds` has the three values |
+| `children` | Text or elements | The text of the message. The library holds no text: the app gives it, translated |
+| `action` | Elements | A control under the text, for example a button that sends the request again |
+
+- `loading` and `empty` have `role="status"`: a screen reader reads the text when it has time. `error` has `role="alert"`: it reads the text at once.
+- `loading` and `empty` have the quiet colors `border-default bg-surface text-secondary`; `error` has the error colors `border-error bg-error text-error`. The box has the corner `rounded-md`, a padding of 16 pixels, and the action 12 pixels under the text, both at the left.
+- `loading` is a text, with no spinner. For gray shapes in the place of the content, see `Skeleton`. For the large form with an icon and a title, see [`EmptyState`](#emptystate).
+- Main native element: the `<div>`. `className`, every other prop and `ref` go to it. It has `data-variant` with the kind. The text is a `<p>` with `data-slot="text"`; the action is rendered as the app gives it.
+- The types `StateMessageProps` and `StateMessageKind` and the list `stateMessageKinds` are exported. It has no `"use client"`.
+
+### `TagBadge`
+
+One tag: a dot in the color the app chooses, and the name of the tag.
+
+```tsx
+import { TagBadge } from "@toraline.tech/ui";
+
+<TagBadge name="Work" color="#1565C0" />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `name` | Text, required | The name of the tag. It is always shown: the color alone never tells tags apart |
+| `color` | Text in the form `#RRGGBB`, required | The color of the tag. It colors only the dot. A value in another form (`red`, `#FFF`, an empty text) gives a grey dot, the color of the neutral dot of StatusBadge |
+
+- The text is `text-primary` on the background `bg-subtle`, with the border `border-default`: token classes, so the name can be read in both themes whatever the color of the tag is. The color of the tag is written only on the dot, as an inline style (`style={{ backgroundColor: color }}`), never on the text or on the background.
+- The dot is a circle of 10 pixels with the border `border-strong`, so a very light or a very dark color is seen on both backgrounds. A screen reader skips the dot.
+- The name is 14 pixels. It is cut with "..." when the place is too narrow; the dot keeps its size.
+- The function `isTagColor(color)` says whether a text has the form `#RRGGBB`. An app can use it to check a color before it saves it.
+- Main native element: the `<span>`. `className`, every other prop and `ref` go to it. The HTML attribute `color` of the `<span>` is replaced by the prop `color`. It has `data-slot="tag"`; the dot has `data-slot="tag-color"` and the name `data-slot="name"`, the names the boilerplate's apps select.
+- The type `TagBadgeProps` is exported. It has no `"use client"`.
+
+### `AppShell`
+
+The frame of a page of an app, after the person signed in: the skip link, the side menu, the top bar, a banner, the content and the navigation of a phone, each one an element the app gives.
+
+```tsx
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { AppShell, OfflineBanner, Sidebar, TopBar, findActiveNavItem } from "@toraline.tech/ui";
+
+const pathname = usePathname();
+const [sidebarOpen, setSidebarOpen] = useState(true);
+const activeItem = findActiveNavItem(sections, pathname);
+
+<AppShell
+  sidebar={
+    <Sidebar
+      sections={sections}
+      currentPath={pathname}
+      linkComponent={Link}
+      open={sidebarOpen}
+      onOpenChange={setSidebarOpen}
+    />
+  }
+  topBar={<TopBar moduleLabel={activeItem?.label} pageLabel="Stock" action={<NotificationBell />} />}
+  banner={<OfflineBanner offline={!isOnline} />}
+  phoneNavigation={
+    <>
+      <BottomNav />
+      {menuOpen ? <NavDrawer onClose={() => setMenuOpen(false)} /> : null}
+    </>
+  }
+>
+  {children}
+</AppShell>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `sidebar` | Elements | The side menu, for example [`Sidebar`](#sidebar). Shown from 1024 pixels, as high as the window, fixed at the top while the page scrolls |
+| `topBar` | Elements | The bar at the top of a small screen, for example [`TopBar`](#topbar). Hidden from 1024 pixels |
+| `banner` | Elements | A band between the top bar and the content, for example [`OfflineBanner`](#offlinebanner). Shown at every width |
+| `phoneNavigation` | Elements | The navigation of a phone, which the app gives: a bar at the bottom of the screen and a drawer with every app. Hidden from 1024 pixels. With it, the content leaves 88 pixels under itself for the bar |
+| `mainId` | Text | The id of the `<main>` element, the target of the skip link. When missing: `"main-content"` |
+| `labels` | An object | The text: `skipToContent` ("Skip to content"). When missing: the English default |
+| `children` | Elements | The content of the page, inside the `<main>` element |
+
+- The skip link ([`SkipLink`](#skiplink)) is the first element: the first Tab of the page focuses it, and a press on it moves the focus to the `<main>` element, which has the id `mainId` and `tabIndex={-1}`. The focus shows no outline on it, as in Intraweb.
+- The content has 16 pixels at the sides and at the top (24 from 768 pixels), and 20 pixels under itself. With `phoneNavigation`, the space under the content is 88 pixels plus the safe area of the phone under 1024 pixels, so the bar at the bottom covers nothing.
+- The root is `flex flex-1`: it fills its parent. Intraweb's `<body>` is a flex column as high as the page (`min-h-full flex flex-col`).
+- The app holds the state of the menu and gives it to the `Sidebar`. How Intraweb writes it: the choice is stored in `localStorage` under the key `intraweb.sidebar.collapsed`; with no choice saved, the menu starts open only from 1280 pixels (`window.matchMedia("(min-width: 80rem)").matches`). Its `BottomNav` and `NavDrawer` stay in the app and go in `phoneNavigation`; the drawer is rendered only while it is open.
+- Main native element: the outermost `<div>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `skip-link`, `sidebar`, `content`, `top-bar`, `main`, `phone-navigation`. The wrapper of the top bar has `display: contents`, so the bar stays at the top of the column while the page scrolls.
+- The types `AppShellProps` and `AppShellLabels` are exported. It has no `"use client"`: a Server Component can render it, and give it the elements of each part.
+
+### `ModuleShell`
+
+The header of a module of an app: the name of the module, the title of the current app, its description and the main action of the page.
+
+```tsx
+import { ModuleShell } from "@toraline.tech/ui";
+import type { ModuleApp } from "@toraline.tech/ui";
+
+const apps: ModuleApp[] = [
+  { href: "/juno/catalog", label: "Catalog", description: "The products and their prices." },
+  { href: "/juno/stock", label: "Stock", description: "What is in the store today." },
+];
+
+<ModuleShell moduleLabel="Juno management" apps={apps} currentPath={pathname} actions={<Button>New product</Button>}>
+  {children}
+</ModuleShell>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `moduleLabel` | Text | The name of the module, in small capital letters above the title |
+| `apps` | A list of `ModuleApp` | The apps of the module that the person may see. An app has `href`, `label` and `description`. The app decides which ones: Intraweb filters its apps by the permissions of the user. Empty: the message `labels.noAccess` is shown in the place of the module |
+| `currentPath` | Text | The path of the page the person is on. The first app whose address is it, or is above it, is the current one: its `label` is the title and its `description` the line under it. No app current: the title is `moduleLabel`, with no description |
+| `actions` | Elements | The main action of the page, at the right of the title. On a screen narrower than 768 pixels: under the title, one under the other, as wide as the page |
+| `labels` | An object | The text: `noAccess(moduleLabel)` ("You do not have access to Juno management. Talk to the management if you think it is a mistake."). When missing: the English default |
+| `children` | Elements | The content of the page, under the header |
+
+- The title is an `<h1>`. The apps themselves are in the side menu, not here.
+- With no app in `apps`, a box with `labels.noAccess` is rendered in the place of the header and the content, as Intraweb does for a user without the permissions of the module.
+- Main native element: the outermost `<div>`, in both states. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `header`, `titles`, `module`, `title`, `description`, `actions`; the box without access has `data-slot="no-access"`.
+- The types `ModuleShellProps`, `ModuleShellLabels` and `ModuleApp` are exported. It has no `"use client"`.
+
+### `TopBar`
+
+The bar at the top of a page on a small screen: the names of the current module and page, and the actions of the app at the right.
+
+```tsx
+import { TopBar } from "@toraline.tech/ui";
+
+<TopBar moduleLabel="Juno management" pageLabel="Catalog" action={<NotificationBell />} />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `moduleLabel` | Text | The name of the current module, in small capital letters above the name of the page. It is not shown when it is the same text as `pageLabel` |
+| `pageLabel` | Text | The name of the current page |
+| `action` | Elements | What the app puts at the right, for example the bell of the notifications |
+
+- It is a `<header>`, 56 pixels high, that stays at the top while the page scrolls. The texts are cut with three dots when the bar is too narrow.
+- It has no breakpoint class: [`AppShell`](#appshell) hides it from 1024 pixels, where the side menu takes its place. Alone, it is shown at any width.
+- Main native element: the `<header>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `titles`, `module`, `page`.
+- The type `TopBarProps` is exported. It has no `"use client"`.
+
+### `SkipLink`
+
+The first link of a page, for a person who uses the keyboard: it is hidden until it has the focus, and a press on it moves the focus to the main element, past the menu.
+
+```tsx
+import { SkipLink, mainContentId } from "@toraline.tech/ui";
+
+<SkipLink />
+<main id={mainContentId} tabIndex={-1}>{children}</main>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `href` | Text | The address of the link: `"#"` and the id of the main element. When missing: `"#main-content"`, the exported constant `mainContentId` with `"#"` before it |
+| `labels` | An object | The text: `skipToContent` ("Skip to content"). When missing: the English default |
+
+- At rest only a screen reader reads it. With the focus it is a button in the top left corner of the window, above everything else.
+- A press moves the focus to the element whose id is in `href`, when the page has it, and the address of the page does not change. The element must be able to get the focus: [`AppShell`](#appshell) gives its `<main>` `tabIndex={-1}`. When the page has no such element, the press is a normal press on a link.
+- Main native element: the `<a>`. `className`, every other prop and `ref` go to it.
+- The types `SkipLinkProps` and `SkipLinkLabels` are exported, with the constant `mainContentId` (`"main-content"`). It has `"use client"`, because of the press; `mainContentId` and `defaultSkipLinkLabels` are in a file without it, so a Server Component can read them.
+
+### `OfflineBanner`
+
+The band that says the device has no connection, under the top bar of a page.
+
+```tsx
+import { OfflineBanner } from "@toraline.tech/ui";
+
+<OfflineBanner offline={!isOnline} />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `offline` | `true`, `false` | `true` when the device has no connection: the band is shown. `false`: nothing is rendered |
+| `labels` | An object | The texts: `title` ("No connection: read only.") and `description` ("The data is from the last time each screen was opened; nothing can be saved until the internet is back."). When missing, or for each missing text: the English default |
+
+- The app gives `offline`. How Intraweb writes it: `useIsOnline()` reads the online manager of React Query, which listens to the events `online` and `offline` of the browser, so the band and the queries agree. The library has no hook for it.
+- It is a `<div role="status">`: a screen reader reads it when it appears, without taking the focus. The band has the warning colors, 16 pixels at the sides (24 from 768 pixels), and the title in the medium weight.
+- Main native element: the `<div>`. `className`, every other prop and `ref` go to it. The title has `data-slot="title"`.
+- The types `OfflineBannerProps` and `OfflineBannerLabels` are exported. It has no `"use client"`.
 
 ## License
 

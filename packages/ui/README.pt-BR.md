@@ -563,6 +563,7 @@ Um select: um controle em que a pessoa escolhe um valor de uma lista. Ele não t
 
 ```tsx
 import { Field, Select } from "@toraline.tech/ui";
+import type { SelectOption } from "@toraline.tech/ui";
 
 <Field label="Kind of contract" error={kindError}>
   <Select name="kind" defaultValue="monthly">
@@ -575,21 +576,33 @@ import { Field, Select } from "@toraline.tech/ui";
   <option value="open">Open</option>
   <option value="closed">Closed</option>
 </Select>
+
+const tagOptions: SelectOption[] = [
+  { value: "", label: "All tags" },
+  { value: "1", label: "Home" },
+  { value: "2", label: "Work", disabled: true },
+];
+
+<Field label="Tag" className="max-w-xs">
+  <Select name="tag" value={tag} onChange={changeTag} options={tagOptions} />
+</Field>
 ```
 
 | Prop | Valores | Significado |
 |---|---|---|
 | `size` | `"md"` (padrão), `"sm"` | Os tamanhos de todo controle de formulário (`controlSizes`): `md` tem 48 pixels de altura em uma tela pequena e 40 pixels a partir do breakpoint `lg`, `sm` tem 32 pixels. Ela substitui o atributo HTML `size` |
 | `children` | Elementos `<option>` e `<optgroup>` | As opções |
+| `options` | `SelectOption[]`: itens `{ value, label, disabled? }` | As opções como uma lista: um `<option>` para cada item, na ordem da lista, lida quando `children` está ausente. Um primeiro item com o valor `""` é o texto mostrado antes de a pessoa escolher. Um item com `disabled: true` é mostrado, mas não pode ser escolhido |
 | `aria-invalid` | `true` | O select tem a borda vermelha de um campo que não é válido. O Field define esse atributo quando tem um erro |
 | `disabled` | O atributo HTML | O select não pode receber o foco e não pode ser alterado. Ele tem um fundo discreto e um texto discreto |
 
 - É um `<select>` nativo: o navegador mostra a lista de opções e cuida do teclado. A biblioteca esconde a seta do navegador e mostra a sua própria, a 12 pixels da borda direita.
+- As opções são filhos `<option>` ou a lista `options`. `children` vence quando os dois são dados. `<Field label="Tag"><Select options={tagOptions} /></Field>` é um select com label em uma peça só: ele substitui o componente `SelectField` que o monorepo do portfólio e o boilerplate tinham, com `label` no Field e `options` no Select; `className` vai no Field para dimensionar o campo inteiro, ou no Select para dimensionar só o controle.
 - A caixa, os tamanhos e as aparências de foco, de desabilitado e de não válido são as do TextInput (`controlClassNames`), como no Intraweb.
 - A seta é uma imagem dentro de uma classe, como no Intraweb. Uma imagem em uma classe não pode ler um token, então a linha dela é o cinza `#667085` em todos os temas.
 - Elemento nativo principal: o `<select>`. `className`, todas as outras props (`name`, `value`, `defaultValue`, `onChange`, `required`) e `ref` vão para ele. Uma classe de largura do app (`w-auto`, `w-40`) substitui a largura total.
 - Leitor de tela: dentro do Field, o label, a dica e a mensagem de erro ficam ligados a ele. Sozinho, ele precisa de `aria-label`.
-- O tipo `SelectProps` é exportado. Ele não tem `"use client"`.
+- Os tipos `SelectProps` e `SelectOption` são exportados. Ele não tem `"use client"`.
 
 ### `Textarea`
 
@@ -943,10 +956,11 @@ export function NewClient() {
 }
 ```
 
-Um diálogo acima da página, para uma tarefa que precisa de toda a atenção. O app renderiza o Modal enquanto ele está aberto, e para de renderizá-lo em `onClose`. Não existe a prop `open`.
+Um diálogo acima da página, para uma tarefa que precisa de toda a atenção. O app renderiza o Modal enquanto ele está aberto e para de renderizá-lo em `onClose`, ou mantém o Modal na árvore e o mostra com a prop `open`.
 
 | Prop | Valores | Significado |
 |---|---|---|
+| `open` | `true` (padrão), `false` | `false`: o Modal não renderiza nada, não move o foco e não trava a rolagem da página. `true`: o diálogo é mostrado |
 | `title` | Texto ou elementos. Obrigatório | O título do diálogo. Ele também é o nome do diálogo para um leitor de tela |
 | `onClose` | Uma função. Obrigatório | Chamada quando a pessoa fecha o diálogo: o botão com o xis, a tecla Escape, ou um clique na camada escura |
 | `children` | Elementos | O conteúdo |
@@ -954,14 +968,16 @@ Um diálogo acima da página, para uma tarefa que precisa de toda a atenção. O
 | `size` | `"md"`, `"lg"` (padrão), `"xl"`, `"full"` | A maior largura que o diálogo alcança: 512, 672, 896 e 1152 pixels |
 | `closeLabel` | Texto. Quando falta: `"Close"` | O nome do botão que fecha, para um leitor de tela |
 | `discardConfirmation` | `{ title, description, discardLabel, keepEditingLabel }` | Os 4 textos da pergunta antes de as alterações não salvas serem perdidas. Quando falta: o diálogo nunca pergunta. Veja [`DiscardConfirmation`](#discardconfirmation) |
+| `fallbackFocus` | Um ref para um elemento | Para onde o foco vai quando o diálogo fecha e o elemento que o abriu saiu da página, por exemplo o botão de uma linha apagada. Quando falta: nenhum elemento recebe o foco nesse caso |
 
-- Foco: quando o diálogo abre, o foco vai para o elemento dentro dele que tem o atributo `data-overlay-autofocus`, ou para o próprio diálogo. Quando ele fecha, o foco volta para o elemento que o tinha antes, por exemplo o botão que o abriu.
+- Foco: quando o diálogo abre, o foco vai para o elemento dentro dele que tem o atributo `data-overlay-autofocus`, ou para o próprio diálogo. Quando ele fecha, o foco volta para o elemento que o tinha antes, por exemplo o botão que o abriu. Quando esse elemento não está mais na página, o foco vai para o elemento de `fallbackFocus`.
 - Teclado: Tab e Shift+Tab ficam dentro do diálogo; depois do último elemento vem o primeiro. Escape fecha o diálogo. Com vários overlays abertos, Escape fecha só o mais novo.
 - Ponteiro: um clique na camada escura fecha o diálogo. Um clique que começa dentro do diálogo e termina na camada escura (a pessoa seleciona texto) não fecha. A página atrás não rola.
 - Leitor de tela: o diálogo tem `role="dialog"`, `aria-modal="true"` e `aria-labelledby` com o id do título dele.
 - Em uma tela com menos de 768 pixels de largura o diálogo é uma folha na parte de baixo da tela, com no máximo 92% da altura dela.
 - Elemento principal: o `<div role="dialog">`. `className`, todas as outras props e `ref` vão para ele. Esta é uma exceção a "className vai no elemento mais externo": o elemento mais externo é a camada escura. As partes têm `data-slot`: `backdrop`, `handle`, `header`, `title`, `actions`, `body`.
 - O diálogo é renderizado em `<body>` (um portal), então ele não renderiza nada no servidor.
+- Com `open={false}` nada é renderizado, no servidor e no navegador: `<Modal open={isOpen} title="New client" onClose={() => setIsOpen(false)}>` é o mesmo que renderizar o Modal só enquanto `isOpen` é true.
 - A lista `modalSizes` e os tipos `ModalProps` e `ModalSize` são exportados.
 - É um Client Component. `onClose` é uma função, então o arquivo do app que renderiza um Modal também é um Client Component. `title`, `actions` e `children` podem ser elementos que um Server Component criou.
 
@@ -1974,6 +1990,1000 @@ import { Button, DetailPanel } from "@toraline.tech/ui";
 - As partes internas têm `data-slot`: `header`, `title`, `body`, `fields`, `footer`.
 - Os tipos `DetailPanelProps` e `DetailField` são exportados.
 - Ele não tem `"use client"`: também renderiza em um Server Component. Um painel com `onClose` precisa de um Client Component em volta dele, porque uma função não pode ir de um Server Component para o navegador.
+
+## Os componentes movidos dos apps (OPS-7)
+
+Passo 1 do marco Desktop UI: os componentes que os apps da Toraline construíram em cima da biblioteca (Intraweb, o monorepo do portfólio e o boilerplate) foram movidos para ela, com a aparência e o comportamento que tinham no app. O que mudou em cada um está em `docs/decisions.md`, uma entrada por ticket.
+
+### `FilterBuilder`
+
+Um botão "Filtros" com um painel para montar um filtro a partir de condições sobre os campos de uma lista: cada condição tem um campo, um operador e um valor. As condições são combinadas com E ou OU, podem ser negadas com NÃO, e podem ficar em grupos. O app guarda o filtro, que é só dados, e filtra os registros com `applyFilter`.
+
+```tsx
+import { useState } from "react";
+import { FilterBuilder, applyFilter, emptyFilter } from "@toraline.tech/ui";
+import type { FilterField } from "@toraline.tech/ui";
+
+type Product = { name: string; price: number | null; active: boolean };
+
+const fields: FilterField<Product>[] = [
+  { id: "name", label: "Name", type: "text", value: (product) => product.name },
+  { id: "price", label: "Price", type: "number", value: (product) => product.price },
+  { id: "active", label: "Active", type: "boolean", value: (product) => product.active },
+];
+
+function Products({ products }: { products: Product[] }) {
+  const [filter, setFilter] = useState(emptyFilter());
+  const rows = applyFilter(products, filter, fields);
+  return (
+    <>
+      <FilterBuilder fields={fields} value={filter} onChange={setFilter} />
+      <ul>{rows.map((product) => <li key={product.name}>{product.name}</li>)}</ul>
+    </>
+  );
+}
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `fields` | Uma lista de `FilterField<T>` | Os campos pelos quais uma pessoa pode filtrar: `id` (curto, estável, seguro em um endereço), `label`, `type` (`"text"`, `"number"`, `"enum"`, `"boolean"`, `"list"`), `options` (as opções de um `"enum"`, obrigatório para ele) e `value(row)`, que lê o valor de um registro. Uma condição nova começa no primeiro campo. Sem campo, os botões que adicionam ficam desabilitados |
+| `value` | Um `FilterGroup` | O filtro. Comece com `emptyFilter()` |
+| `onChange` | Uma função `(next) => void` | Recebe o filtro novo depois de cada mudança. O filtro dado em `value` não é alterado |
+| `maxDepth` | Um número. Padrão `2` | Quantos níveis de grupo dentro de grupo uma pessoa pode adicionar. `0`: só condições |
+| `labels` | Um objeto | Os textos do painel. Cada um que falta tem o padrão em inglês. Veja abaixo |
+| `align` | `"right"` (padrão), `"left"` | Quais bordas do botão e do painel ficam alinhadas, como em `Popover` |
+| `panelClassName` | Texto | Classes para o painel, depois da largura da biblioteca (704 pixels, nunca mais largo que a janela menos 32 pixels) |
+| `disabled` | O atributo HTML | O botão não pode ser pressionado |
+
+- É um [`Popover`](#popover): um `Button` secundário cujo texto conta as condições (`"Filters"`, `"Filters (3)"`), e um painel abaixo dele. Enter, Espaço e um clique abrem o painel; Escape e um clique fora fecham o painel e devolvem o foco ao botão.
+- O painel: o grupo raiz, e uma linha no fim com uma dica (`labels.hint`) e o botão "Clear filters", mostrado só enquanto existe uma condição. Um grupo é um `role="group"` chamado "Filter" (a raiz) ou "Group 2.1" (a posição dele). Um grupo tem uma caixa de seleção NOT, um select "All the conditions (AND)" / "Any condition (OR)", as condições e os grupos dele, e os botões "Condition" e "Group". Um grupo dentro do filtro tem um fundo discreto (`bg-subtle`), uma borda, e o botão "Remove the group". Um grupo novo começa com a combinação oposta à do pai e uma condição.
+- Uma condição tem uma caixa de seleção NOT, um select do campo, um select do operador, o controle do valor, e um botão com um X que a remove. Uma troca do campo recomeça a condição no campo novo, e mantém o NOT.
+- Os operadores de cada tipo de campo, em `filterOperatorsByType`: text `contains`, `eq` ("is equal to"), `starts`, `empty`; number `eq` ("="), `gt`, `gte`, `lt`, `lte`, `empty`; enum `is`; boolean `is`; list `has` ("contains"), `empty`. O controle do valor: um `TextInput` para um texto e uma lista, um `DecimalInput` para um número (vírgula ou ponto como separador decimal), um `Select` com as `options` para um enum, um `Select` "Yes" / "No" para um booleano, e nenhum controle para `empty`.
+- Uma condição cujo campo não está em `fields` (por exemplo, de um link antigo) mostra um aviso em `text-warning` com o botão que a remove. `applyFilter` ignora essa condição; `filterProblems(filter, fields)` lista essas condições como dados (`{ kind: "unknown-field", field }` ou `{ kind: "unknown-operator", field, op }`), para o app escrever a mensagem dele.
+- `applyFilter(rows, filter, fields)` é o filtro do app Intraweb: um texto é comparado sem acentos e sem diferença de maiúsculas; um número é lido com `parseDecimalInput`; uma lista casa quando um dos itens dela é o valor; uma condição ainda sem valor, ou com um número inválido, deixa todos os registros passarem; um grupo vazio também. `matchesFilter`, `countConditions`, `newCondition`, `emptyFilter`, `nodeAt`, `updateNode`, `removeNode`, `appendNode`, `conditionField` e `operatorsOf` são exportados para um app que edita ou guarda o filtro por conta própria.
+- Os textos (`labels`), com os padrões: `button(count)` (`"Filters"`, `"Filters (3)"`), `buttonName(count)` (`"Advanced filters"`, `"Advanced filters, 3 conditions"`), `filter` (`"Filter"`), `group(position)` (`"Group 2.1"`), `not` (`"NOT"`), `negateFilter` (`"Negate the whole filter"`), `negateGroup` (`"Negate the group"`), `negateCondition` (`"Negate the condition"`), `join` (`"Combine the conditions"`), `joinGroup` (`"Combine the conditions of the group"`), `joinAll` (`"All the conditions (AND)"`), `joinAny` (`"Any condition (OR)"`), `removeGroup` (`"Remove the group"`), `removeCondition` (`"Remove the condition"`), `noConditions` (`"No condition. Add one to filter the list."`), `addCondition` (`"Condition"`), `addGroup` (`"Group"`), `field` (`"Field"`), `operator` (`"Operator"`), `value` (`"Value"`), `valuePlaceholder` (`"Value"`), `numberPlaceholder` (`"0"`), `yes` (`"Yes"`), `no` (`"No"`), `unknownField(fieldId)` (`"Unknown field \"color\" (ignored)"`), `operators` (o texto de cada operador para cada tipo de campo; um app que muda um dá o objeto inteiro), `hint` (`"The filter is in the address of the page: save the link to come back to it."`; `null` não mostra a linha) e `clear` (`"Clear filters"`).
+- Elemento nativo principal: o `<button>` que abre o painel. Todas as outras props e `ref` vão para ele. `className` vai para o elemento mais externo, que contém o botão e o painel. As partes internas têm `data-slot`: `trigger` e `panel` (de `Popover`), `content`, `group` (com `data-depth`), `group-header`, `not`, `join`, `remove-group`, `empty`, `condition`, `field`, `operator`, `value`, `remove-condition`, `unknown-field`, `add`, `add-condition`, `add-group`, `footer`, `hint`, `clear`.
+- Os tipos `FilterBuilderProps`, `FilterBuilderLabels`, `FilterField`, `FilterFieldType`, `FilterFieldValue`, `FilterOption`, `FilterOperator`, `FilterOperatorLabels`, `FilterCondition`, `FilterGroup`, `FilterNode`, `FilterPath` e `FilterProblem` são exportados, e as listas `filterFieldTypes`, `filterOperators` e `filterOperatorsByType`. O componente tem `"use client"`; as listas, os tipos e as funções do filtro ficam em arquivos sem ele.
+
+### `MonthCalendar`
+
+Um calendário mensal: a grade das semanas em uma tela com 768 pixels de largura ou mais, e a lista dos dias que têm um item em uma tela mais estreita. O app guarda o mês mostrado.
+
+```tsx
+import Link from "next/link";
+import { MonthCalendar } from "@toraline.tech/ui";
+import type { CalendarItem } from "@toraline.tech/ui";
+
+const items: CalendarItem[] = [
+  { key: 1, title: "Halloween party", start: "2026-11-07", time: "18:00", href: "/events/1" },
+  { key: 2, title: "Christmas fair", start: "2026-11-28", end: "2026-12-01" },
+];
+
+<MonthCalendar
+  label="Events"
+  items={items}
+  month={month}
+  onMonthChange={setMonth}
+  today="2026-11-07"
+  locale="pt-BR"
+  linkComponent={Link}
+  labels={{ today: "Hoje", previousMonth: "Mês anterior", nextMonth: "Próximo mês" }}
+/>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `label` | Texto | O nome do que está no calendário, para o leitor de tela, por exemplo `"Events"`. Ele dá nome ao componente, à tabela e à lista do celular |
+| `items` | Uma lista de `CalendarItem` | O que o calendário mostra. `key` (a chave do React), `title`, `start` (o primeiro dia, `"YYYY-MM-DD"`), `end` (o último dia, incluído; vazio: um dia só), `time` (mostrado antes do título no primeiro dia, por exemplo `"18:00"`), `href` (com ele, o item é um link), `details` (elementos pequenos abaixo do título no primeiro dia e na lista do celular, por exemplo um `StatusBadge`) |
+| `month` | `"YYYY-MM"` | O mês mostrado. O app o guarda, por exemplo no endereço da página |
+| `onMonthChange` | Uma função | Chamada com o novo mês, `"YYYY-MM"`, quando uma pessoa aperta um dos 3 botões |
+| `today` | `"YYYY-MM-DD"` | Hoje: marcado na grade e na lista, e o mês que o botão "Today" pede. O app o informa, para que o servidor e o navegador desenhem o mesmo calendário |
+| `locale` | Um nome de locale, `"en-US"` quando ausente | Os nomes dos meses e dos dias, e o primeiro dia da semana, por exemplo `"pt-BR"` |
+| `firstDayOfWeek` | `0` a `6` | A primeira coluna da grade: `0` é domingo, `1` é segunda-feira. Quando ausente, o locale decide: domingo para `"en-US"` e `"pt-BR"`, segunda-feira para `"de-DE"` |
+| `labels` | Um objeto, cada chave opcional | Os textos: `previousMonth` ("Previous month"), `today` ("Today"), `nextMonth` ("Next month"), `todayNote` ("today", depois da data de hoje na lista do celular), `continues` ("continues:", dito pelo leitor de tela antes de um item em um dia que não é o seu primeiro), `empty` ("Nothing this month."), `byDay` (uma função que dá nome à lista do celular: `(label) => \`${label} by day\``) |
+| `linkComponent` | Um componente, `"a"` quando ausente | Renderiza um item com `href`. Recebe `href`, `className` e `children`. Um app Next.js informa o `Link` de `next/link` |
+
+- A grade é uma `<table>` com uma legenda, mostrada a partir do breakpoint `md` do Tailwind CSS (uma tela com 768 pixels de largura ou mais). Os cabeçalhos são os dias da semana (o nome curto, com o nome longo em `abbr`). Cada dia é um `<time>` nomeado com a sua data completa. A célula de hoje tem `aria-current="date"`, e o seu número é um círculo preenchido na cor principal. Um dia do mês anterior ou do seguinte tem o fundo discreto `bg-subtle`.
+- Um item de vários dias é desenhado em cada um dos seus dias. Na grade, os seus cantos são retos onde ele continua no dia anterior ou no seguinte, para parecer uma única barra ao longo da semana. Nos dias depois do primeiro, o leitor de tela ouve o texto de `labels.continues` antes do título.
+- Em uma tela mais estreita a grade fica escondida e uma `<ol>` lista só os dias que têm um item, um card para cada dia, com a data como um título de nível 3. O card de hoje tem `aria-current="date"` e a palavra de `labels.todayNote` depois da data. Sem item no mês, a lista é o texto de `labels.empty`. Essa lista é a do app Intraweb; ela é redesenhada depois, no marco Mobile UI.
+- Os 3 botões são um `IconButton` (o mês anterior), um `Button` (hoje) e um `IconButton` (o mês seguinte), todos `secondary` e `sm`. "Today" fica desabilitado enquanto o mês de hoje é mostrado. O nome do mês é um título de nível 2 com `aria-live="polite"`, para que o leitor de tela diga o novo mês depois de um toque.
+- As datas são textos (`"YYYY-MM-DD"`), contados em UTC, para que um fuso horário nunca mova um dia. A função `shiftMonth(month, delta)` é exportada: `shiftMonth("2026-12", 1)` é `"2027-01"`.
+- Limites conhecidos. O primeiro dia da semana vem da informação de semana de `Intl.Locale`, que um navegador pode não ter (o Firefox em 2026-12-01): esse navegador recebe domingo. Um app que precisa de segunda-feira em todo navegador informa `firstDayOfWeek={1}`. Os nomes dos meses e dos dias vêm dos dados Intl do lugar onde o componente renderiza; quando os dados do servidor e os do navegador diferem (por exemplo `"Mo"` e `"Mo."` para o alemão), o React reporta uma diferença de hidratação e mantém o texto do navegador.
+- Elemento nativo principal: a `<section>`, nomeada com `label` e o mês. `className`, toda outra prop e `ref` vão para ela. As partes internas têm `data-slot`: `header`, `title`, `controls`, `grid`, `weekday`, `day`, `day-number`, `day-items`, `item`, `item-link`, `item-text`, `time`, `details`, `list`, `empty`, `list-day`, `list-day-title`, `list-day-items`.
+- Os tipos `MonthCalendarProps`, `CalendarItem`, `MonthCalendarLabels` e `DayOfWeek` são exportados. É um Client Component, porque os botões chamam `onMonthChange`; o arquivo do app que informa a função também é um Client Component. `shiftMonth` e os tipos estão em um arquivo sem `"use client"`, para que um Server Component possa lê-los.
+
+### `RecordDetail`
+
+O detalhe completo de um registro, o mesmo componente em dois modos: ao lado da tabela (`panel`, dentro de `ListWithDetail`) ou na página própria do registro (`page`). O cabeçalho fica no topo enquanto o conteúdo rola.
+
+```tsx
+import { ActionMenu, RecordDetail, StatusBadge } from "@toraline.tech/ui";
+import Link from "next/link";
+
+<RecordDetail
+  mode="panel"
+  title={product.name}
+  status={<StatusBadge label="Active" variant="success" />}
+  fullPageHref={`/products/${product.id}`}
+  linkComponent={Link}
+  onClose={closeDetail}
+  actions={
+    <ActionMenu trigger="button" aria-label={`Actions of ${product.name}`} items={actions}>
+      Actions
+    </ActionMenu>
+  }
+  labels={{ fullScreen: "Tela cheia", close: "Fechar" }}
+>
+  <ProductForm product={product} />
+</RecordDetail>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `mode` | `"panel"` ou `"page"`. Padrão `"panel"` | `panel`: ao lado da tabela, sem cobri-la. `page`: a página própria do registro, sem a tabela. A lista `recordDetailModes` é exportada |
+| `title` | Texto ou elementos. Obrigatório | O título, um `<h2>`, normalmente o nome do registro. Ele é o nome do detalhe para um leitor de tela |
+| `status` | Elementos | Mostrado ao lado do título, normalmente um `StatusBadge` |
+| `actions` | Elementos | Botões à direita do cabeçalho, por exemplo um `ActionMenu` com `trigger="button"` |
+| `fullPageHref` | Texto | O endereço da página própria do registro. No modo `panel` ele é o link "Full screen"; em `page` ele não é usado |
+| `linkComponent` | Um componente. Padrão `"a"` | Renderiza o link "Full screen". Um app Next.js dá o `Link` de `next/link` |
+| `onClose` | Uma função | Chamada ao pressionar o botão de fechar, no modo `panel`. Sem ela, ou em `page`, não há botão de fechar |
+| `labels` | `{ fullScreen, close }` | Os textos. Padrões: `"Full screen"` e `"Close"`. Um texto que falta mantém o padrão |
+| `children` | Elementos | O conteúdo. Um formulário dentro dele põe as ações no cabeçalho com `RecordDetailActions` |
+
+- As partes e as classes são as do RecordDetail do app Intraweb (`components/ui/record-detail.tsx`): um card (`bg-surface`, `shadow-card`, um canto de 12 pixels) com um cabeçalho e o conteúdo abaixo dele.
+- O cabeçalho fica no topo enquanto o conteúdo rola (`sticky`). Em uma tela com menos de 1024 pixels de largura ele para 56 pixels abaixo do topo da janela, abaixo da barra superior do Intraweb, que também fica no topo; a partir de 1024 pixels ele para no topo. Um app com outra barra superior seleciona `[data-slot="header"]` no CSS dele.
+- No modo `panel`, a partir de uma tela com 1280 pixels de largura (`xl`), o detalhe inteiro fica parado 20 pixels abaixo do topo da janela, tem no máximo a altura da janela menos 40 pixels, e o conteúdo dele rola.
+- O título tem os valores do estilo de texto `heading-section` do Intraweb no modo `panel` (18 pixels, peso 500) e de `heading-page` no modo `page` (24 pixels, peso 600). Um título longo fica em uma linha e termina com "…".
+- A ordem no cabeçalho: o título, o status, e à direita as ações do formulário (`RecordDetailActions`), o link "Full screen" (um `ButtonLink`, `ghost`, `sm`, com um ícone de seta), `actions`, e o botão de fechar (um `CloseButton`).
+- Elemento nativo principal: o `<section>`, nomeado pelo título (`aria-labelledby`). `className`, todas as outras props e `ref` vão para ele, e `data-mode` guarda o modo. O atributo HTML `title` não é aceito: `title` é o título do detalhe. As partes internas têm `data-slot`: `header`, `title`, `actions`, `form-actions`, `full-page-link`, `body`.
+- Teclado: Tab vai para as ações do formulário, o link "Full screen", `actions` e o botão de fechar, depois para dentro do conteúdo. Enter no botão de fechar fecha.
+- Enquanto o registro carrega, o app dá o próprio texto como `children` e `aria-busy="true"`.
+- Os tipos `RecordDetailProps`, `RecordDetailMode` e `RecordDetailLabels` são exportados. O arquivo tem `"use client"`; um Server Component ainda pode renderizá-lo, e lê `recordDetailModes` do pacote.
+
+### `RecordDetailActions`
+
+As ações do formulário principal de um registro: o botão de salvar e o aviso "salvo". Dentro de um `RecordDetail` elas vão para o cabeçalho dele, que fica no topo; em qualquer outro lugar (o diálogo que cria um registro) elas são uma linha no fim do formulário.
+
+```tsx
+import { useId } from "react";
+import { Button, RecordDetailActions, useInRecordDetail } from "@toraline.tech/ui";
+
+function ProductForm() {
+  const formId = useId();
+  const inDetail = useInRecordDetail();
+  return (
+    <form id={formId} onSubmit={save}>
+      {/* The fields. */}
+      <RecordDetailActions className="sm:col-span-2">
+        {saved ? <p role="status">Product saved.</p> : null}
+        {inDetail ? null : (
+          <Button variant="ghost" onClick={cancel}>
+            Cancel
+          </Button>
+        )}
+        <Button type="submit" form={formId} size={inDetail ? "sm" : "md"}>
+          Save
+        </Button>
+      </RecordDetailActions>
+    </form>
+  );
+}
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `children` | Elementos | O botão de salvar, com `form={id}`, e o aviso "salvo" |
+| `className` | Classes | Usada só fora de um `RecordDetail`, por exemplo para posicionar a linha na grade do formulário |
+
+- No cabeçalho o botão fica fora do `<form>`, então ele precisa de `form={id}` com o id do formulário. Pressionar ainda envia o formulário.
+- `useInRecordDetail()` é `true` dentro de um `RecordDetail`. Um formulário então mostra só "Salvar", sem "Cancelar": o botão de fechar e o link "Voltar para a tabela" fazem isso. Fora, ele mostra "Cancelar" também.
+- No servidor, e na primeira renderização no navegador, o cabeçalho ainda não está na página, então dentro de um `RecordDetail` as ações não renderizam nada; elas aparecem logo depois. Fora de um `RecordDetail` elas renderizam no servidor.
+- Elemento nativo principal: o `<div>` da linha, dentro e fora (`data-slot="record-detail-actions"`). Todas as outras props e `ref` vão para ele.
+- O tipo `RecordDetailActionsProps` é exportado. O arquivo tem `"use client"`.
+
+### `ListWithDetail`
+
+Uma tabela com o detalhe do registro aberto ao lado dela, sem cobri-la.
+
+```tsx
+import { ListWithDetail, RecordDetail } from "@toraline.tech/ui";
+
+<ListWithDetail
+  detail={
+    openProduct ? (
+      <RecordDetail key={openProduct.id} mode="panel" title={openProduct.name} onClose={closeDetail}>
+        <ProductForm product={openProduct} />
+      </RecordDetail>
+    ) : null
+  }
+>
+  <DataGrid columns={columns} rows={products} getRowKey={(product) => product.id} />
+</ListWithDetail>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `detail` | Elementos | O detalhe aberto, normalmente um `RecordDetail` com `mode="panel"`. Sem ele, a tabela ocupa toda a largura |
+| `children` | Elementos | A tabela, normalmente um `DataGrid` |
+
+- A partir de uma tela com 1280 pixels de largura (`xl`) os dois dividem a largura: o detalhe ocupa 52%, e no máximo 768 pixels. Abaixo disso o detalhe vem antes da tabela.
+- O link do nome do registro na tabela abre o detalhe: um clique comum abre ao lado da tabela, e Ctrl, Cmd, Shift ou o botão do meio deixa o navegador seguir o link (uma nova aba). A função `isPlainClick(event)` separa os dois: `onClick={(event) => { if (isPlainClick(event)) { event.preventDefault(); openDetail(product.id); } }}`.
+- Elemento nativo principal: o `<div>` externo. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `list`, `detail`.
+- O tipo `ListWithDetailProps` é exportado. Ele não tem `"use client"`.
+
+### `BackToListLink`
+
+O link "Voltar para a tabela" acima de um `RecordDetail` com `mode="page"`: ele volta para a tabela, normalmente com o registro aberto ao lado.
+
+```tsx
+import { BackToListLink } from "@toraline.tech/ui";
+import Link from "next/link";
+
+<BackToListLink
+  href={`/products?product=${product.id}`}
+  linkComponent={Link}
+  labels={{ backToList: "Voltar para a tabela" }}
+/>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `href` | Texto. Obrigatório | O endereço da tabela, normalmente com o registro aberto ao lado |
+| `linkComponent` | Um componente. Padrão `"a"` | Renderiza o link. Um app Next.js dá o `Link` de `next/link` |
+| `labels` | `{ backToList }` | O texto. Padrão `"Back to the table"` |
+
+- Um link pequeno na cor de texto discreta (`text-secondary`), mais escuro sob o ponteiro, com uma seta de 16 pixels antes do texto. Ele mostra o anel de foco da biblioteca.
+- Elemento nativo principal: o link. `className`, todas as outras props e `ref` vão para ele. A seta tem `data-slot="icon"`.
+- Os tipos `BackToListLinkProps` e `BackToListLinkLabels` são exportados. Ele não tem `"use client"`.
+
+### `ListSelect`
+
+Um select cuja lista aberta tem o visual da biblioteca, não o visual do navegador: um controle que mostra o valor escolhido com uma seta e, abaixo dele, uma lista com superfície, borda e sombra. Um valor, ou vários com `multiple`.
+
+```tsx
+import { ListSelect } from "@toraline.tech/ui";
+
+<ListSelect
+  label="Topic"
+  options={[{ value: "", label: "All topics" }, { value: "ai", label: "AI" }]}
+  value={topic}
+  onChange={setTopic}
+/>
+
+<ListSelect
+  multiple
+  label="Topics"
+  options={topics}
+  value={chosenTopics}
+  onChange={setChosenTopics}
+  labels={{ placeholder: "All topics", count: (count) => `${count} topics`, clear: "Clear" }}
+/>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `label` | Texto ou elementos | O nome visível do controle, mostrado acima dele e ligado a ele |
+| `options` | Uma lista de `{ value, label }` | As opções, na ordem em que são mostradas. `value` é um texto, `label` o texto da opção |
+| `multiple` | `true` ou ausente | Várias opções podem ser escolhidas. A lista fica aberta enquanto a pessoa escolhe |
+| `value` | Um texto; com `multiple`, uma lista de textos | O valor da opção escolhida, ou os valores das opções escolhidas |
+| `onChange` | Uma função | Chamada com o valor que a pessoa escolheu; com `multiple`, com os valores das opções escolhidas, na ordem de `options` |
+| `labels` | Um objeto | Os textos: `placeholder` (o controle quando nada está escolhido, `"Choose…"`), `count` (o controle quando mais de 2 opções estão escolhidas, `(count) => "3 chosen"`) e `clear` (o botão que remove todas as escolhas, `"Clear"`). Os que faltam ficam em inglês |
+
+- O controle mostra o nome da opção escolhida. Com `multiple` ele mostra os nomes de 1 ou 2 opções, e o texto de `labels.count` para mais. Quando nenhuma opção está escolhida, ele mostra `labels.placeholder`. Com `multiple` e pelo menos uma escolha, um botão com `labels.clear` fica à direita do rótulo e remove todas as escolhas.
+- O controle tem a caixa dos controles de formulário da biblioteca (`TextInput`, `Select`): 48 pixels de altura em uma tela pequena e 40 pixels a partir do breakpoint `lg`. A lista aberta tem o visual de um menu (`rounded-lg`, `border-subtle`, `bg-surface`, `shadow-lg`), é pelo menos tão larga quanto o controle e no máximo 352 pixels de largura, ou a largura da janela menos 32 pixels, tem no máximo 256 pixels de altura e rola dentro de si mesma. Ela abre abaixo do controle, ou acima dele quando a janela não tem espaço abaixo (`data-side` é `"bottom"` ou `"top"`). Ela fica acima do conteúdo da página (`z-20`) e não o empurra para baixo.
+- Teclado, com o foco no controle: Enter, Espaço, a seta para baixo e a seta para cima abrem a lista na primeira linha escolhida; Home e End abrem na primeira e na última linha. As setas, Home e End movem pelas linhas, e param nas duas pontas. Enter e Espaço escolhem a linha: com um valor a lista fecha, com `multiple` ela fica aberta e a mesma tecla remove a escolha de novo. Escape fecha a lista e o foco fica no controle. Tab fecha a lista e segue em frente, sem escolher. Uma letra vai para a próxima linha que começa com as letras digitadas, sem diferença de maiúsculas ou acentos. Um clique fora fecha a lista.
+- Leitor de tela: segue o padrão "select-only combobox" das WAI-ARIA Authoring Practices. O controle tem o papel `combobox`, `aria-haspopup="listbox"`, `aria-expanded`, e mantém o foco o tempo todo. A lista tem o papel `listbox` (`aria-multiselectable="true"` com `multiple`) e cada linha o papel `option` com `aria-selected`. `aria-activedescendant` nomeia a linha em que as teclas estão; essa linha também tem `data-active`.
+- Elemento nativo principal: o controle, uma `<div>` com o papel `combobox`. Todas as outras props e `ref` vão para ele; `className` vai para o elemento mais externo. As partes internas têm `data-slot`: `list-select` (o elemento mais externo), `label-row`, `label`, `clear`, `control`, `value`, `arrow`, `list`, `option`, `check`.
+- Os tipos `ListSelectProps`, `ListSelectSingleProps`, `ListSelectMultipleProps`, `ListSelectLabels` e `ListSelectOption` são exportados.
+- É um Client Component, porque guarda estado. `onChange` é uma função, então o arquivo do app que o usa também é um Client Component.
+
+### `MultiSelectList`
+
+Uma escolha de vários itens de uma lista longa, sempre aberta: um campo de busca e uma lista de caixas de seleção.
+
+```tsx
+import { MultiSelectList } from "@toraline.tech/ui";
+
+<p className="text-sm font-medium text-strong">Suppliers</p>
+<MultiSelectList
+  label="Suppliers of the ingredient"
+  options={suppliers.map((supplier) => ({ value: supplier.id, label: supplier.name }))}
+  selected={form.suppliers}
+  onChange={(selected) => update("suppliers", selected)}
+  labels={{ empty: "No supplier yet." }}
+/>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `label` | Texto | O nome do grupo, para um leitor de tela. Ele não é mostrado: o app escreve o título visível acima da lista |
+| `options` | Uma lista de `{ value, label }` | Os itens, na ordem em que são mostrados. `value` é um texto ou um número, `label` o texto do item |
+| `selected` | Uma lista de valores | Os valores dos itens escolhidos |
+| `onChange` | Uma função | Chamada com os valores dos itens escolhidos, na ordem em que foram escolhidos |
+| `disabled` | O atributo HTML | O campo de busca e todas as caixas ficam desabilitados |
+| `labels` | Um objeto | Os textos: `search` (o nome do campo de busca para um leitor de tela, `(label) => "Search in " + label`), `searchPlaceholder` (`"Search…"`), `selectedCount` (`(count) => "2 selected"`), `empty` (a mensagem quando `options` está vazio, `"Nothing to choose."`) e `noResults` (a linha quando a busca não encontra nada, `"No result for the search."`). Os que faltam ficam em inglês |
+
+- A busca mantém só os itens cujo texto contém o texto digitado, sem diferença de maiúsculas. Ela não muda a escolha: um item escolhido antes continua escolhido enquanto a busca o esconde. O campo de busca não conta como alteração para a pergunta "descartar as alterações?" de `Modal` e `Drawer` (ele tem `data-overlay-ignore-dirty`).
+- Ao lado do campo de busca, o texto de `labels.selectedCount` diz quantos itens estão escolhidos. Sem item em `options`, o texto de `labels.empty` é mostrado no lugar da lista.
+- A lista tem no máximo 224 pixels de altura e rola dentro de si mesma. Cada linha é um `CheckboxControl` dentro de um `<label>` com o texto do item: um clique no texto muda a caixa, Espaço muda a caixa, e um leitor de tela diz o texto e "marcado" ou "não marcado". Tab vai para o campo de busca e depois para cada caixa.
+- Elemento nativo principal: o `<fieldset>`. `className`, todas as outras props e `ref` vão para ele. `label` é a `<legend>` dele, que só um leitor de tela lê. As partes internas têm `data-slot`: `search-row`, `search-icon`, `count`, `empty`, `list`, `option`, `no-results`.
+- Os valores são textos por padrão. Para uma lista de registros com um id numérico, dê o tipo: `MultiSelectList<number>`, ou deixe o TypeScript ler o tipo de `options`.
+- Os tipos `MultiSelectListProps`, `MultiSelectListLabels` e `ListSelectOption` são exportados.
+- É um Client Component, porque guarda o texto da busca. `onChange` é uma função, então o arquivo do app que o usa também é um Client Component.
+
+### `MoveButtons`
+
+Dois botões que movem uma linha de uma lista ou de uma tabela uma posição para cima ou para baixo. Eles são o jeito de reordenar pelo teclado; o arraste ([`DragHandle` e `useDragReorder`](#draghandle-and-usedragreorder)) é o jeito pelo ponteiro.
+
+```tsx
+import { MoveButtons, moveKey } from "@toraline.tech/ui";
+
+const ids = products.map((product) => product.id);
+
+{products.map((product, index) => (
+  <li key={product.id}>
+    {product.name}
+    <MoveButtons
+      label={product.name}
+      previous={ids[index - 1]}
+      next={ids[index + 1]}
+      disabled={isSaving}
+      onMove={(target) => reorder(moveKey(ids, product.id, target))}
+    />
+  </li>
+))}
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `label` | Texto | O nome da linha para um leitor de tela, por exemplo o nome do produto. O nome do botão de subir é `Move <label> up` |
+| `previous` | Uma chave (texto ou número) | A chave da linha de cima. Quando falta, a linha é a primeira e o botão de subir fica desabilitado |
+| `next` | Uma chave | A chave da linha de baixo. Quando falta, a linha é a última e o botão de descer fica desabilitado |
+| `disabled` | `true`, `false` | Os dois botões desabilitados, por exemplo enquanto o app salva a ordem. Quando falta: `false` |
+| `onMove` | Função | Chamada com a chave da linha cujo lugar a linha movida toma: `previous` para o botão de subir, `next` para o de descer. `moveKey(keys, from, to)` dá as chaves na nova ordem |
+| `labels` | Objeto | Os textos, cada um com um padrão em inglês: `moveUp(label)`, `moveDown(label)` (os nomes dos botões), `moveUpTitle`, `moveDownTitle` (as dicas deles), `movedUp(label)`, `movedDown(label)` (o que um leitor de tela ouve depois de um clique) |
+
+- Cada botão é um [`IconButton`](#iconbutton) do tamanho `sm` (32 pixels) com uma seta, como no Intraweb.
+- Depois de um clique, uma região ao vivo (um elemento escondido cujo texto um leitor de tela lê quando muda) diz `labels.movedUp(label)` ou `labels.movedDown(label)`, por exemplo `Carrot cake moved up`. O texto é definido no clique, antes de o app salvar a ordem.
+- Quando o botão clicado fica desabilitado depois do movimento (a linha chegou ao topo ou ao fim, ou o app desabilitou os botões enquanto salva), o foco seria perdido para a página. O componente devolve o foco: para o botão clicado quando ele é habilitado de novo, senão para o outro botão. O foco não é tirado de um elemento para onde a pessoa o moveu.
+- Elemento nativo principal: o `<span>` em volta dos dois botões (`inline-flex`, 4 pixels entre os botões). `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `move-up`, `move-down`, `status` (a região ao vivo).
+- Os tipos `MoveButtonsProps`, `MoveButtonsLabels` e `MoveButtonsKey` são exportados. Ele tem `"use client"`: a região ao vivo e o foco são estado.
+
+### `DragHandle` and `useDragReorder`
+
+Reordenar as linhas de uma lista ou de uma tabela arrastando, com o arrastar e soltar nativo do navegador. O hook `useDragReorder` dá as props da alça e de cada linha; `DragHandle` é os seis pontos no começo de uma linha que iniciam o arraste. O arraste é o jeito de reordenar pelo ponteiro; o jeito pelo teclado é o [`MoveButtons`](#movebuttons), então uma lista tem os dois.
+
+```tsx
+import { DragHandle, MoveButtons, dragRowClass, moveKey, useDragReorder } from "@toraline.tech/ui";
+
+const ids = products.map((product) => product.id);
+const drag = useDragReorder<number>((list, keys) => reorder(keys));
+
+<ol aria-label="Products">
+  {products.map((product, index) => (
+    <li key={product.id} {...drag.rowProps("products", product.id, ids)} className={`flex gap-2 ${dragRowClass}`}>
+      <DragHandle label={product.name} {...drag.handleProps("products", product.id)} />
+      {product.name}
+      <MoveButtons
+        label={product.name}
+        previous={ids[index - 1]}
+        next={ids[index + 1]}
+        onMove={(target) => reorder(moveKey(ids, product.id, target))}
+      />
+    </li>
+  ))}
+</ol>
+```
+
+`useDragReorder(onReorder)` devolve um objeto com duas funções:
+
+| Função | Significado |
+|---|---|
+| `handleProps(list, key)` | As props da alça da linha `key` da lista `list`: `draggable`, `onDragStart`, `onDragEnd`. Espalhe-as em um `DragHandle` |
+| `rowProps(list, key, keys)` | As props da linha: `onDragOver`, `onDrop`, e as marcas `data-dragging="true"` na linha arrastada e `data-drag-over="true"` na linha onde ela vai cair. `keys` são as chaves da lista na ordem em que estão na tela |
+
+`onReorder(list, keys)` é chamada depois de soltar com mudança de ordem, com o id da lista e as chaves dela na nova ordem. Cada lista tem um id (`list`), e uma linha só cai na própria lista: os produtos de uma categoria não caem em outra.
+
+As props de `DragHandle`:
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `label` | Texto | O nome da linha para a dica, por exemplo o nome do produto. A dica é `Drag <label>` |
+| `disabled` | `true`, `false` | A linha não pode ser arrastada: `draggable`, `onDragStart` e `onDragEnd` ficam de fora, e a alça tem `data-disabled="true"`. Quando falta: `false` |
+| `labels` | Objeto | Os textos: `drag(label)`, a dica, com um padrão em inglês |
+
+- A alça fica escondida de um leitor de tela (`aria-hidden="true"`) e não recebe o foco: um leitor de tela usa os botões. Ela tem 20 pixels de largura; o ponteiro sobre ela é uma mão (`cursor-grab`), uma mão fechada enquanto a linha é arrastada. Desabilitada, ela tem a cor apagada e metade da opacidade.
+- A classe `dragRowClass` desenha as marcas do hook. Um app a põe em cada linha, junto com as `rowProps`: a linha onde a linha arrastada vai cair tem o fundo de selecionado (`bg-selected`) e um contorno de 2 pixels dentro da borda na cor de foco; a linha arrastada tem 75% da opacidade. Um [`DataGrid`](#datagrid) recebe as `rowProps` do hook e essa classe na prop `rowProps`, e a alça e os botões em `rowActions`.
+- A imagem sob o ponteiro durante o arraste é a linha inteira (`<tr>` ou `<li>`), não só a alça.
+- Duas funções ajudam o app: `moveKey(keys, from, to)` leva a chave `from` para a posição de `to` (antes dela quando sobe, depois quando desce; devolve o mesmo array quando nada se move). `applyOrder(items, getKey, keys)` põe os itens de `keys` nessa ordem nas posições que eles já ocupam, e deixa os outros itens onde estão: o que uma lista filtrada na tela precisa.
+- Elemento nativo principal de `DragHandle`: o `<span>`. `className`, todas as outras props e `ref` vão para ele. A prop `label` é o texto da dica; o atributo HTML `title` não é uma prop. O ícone tem `data-slot="icon"`.
+- Os tipos `DragHandleProps`, `DragHandleLabels`, `DragReorder`, `DragHandleDragProps`, `DragRowProps` e `DragReorderKey` são exportados. `DragHandle`, `moveKey`, `applyOrder` e `dragRowClass` não têm `"use client"`; o hook tem.
+
+### `Markdown`
+
+Texto escrito em Markdown, renderizado: títulos, parágrafos, listas, links, texto em negrito e em itálico, e tabelas.
+
+```tsx
+import { Markdown } from "@toraline.tech/ui";
+
+<Markdown content={note.body} />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `content` | Texto | O texto em Markdown. HTML dentro dele é mostrado como texto, não interpretado |
+| `className` | Classes | Adicionadas depois das classes da biblioteca. `text-base` substitui o texto pequeno |
+
+- Ele não renderiza nada quando o texto está vazio ou só tem espaços e quebras de linha.
+- O texto é `text-sm` com a altura de linha `leading-relaxed`, na cor `text-body`, com 12 pixels entre os blocos, como no Intraweb. O sabor GitHub do Markdown está ligado: tabelas, listas de tarefas, texto riscado, e um endereço solto é um link.
+- Um título do texto fica dois níveis abaixo da marca dele, para que um título escrito por uma pessoa nunca concorra com o título da página: `# Title` é um `<h3>` com os valores do estilo de texto `heading-card`, `## Title` um `<h4>` com os valores de `label`, e `### Title` um `<h5>` no peso médio. Um link é `text-brand`, sublinhado, e abre em uma nova aba. Uma tabela tem a largura da caixa, e uma mais larga rola para os lados.
+- Seguro por padrão: HTML dentro do texto é escapado e mostrado como texto, e um link com um endereço inseguro (`javascript:`) fica sem endereço.
+- Ele usa os pacotes `react-markdown` 10.1.0 e `remark-gfm` 4.0.1 (os dois MIT), que são dependências deste pacote: um app não instala nada mais.
+- Elemento nativo principal: a `<div>` em volta do texto. `className`, todas as outras props e `ref` vão para ela. As partes internas têm `data-slot`: `heading`, `list`, `link`, `table-scroll`, `table`, `header-cell`, `cell`.
+- O tipo `MarkdownProps` é exportado. Ele não tem `"use client"`: também renderiza em um Server Component.
+
+### `MarkdownEditor`
+
+Um campo de texto para Markdown com uma pré-visualização: a aba "Write" mostra um textarea, a aba "Preview" mostra o texto renderizado por [`Markdown`](#markdown). Ele não tem label própria: coloque-o dentro de [`Field`](#field).
+
+```tsx
+"use client";
+import { useState } from "react";
+import { Field, MarkdownEditor } from "@toraline.tech/ui";
+
+function NoteForm() {
+  const [body, setBody] = useState("");
+  return (
+    <Field id="note-body" label="Notes" hint="Shown to the client.">
+      <MarkdownEditor value={body} onChange={setBody} rows={6} />
+    </Field>
+  );
+}
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `value` | Texto | O texto em Markdown. Obrigatória: o app guarda o texto |
+| `onChange` | `(value: string) => void` | Chamada com o texto novo inteiro cada vez que uma pessoa o muda. Obrigatória |
+| `rows` | Um número | A altura do textarea, em linhas de texto. Quando falta: 8 |
+| `disabled` | O atributo HTML | O textarea não pode ser mudado. As abas continuam funcionando, então uma pessoa ainda pode ler a pré-visualização |
+| `labels` | Um objeto | Os textos do editor. Cada um que falta tem seu padrão em inglês. Veja abaixo |
+
+Os textos de `labels` (tipo `MarkdownEditorLabels`):
+
+| Texto | Padrão em inglês | Onde |
+|---|---|---|
+| `modes` | `Editor mode` | O nome da fileira de abas, para um leitor de tela |
+| `write` | `Write` | A aba que mostra o textarea |
+| `preview` | `Preview` | A aba que mostra o texto renderizado |
+| `nothingToPreview` | `Nothing to preview.` | A pré-visualização de um texto vazio |
+| `help` | `Accepts Markdown: ## title, - item, 1. step, **bold**.` | O texto de ajuda abaixo do editor. Cada exemplo fica em um `<code>` |
+
+- O editor é sempre controlado: `value` e `onChange` são obrigatórias, e `onChange` recebe o texto, não um evento, como no Intraweb.
+- As abas são [`Tabs`](#tabs). O textarea é [`Textarea`](#textarea) na fonte de largura fixa (`font-mono`). A pré-visualização é uma caixa discreta (`bg-subtle`, `border-default`, `rounded-md`, com 96 pixels de altura no mínimo) com o texto renderizado por `Markdown`, ou o texto `nothingToPreview` quando o texto está vazio. O texto de ajuda é `text-xs text-tertiary`.
+- Teclado: o de Tabs. Tab move o foco para a aba selecionada, depois para dentro do textarea. As setas Esquerda e Direita mudam o modo.
+- Leitor de tela: dentro de Field, a label, a dica e a mensagem de erro ficam ligadas ao textarea, e o texto de ajuda é lido com ele (`aria-describedby`). Sozinho, ele precisa de `aria-label`. A aba selecionada tem `aria-selected="true"`.
+- Elemento nativo principal: o `<textarea>`. Todas as outras props (`name`, `placeholder`, `maxLength`, `required`, `readOnly`, `aria-label`) e `ref` vão para ele. Enquanto a aba "Preview" está selecionada o textarea não está na página, então `ref` aponta para nada e um formulário nativo não envia o valor dele. `className` vai para a `<div>` mais externa. As partes internas têm `data-slot`: `tabs`, `textarea`, `preview`, `empty`, `help`.
+- Os tipos `MarkdownEditorProps` e `MarkdownEditorLabels` são exportados. Ele tem `"use client"`: ele guarda a aba selecionada.
+
+### `Sidebar`
+
+O menu lateral de um app de desktop: aberto, ele mostra as seções com os seus apps e páginas; fechado, só os ícones.
+
+```tsx
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Clock, Store } from "lucide-react";
+import { Sidebar } from "@toraline.tech/ui";
+import type { NavSection } from "@toraline.tech/ui";
+
+const sections: NavSection[] = [
+  { id: "prontera", label: "Prontera", items: [{ id: "hours", href: "/hours", label: "Hours", icon: Clock }] },
+  {
+    id: "juno",
+    label: "Juno",
+    items: [
+      {
+        id: "juno-management",
+        href: "/juno",
+        label: "Juno management",
+        icon: Store,
+        children: [
+          { href: "/juno/catalog", label: "Catalog" },
+          { href: "/juno/stock", label: "Stock", badge: 3 },
+        ],
+      },
+    ],
+  },
+];
+
+<Sidebar
+  sections={sections}
+  currentPath={usePathname()}
+  linkComponent={Link}
+  logo={Logo}
+  open={open}
+  onOpenChange={setOpen}
+  footer={(open) => <UserMenu showName={open} />}
+/>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `sections` | Uma lista de `NavSection` | As seções do menu. Uma seção tem `id`, `label` e `items`, uma lista de `NavItem`. Um item (um app) tem `id`, `href`, `label`, `icon` (um componente, veja [Ícones](#ícones)) e `children`, uma lista de `NavChild`. Um filho (uma página) tem `href`, `label` e `badge`, o número das suas pendências |
+| `currentPath` | Texto | O caminho da página em que a pessoa está, por exemplo `"/juno/stock"`. O link dessa página tem `aria-current="page"`. Um app Next.js dá o resultado de `usePathname()` |
+| `linkComponent` | Um componente | Renderiza cada link. Ele recebe `href`, `className`, `aria-current`, `aria-label`, `onClick` e `children`. Quando falta: `"a"`. Um app Next.js dá o `Link` de `next/link`, para que um toque não carregue a página inteira de novo |
+| `open` | `true`, `false` | Se o menu está aberto, quando o app guarda o estado (controlado). Dê junto com `onOpenChange` |
+| `onOpenChange` | Uma função | Chamada com o novo estado (`true` para aberto) quando a pessoa aperta o botão que abre ou fecha o menu |
+| `defaultOpen` | `true`, `false` | Se o menu começa aberto, quando o componente guarda o estado (não controlado). Quando falta: `true` |
+| `logo` | Um componente | O logo do app, mostrado no link para a página inicial: um componente que desenha um `<svg>` com a cor do texto, como um ícone. Ele tem 32 pixels de altura com o menu aberto e 28 com o menu fechado |
+| `homeHref` | Texto | O endereço da página inicial. Quando falta: `"/"` |
+| `footer` | Elementos, ou uma função | O que o app coloca no rodapé do menu, por exemplo o usuário e um botão que instala o app. Uma função recebe se o menu está aberto, para que o app mostre menos enquanto ele está fechado |
+| `labels` | Um objeto | Os textos: `home` ("Home"), `navigation` ("Main", o nome da região de navegação), `openMenu` ("Open menu"), `closeMenu` ("Close menu"), `withPending` ("with pending items") e `pendingCount(count)` ("3 pending"). Quando falta, ou para cada texto que falta: o padrão em inglês |
+
+- Aberto, o menu tem 288 pixels de largura: o link para a página inicial com o logo ao lado do texto, o botão que fecha o menu, as seções ([`NavTree`](#navtree)) e o rodapé. Fechado, ele tem 80 pixels de largura: o logo acima do texto, o botão que abre o menu, um ícone de 48 pixels para cada app, e o rodapé. Cada ícone leva à primeira página do seu app e tem um tooltip com o nome do app; o app atual tem as cores da marca e uma marca na borda esquerda, e um app com pendências tem um ponto. Uma linha separa duas seções. A largura se move só para uma pessoa que não pediu menos movimento.
+- O app decide onde o menu aparece e guarda a escolha. O Intraweb mostra o menu a partir de 1024 pixels, aberto a partir de 1280 pixels, guarda a escolha no `localStorage` e dá `open` e `onOpenChange`. A biblioteca não guarda nada.
+- O app atual vem de `currentPath`, com a função exportada `findActiveNavItem(sections, currentPath)`: o item cujo endereço, ou cujo endereço de página, é o maior início do caminho atual (`"/hours/providers"` é o item "Providers", não o item "Hours"). Um app também pode chamá-la, por exemplo para o título da página. As funções `isNavPathActive(currentPath, href)`, `navItemHasPending(item)` e `navItemPrimaryHref(item)` também são exportadas.
+- Os 3 ícones que o menu desenha por conta própria são os do Intraweb: os dois do botão de abrir e fechar e a seta de um acordeão. O app não dá ícone para eles.
+- Teclado: Tab passa pelo link da página inicial, pelo botão de abrir e fechar, pelos links e pelo rodapé. Enter ou Espaço no botão abre ou fecha o menu.
+- Leitor de tela: o botão de abrir e fechar tem `aria-expanded`. Os links ficam em uma região de navegação com o nome `labels.navigation`. No menu fechado, a linha entre duas seções é um separador com o nome da seção que ela começa, e um app com pendências tem o nome "Juno management, with pending items".
+- Elemento nativo principal: o `<div>` mais externo, com `data-state="open"` ou `data-state="closed"`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `header`, `home-link`, `toggle`, `nav`, `closed-items`, `closed-section`, `separator`, `closed-item`, `closed-link`, `current-mark`, `pending`, `footer`, e as do `NavTree`.
+- Os tipos `SidebarProps`, `SidebarLabels`, `NavSection`, `NavItem` e `NavChild` são exportados. Ele tem `"use client"`: um app o renderiza a partir de um Client Component, como o shell do Intraweb faz, porque os ícones e o componente de link são componentes.
+
+### `NavTree`
+
+As seções do menu de um app de desktop, cada uma com um título e os seus apps: um app com páginas é um acordeão, um app sem páginas é um link.
+
+```tsx
+import Link from "next/link";
+import { NavTree } from "@toraline.tech/ui";
+
+<NavTree sections={sections} currentPath={pathname} linkComponent={Link} onNavigate={closeDrawer} />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `sections` | Uma lista de `NavSection` | As seções do menu, como em [`Sidebar`](#sidebar) |
+| `currentPath` | Texto | O caminho da página em que a pessoa está. O link dessa página tem `aria-current="page"`, e o acordeão do app dela começa aberto |
+| `linkComponent` | Um componente | Renderiza cada link. Ele recebe `href`, `className`, `aria-current`, `onClick` e `children`. Quando falta: `"a"` |
+| `labels` | Um objeto | Os textos: `withPending` ("with pending items") e `pendingCount(count)` ("3 pending"). Quando falta, ou para cada texto que falta: o padrão em inglês |
+| `onNavigate` | Uma função | Chamada depois de um toque em um link. Uma gaveta que mostra a árvore em uma tela pequena fecha com ela |
+
+- Cada seção é um `<section>` com o nome do seu título, um `<h2>` em letras maiúsculas pequenas. Os apps dela são uma lista, a 2 pixels um do outro.
+- Um app com páginas é um botão de 40 pixels com o ícone, o nome e uma seta. Um toque mostra ou esconde a lista das suas páginas, que tem uma linha guia à esquerda e uma marca na linha ao lado da página atual. Uma página com pendências mostra o número em um [`CountBadge`](#countbadge). Enquanto o acordeão está fechado, um ponto depois do nome diz que uma página tem pendências.
+- O acordeão do app da página atual começa aberto. Quando o caminho atual passa para outro app, o acordeão desse app também abre. Um acordeão que a pessoa fechou continua fechado enquanto o caminho se move dentro do mesmo app.
+- Um app sem páginas é um [`NavLink`](#navlink).
+- Teclado: Tab passa pelos botões e pelos links. Enter ou Espaço em um botão abre ou fecha o seu acordeão.
+- Leitor de tela: um botão tem `aria-expanded`, `aria-controls` com o id da sua lista enquanto está aberto, e `aria-current="true"` quando o app dele é o app da página atual. O link da página atual tem `aria-current="page"`. Os ids vêm do React, então duas árvores em uma página (um menu e uma gaveta) não os compartilham.
+- Elemento nativo principal: o `<div>` mais externo. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `section`, `heading`, `items`, `item`, `accordion-button`, `label`, `pending`, `pages`, `page`, `current-mark`, `page-link`, `badge`.
+- Os tipos `NavTreeProps` e `NavTreeLabels` são exportados. Ele tem `"use client"`.
+
+### `NavLink`
+
+Um link do menu de um app de desktop: um ícone, um texto e o número de pendências.
+
+```tsx
+import Link from "next/link";
+import { Clock } from "lucide-react";
+import { NavLink } from "@toraline.tech/ui";
+
+<NavLink href="/hours" label="Hours" icon={Clock} current={pathname === "/hours"} badge={3} linkComponent={Link} />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `href` | Texto | O endereço da página |
+| `label` | Texto | O texto do link |
+| `icon` | Um componente | O ícone, veja [Ícones](#ícones). Ele é decoração: um leitor de tela o pula |
+| `current` | `true`, `false` | `true` quando o link é a página atual: ele tem `aria-current="page"` e as cores da marca. Quando falta: `false` |
+| `badge` | Um número | As pendências da página. Um [`CountBadge`](#countbadge) com o número é mostrado quando ele é maior que 0 |
+| `linkComponent` | Um componente | Renderiza o link. Ele recebe `href`, `className`, `aria-current`, `onClick` e `children`. Quando falta: `"a"` |
+| `labels` | Um objeto | O texto: `pendingCount(count)` ("3 pending"), o que o badge significa para um leitor de tela. Quando falta: o padrão em inglês |
+
+- O link tem 40 pixels de altura, com um ícone de 20 pixels, o texto no tamanho pequeno e no peso médio da fonte de títulos, e o badge à direita. Um texto longo é cortado com três pontos. Em repouso o texto é discreto (`text-secondary`); sob o ponteiro ele tem um fundo claro; na página atual ele tem a cor da marca sobre um fundo claro da marca.
+- Elemento nativo principal: o link, o elemento que `linkComponent` renderiza. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `label`, `badge`.
+- Os tipos `NavLinkProps` e `NavLinkLabels` são exportados. Ele não tem `"use client"`.
+
+### `Avatar`
+
+A foto de uma pessoa, ou as iniciais do nome dela, em um círculo.
+
+```tsx
+import { Avatar } from "@toraline.tech/ui";
+
+<Avatar name="Ana Souza" src={person.photoUrl} size="lg" />
+<Avatar name="Ana Souza" aria-hidden={false} role="img" aria-label="Ana Souza" />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `name` | Texto. Obrigatório | O nome da pessoa. As iniciais dele são mostradas quando não há foto: a primeira letra da primeira palavra e da última palavra (`"Ana Souza"` dá `AS`), ou as 2 primeiras letras de um nome com uma palavra |
+| `src` | Texto | O endereço da foto. Quando falta ou está vazio, as iniciais são mostradas |
+| `size` | `"sm"`, `"md"` (padrão), `"lg"` | 32, 40 ou 96 pixels, os tamanhos do Intraweb |
+
+- Ele é decoração: tem `aria-hidden="true"`, e assim um leitor de tela pula ele. O elemento em volta dá o nome da pessoa, por exemplo o botão do [`UserMenu`](#usermenu). Um app que mostra o avatar sozinho torna ele visível com `aria-hidden={false}`, `role="img"` e `aria-label`.
+- As iniciais ficam na fonte de título com o peso médio, na cor da marca sobre um fundo discreto da marca (`bg-primary-muted text-brand`). A foto preenche o círculo e mantém as proporções, sobre `bg-subtle`.
+- A foto é um `<img>` simples com `alt` vazio, como no Intraweb. A biblioteca não importa o Next.js.
+- Elemento nativo principal: o `<span>`. `className`, todas as outras props e `ref` vão para ele. A foto tem `data-slot="picture"`.
+- A lista `avatarSizes`, a função `initialsOf(name)` e os tipos `AvatarProps` e `AvatarSize` são exportados. Ele não tem `"use client"`: também renderiza em um Server Component.
+
+### `UserMenu`
+
+O avatar da pessoa que está logada, como um botão que abre um menu com o nome dela, os links da área pessoal dela e uma ação como "Sair". O Intraweb mostra ele no rodapé do menu lateral.
+
+```tsx
+"use client";
+
+import Link from "next/link";
+import { CircleUserRound, LogOut } from "lucide-react";
+import { UserMenu } from "@toraline.tech/ui";
+
+<UserMenu
+  name={user.name}
+  description={`Level ${user.level}`}
+  src={user.avatarUrl}
+  badge={user.level}
+  showName={!collapsed}
+  linkComponent={Link}
+  items={[
+    { key: "account", label: "My account", href: "/personal/account", icon: CircleUserRound },
+    { key: "sign-out", label: "Sign out", icon: LogOut, onSelect: signOut, dividerBefore: true },
+  ]}
+/>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `name` | Texto. Obrigatório | O nome da pessoa. Ele fica no cabeçalho do menu e no nome do botão, e dá as iniciais do avatar |
+| `description` | Texto | Uma segunda linha abaixo do nome, por exemplo o nível da pessoa. Ela também fica no nome do botão, depois de uma vírgula |
+| `src` | Texto | O endereço da foto da pessoa. Quando falta ou está vazio, o avatar mostra as iniciais |
+| `badge` | Texto ou elementos | Um texto curto no canto inferior direito do avatar, por exemplo o nível. Mostrado só enquanto `showName` é false |
+| `showName` | `true`, `false` (padrão) | `true`: o nome e a descrição são mostrados ao lado do avatar, e o botão tem a largura do container, como no menu lateral aberto do Intraweb. `false`: o avatar sozinho, em um botão redondo |
+| `items` | Uma lista de itens. Obrigatório | Os itens do menu, na ordem em que são mostrados. Um link tem `href`; uma ação tem `onSelect`, e pode ter `disabled` e `hint` (por que ela não pode ser escolhida). Os dois têm `key`, `label`, `icon` e `dividerBefore` (`true` desenha uma linha acima do item). Sem item, o componente não renderiza nada |
+| `linkComponent` | Um componente. Quando falta: `"a"` | O componente que renderiza cada link. Ele recebe `href`, `className`, `role`, `tabIndex`, `onClick` e `children`. Um app Next.js dá o `Link` de `next/link` |
+| `labels` | Um objeto | Os textos. Cada um que falta tem seu padrão em inglês. Veja abaixo |
+
+Os textos (`labels`), com seus padrões: `menu(name)` (`"Menu of Ana Souza"`), o nome do botão e do menu para um leitor de tela.
+
+- O visual do menu é o do [`ActionMenu`](#actionmenu): a mesma caixa, os mesmos itens. O menu tem 256 pixels de largura, é renderizado em `<body>` e abre abaixo do botão, alinhado à borda esquerda dele. Ele abre acima quando não há espaço abaixo, e fica dentro da janela.
+- Teclado, no botão: Enter, Espaço e a seta para baixo abrem o menu com o foco no primeiro item; a seta para cima abre com o foco no último. No menu: as setas movem entre os itens e dão a volta, Home e End vão para o primeiro e o último, uma letra vai para o próximo item que começa com ela, Enter e Espaço escolhem o item, Escape fecha o menu e devolve o foco ao botão, Tab fecha o menu. Um toque fora do menu fecha ele.
+- Um link fecha o menu e deixa a página com o navegador ou com `linkComponent`. Uma ação fecha o menu, devolve o foco ao botão e chama `onSelect`. Uma ação desabilitada pode receber o foco, diz seu `hint`, e não pode ser escolhida.
+- Leitor de tela: o botão tem o nome `labels.menu(name)` e a descrição depois de uma vírgula (`"Menu of Ana Souza, Level 3"`), como um texto escondido dentro do botão. O avatar, o badge e os textos visíveis de `showName` são decoração. O botão não tem `aria-label`, e assim o texto visível e o nome não podem diferir para uma ferramenta que segue a fala (WCAG 2.5.3). O menu (`role="menu"`) tem o nome `labels.menu(name)`; cada grupo de itens é um `role="group"`.
+- Elemento nativo principal: o `<button>`. `className`, todas as outras props e `ref` vão para ele; `disabled` desabilita ele. As partes internas têm `data-slot`: `trigger`, `picture`, `badge`, `label`, `texts`, `name`, `description`, `menu`, `header`, `group`, `item`.
+- Os tipos `UserMenuProps`, `UserMenuItem`, `UserMenuLink`, `UserMenuAction` e `UserMenuLabels` são exportados. Ele é um Client Component (`"use client"`), porque guarda se o menu está aberto; os itens dele têm funções, e assim o arquivo do app que usa ele é um Client Component também.
+
+### `Card`
+
+A caixa simples em volta de um item: uma borda, um canto e um padding, sem cabeçalho e sem partes próprias.
+
+```tsx
+import { Card } from "@toraline.tech/ui";
+
+<ul className="flex flex-col gap-3">
+  {tasks.map((task) => (
+    <Card as="li" key={task.id} className="flex flex-col gap-3">
+      <h3>{task.name}</h3>
+      <p>{task.note}</p>
+    </Card>
+  ))}
+</ul>
+
+<Card as="article" variant="strong">
+  <h3>Design tokens in practice</h3>
+  <p>How one set of tokens gives two themes to every app.</p>
+</Card>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `as` | `"div"` (padrão), `"article"`, `"section"`, `"li"` | O elemento HTML do card: um `<div>` para uma caixa sem significado próprio, um `<article>` para um item que existe sozinho, um `<section>` para uma parte de uma página, um `<li>` para um item de uma lista (dentro de um `<ul>` ou de um `<ol>`) |
+| `variant` | `"subtle"` (padrão), `"strong"` | `subtle`: a cor da página (`bg-page`), a borda discreta `border-default` e sem sombra, para um item de uma lista. `strong`: a sua própria superfície (`bg-surface`), a borda `border-default` e a sombra `shadow-card`, para uma grade com muitos cards |
+| `children` | Elementos | O conteúdo do card. O app o escreve: um título, um texto, botões |
+
+- Todo card tem o canto `rounded-xl` (16 pixels) e um padding de 16 pixels (`p-4`). Ele não tem cabeçalho: para um card com título, subtítulo e ações, use [`Panel`](#panel).
+- As listas `cardVariants` e `cardElements` são exportadas.
+- Um texto pequeno em um card subtle usa `text-secondary` ou mais escuro: sobre o fundo da página o contraste de `text-tertiary` é 4,47 no tema claro, abaixo dos 4,5 que a regra de acessibilidade pede.
+- Elemento nativo principal: o elemento que `as` nomeia. `className` é adicionado depois das classes da biblioteca, então uma classe do app para o layout do conteúdo (`flex flex-col gap-3`) é adicionada, e uma classe para a mesma propriedade CSS substitui a da biblioteca (`p-6` substitui `p-4`). Todas as outras props e `ref` vão para o elemento. O card escreve a sua variante como `data-variant`. Ele não tem parte interna, então não tem `data-slot`.
+- Os tipos `CardProps`, `CardVariant` e `CardElement` são exportados. Ele não tem `"use client"`.
+
+### `LoginForm`
+
+O formulário de uma página de login: um campo de e-mail, um campo de senha e um botão, construído com `Field`, `TextInput` e `Button`.
+
+```tsx
+import { LoginForm } from "@toraline.tech/ui";
+
+<LoginForm
+  labels={{ submit: "Sign in" }}
+  error={loginFailed ? "The email or the password is not correct." : undefined}
+  pending={loginRequest.isPending}
+  onSubmit={({ email, password }) => loginRequest.mutate({ email, password })}
+/>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `onSubmit` | Uma função | Chamada com `{ email, password }` quando a pessoa envia o formulário com os dois campos preenchidos. O e-mail não tem espaço nas pontas |
+| `labels` | Um objeto, cada chave opcional | Os textos: `email`, `password`, `submit`, `emailRequired`, `passwordRequired`. Um texto que falta é o texto em inglês: "Email", "Password", "Log in", "Type your email.", "Type your password." |
+| `error` | Texto ou elementos | O erro de um login que falhou. Ele é mostrado acima do botão, em uma região com `role="alert"`, que um leitor de tela lê na hora. Os campos mantêm o que foi digitado |
+| `pending` | `true` ou `false` | `true` enquanto a requisição de login roda: o botão mostra um spinner e tem `aria-busy="true"`, e um clique ou a tecla Enter não envia nada. Ainda dá para digitar nos campos |
+
+- As partes ficam a 16 pixels uma da outra, uma acima da outra. A caixa de erro tem as classes `border-error`, `bg-error` e `text-error`.
+- Um clique no botão, ou a tecla Enter em um campo, com um campo vazio não envia nada: cada campo vazio recebe a mensagem de `labels` abaixo dele, ligada a ele pelo `Field` (`aria-describedby` e `aria-invalid="true"`), e o foco vai para o primeiro campo vazio. A mensagem some quando a pessoa preenche o campo. Um e-mail só de espaços conta como vazio.
+- O campo de e-mail tem `type="email"` e `autoComplete="username"`; o campo de senha tem `type="password"` e `autoComplete="current-password"`. O formulário tem `noValidate`, então o navegador não mostra mensagem própria.
+- Elemento nativo principal: o `<form>`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `email-field` e `password-field` (os dois `Field`), `alert` (a caixa de erro) e `submit` (o botão).
+- Os tipos `LoginFormProps`, `LoginFormLabels` e `LoginFormCredentials` são exportados.
+- É um Client Component, porque guarda o que a pessoa digitou. `onSubmit` é uma função, então o arquivo do app que o usa também é um Client Component.
+
+### `Pagination`
+
+Os controles de página de uma lista que não é uma tabela: o botão da página anterior, a página mostrada ("Page 2 of 3") e o botão da página seguinte.
+
+```tsx
+import { Pagination } from "@toraline.tech/ui";
+
+<Pagination
+  page={page}
+  pageCount={pageCount}
+  onPageChange={setPage}
+  labels={{ navigation: "Pages of the list" }}
+/>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `page` | Um número, obrigatório | O número da página mostrada. A primeira página é 1 |
+| `pageCount` | Um número, obrigatório | Quantas páginas a lista tem. Com 1 ou menos o componente não mostra nada |
+| `onPageChange` | Uma função, obrigatória | Chamada com o número da página que a pessoa pediu: `page - 1` ou `page + 1` |
+| `labels` | Um objeto, cada chave opcional | Os textos. `navigation`: o nome do grupo para um leitor de tela ("Pagination"). `previous` e `next`: o texto dos dois botões ("Previous", "Next"). `status`: uma função que recebe a página e o número de páginas e devolve o texto entre os botões ("Page 2 of 3") |
+
+- Os dois botões são o [`Button`](#button) desta biblioteca, `secondary` e `sm`. O botão da página anterior fica desabilitado na primeira página, e o botão da página seguinte na última página. Não há botões com número de página.
+- O texto entre os botões tem `aria-live="polite"`: um leitor de tela diz a nova página depois de um clique.
+- Os controles ficam em uma linha, a 12 pixels um do outro (`gap-3`), e vão para a linha seguinte quando o espaço é estreito. O texto tem o tamanho pequeno e a cor discreta (`text-sm text-secondary`).
+- Os controles de página dentro de uma tabela são os do [`DataGrid`](#datagrid), que não usa este componente.
+- Elemento nativo principal: o `<nav>`, nomeado por `labels.navigation`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `previous`, `status`, `next`.
+- Os tipos `PaginationProps` e `PaginationLabels` são exportados. É um Client Component, porque tem os event handlers dos botões; o arquivo do app que dá `onPageChange` também é um Client Component.
+
+### `Skeleton`, `SkeletonValue` e `SkeletonGroup`
+
+As formas cinzas mostradas enquanto o conteúdo carrega: uma forma, uma forma dentro de uma linha de texto, e o grupo de formas de uma parte de uma página.
+
+```tsx
+import { Panel, Skeleton, SkeletonGroup, SkeletonValue } from "@toraline.tech/ui";
+
+<SkeletonGroup label="Loading the contract.">
+  <Panel>
+    <Skeleton className="h-7 w-40" />
+    <Skeleton className="h-4 w-full" />
+    <Skeleton className="h-8 w-24" />
+  </Panel>
+</SkeletonGroup>
+
+<p>
+  Checks: <SkeletonValue label="loading" className="h-4 w-40" />
+</p>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `className` (Skeleton) | Classes | O tamanho e a forma: `h-4 w-40` para uma linha de texto, `h-24 w-full` para um bloco, `size-10 rounded-full` para um círculo. A forma não tem tamanho próprio |
+| `label` (SkeletonValue) | Texto | O que a forma representa, para um leitor de tela que lê a linha. Não é mostrado. Quando falta: `Loading` |
+| `className` (SkeletonValue) | Classes | O tamanho da forma. Quando falta: `h-4 w-24`, um valor curto |
+| `label` (SkeletonGroup) | Texto | O que está carregando, para um leitor de tela: `Loading the tasks.`. Não é mostrado. O app dá o texto, traduzido |
+| `children` (SkeletonGroup) | Elementos | As formas, dispostas como o conteúdo que elas representam |
+| `className` (SkeletonGroup) | Classes | O layout das formas, por exemplo `flex flex-col gap-2`. O grupo não tem classes próprias |
+
+- Uma forma tem o fundo `bg-muted`, que segue o tema, e o canto `rounded-md`. Ela pulsa devagar (`motion-safe:animate-pulse`): uma pessoa que pediu menos movimento ao dispositivo vê uma forma parada.
+- `Skeleton` é um bloco (`block`). Ele não diz nada a um leitor de tela (`aria-hidden="true"`).
+- `SkeletonValue` fica dentro de uma linha de texto (`inline-block align-middle`) e guarda o seu label só para um leitor de tela (`sr-only`): o label de um campo fica, e só o valor dele é cinza. Ele não anuncia nada por si só.
+- `SkeletonGroup` tem `role="status"` e `aria-busy="true"`, então um leitor de tela diz a frase quando tem tempo e sabe que a parte está ocupada. A frase está no grupo só para um leitor de tela, e dá o nome ao grupo (`aria-labelledby`). Só essa parte da página é cinza; o resto fica no lugar.
+- Elemento nativo principal: o `<span>` de `Skeleton` e de `SkeletonValue`, o `<div>` de `SkeletonGroup`. `className`, todas as outras props e `ref` vão para ele. `data-slot`: `skeleton`, `skeleton-value`, `skeleton-group`, e `label` na frase do grupo.
+- Os tipos `SkeletonProps`, `SkeletonValueProps` e `SkeletonGroupProps` são exportados. Nenhum arquivo tem `"use client"`.
+
+### `StateMessage`
+
+Uma linha que diz o estado de uma lista ou de uma página, carregando, vazia ou com falha, em uma caixa com borda.
+
+```tsx
+import { Button, StateMessage } from "@toraline.tech/ui";
+
+<StateMessage kind="loading">Loading the todos.</StateMessage>
+
+<StateMessage kind="empty">You have no todo yet.</StateMessage>
+
+<StateMessage
+  kind="error"
+  action={<Button variant="secondary" size="sm" onClick={() => todos.refetch()}>Try again</Button>}
+>
+  The todos could not be loaded.
+</StateMessage>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `kind` | `loading`, `empty`, `error` | O que a mensagem diz: a resposta ainda não chegou, a resposta não tem linhas, ou a requisição falhou. Obrigatória; a lista `stateMessageKinds` tem os três valores |
+| `children` | Texto ou elementos | O texto da mensagem. A biblioteca não tem texto: o app dá o texto, traduzido |
+| `action` | Elementos | Um controle abaixo do texto, por exemplo um botão que envia a requisição de novo |
+
+- `loading` e `empty` têm `role="status"`: um leitor de tela lê o texto quando tem tempo. `error` tem `role="alert"`: ele lê o texto na hora.
+- `loading` e `empty` têm as cores discretas `border-default bg-surface text-secondary`; `error` tem as cores de erro `border-error bg-error text-error`. A caixa tem o canto `rounded-md`, um padding de 16 pixels, e a ação 12 pixels abaixo do texto, os dois à esquerda.
+- `loading` é um texto, sem spinner. Para formas cinzas no lugar do conteúdo, veja `Skeleton`. Para a forma grande com um ícone e um título, veja [`EmptyState`](#emptystate).
+- Elemento nativo principal: o `<div>`. `className`, todas as outras props e `ref` vão para ele. Ele tem `data-variant` com o tipo. O texto é um `<p>` com `data-slot="text"`; a ação é renderizada como o app a dá.
+- Os tipos `StateMessageProps` e `StateMessageKind` e a lista `stateMessageKinds` são exportados. Ele não tem `"use client"`.
+
+### `TagBadge`
+
+Uma tag: um ponto na cor que o app escolhe, e o nome da tag.
+
+```tsx
+import { TagBadge } from "@toraline.tech/ui";
+
+<TagBadge name="Work" color="#1565C0" />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `name` | Texto, obrigatório | O nome da tag. Ele é sempre mostrado: a cor sozinha nunca distingue as tags |
+| `color` | Texto na forma `#RRGGBB`, obrigatório | A cor da tag. Ela colore só o ponto. Um valor em outra forma (`red`, `#FFF`, um texto vazio) dá um ponto cinza, a cor do ponto neutro do StatusBadge |
+
+- O texto é `text-primary` sobre o fundo `bg-subtle`, com a borda `border-default`: classes de token, então o nome pode ser lido nos dois temas seja qual for a cor da tag. A cor da tag é escrita só no ponto, como um estilo inline (`style={{ backgroundColor: color }}`), nunca no texto nem no fundo.
+- O ponto é um círculo de 10 pixels com a borda `border-strong`, então uma cor muito clara ou muito escura é vista nos dois fundos. Um leitor de tela pula o ponto.
+- O nome tem 14 pixels. Ele é cortado com "..." quando o lugar é estreito demais; o ponto mantém o tamanho.
+- A função `isTagColor(color)` diz se um texto tem a forma `#RRGGBB`. Um app pode usá-la para checar uma cor antes de salvá-la.
+- Elemento nativo principal: o `<span>`. `className`, todas as outras props e `ref` vão para ele. O atributo HTML `color` do `<span>` é substituído pela prop `color`. Ele tem `data-slot="tag"`; o ponto tem `data-slot="tag-color"` e o nome `data-slot="name"`, os nomes que os apps do boilerplate selecionam.
+- O tipo `TagBadgeProps` é exportado. Ele não tem `"use client"`.
+
+### `AppShell`
+
+A moldura de uma página de um app, depois que a pessoa entrou: o link de pular, o menu lateral, a barra superior, uma faixa, o conteúdo e a navegação de um celular, cada um um elemento que o app dá.
+
+```tsx
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { AppShell, OfflineBanner, Sidebar, TopBar, findActiveNavItem } from "@toraline.tech/ui";
+
+const pathname = usePathname();
+const [sidebarOpen, setSidebarOpen] = useState(true);
+const activeItem = findActiveNavItem(sections, pathname);
+
+<AppShell
+  sidebar={
+    <Sidebar
+      sections={sections}
+      currentPath={pathname}
+      linkComponent={Link}
+      open={sidebarOpen}
+      onOpenChange={setSidebarOpen}
+    />
+  }
+  topBar={<TopBar moduleLabel={activeItem?.label} pageLabel="Stock" action={<NotificationBell />} />}
+  banner={<OfflineBanner offline={!isOnline} />}
+  phoneNavigation={
+    <>
+      <BottomNav />
+      {menuOpen ? <NavDrawer onClose={() => setMenuOpen(false)} /> : null}
+    </>
+  }
+>
+  {children}
+</AppShell>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `sidebar` | Elementos | O menu lateral, por exemplo [`Sidebar`](#sidebar). Mostrado a partir de 1024 pixels, com a altura da janela, fixo no topo enquanto a página rola |
+| `topBar` | Elementos | A barra no topo de uma tela pequena, por exemplo [`TopBar`](#topbar). Escondida a partir de 1024 pixels |
+| `banner` | Elementos | Uma faixa entre a barra superior e o conteúdo, por exemplo [`OfflineBanner`](#offlinebanner). Mostrada em toda largura |
+| `phoneNavigation` | Elementos | A navegação de um celular, que o app dá: uma barra na parte de baixo da tela e uma gaveta com todos os apps. Escondida a partir de 1024 pixels. Com ela, o conteúdo deixa 88 pixels abaixo de si para a barra |
+| `mainId` | Texto | O id do elemento `<main>`, o alvo do link de pular. Quando falta: `"main-content"` |
+| `labels` | Um objeto | O texto: `skipToContent` ("Skip to content"). Quando falta: o padrão em inglês |
+| `children` | Elementos | O conteúdo da página, dentro do elemento `<main>` |
+
+- O link de pular ([`SkipLink`](#skiplink)) é o primeiro elemento: o primeiro Tab da página foca nele, e um toque nele move o foco para o elemento `<main>`, que tem o id `mainId` e `tabIndex={-1}`. O foco não mostra contorno nele, como na Intraweb.
+- O conteúdo tem 16 pixels nas laterais e no topo (24 a partir de 768 pixels), e 20 pixels abaixo de si. Com `phoneNavigation`, o espaço abaixo do conteúdo é 88 pixels mais a área segura do celular abaixo de 1024 pixels, para a barra de baixo não cobrir nada.
+- A raiz é `flex flex-1`: ela preenche o pai. O `<body>` da Intraweb é uma coluna flex com a altura da página (`min-h-full flex flex-col`).
+- O app guarda o estado do menu e o dá ao `Sidebar`. Como a Intraweb escreve isso: a escolha fica no `localStorage` com a chave `intraweb.sidebar.collapsed`; sem escolha salva, o menu começa aberto só a partir de 1280 pixels (`window.matchMedia("(min-width: 80rem)").matches`). Seus `BottomNav` e `NavDrawer` ficam no app e vão em `phoneNavigation`; a gaveta é renderizada só enquanto está aberta.
+- Elemento nativo principal: a `<div>` mais externa. `className`, todas as outras props e `ref` vão para ela. As partes internas têm `data-slot`: `skip-link`, `sidebar`, `content`, `top-bar`, `main`, `phone-navigation`. O invólucro da barra superior tem `display: contents`, então a barra fica no topo da coluna enquanto a página rola.
+- Os tipos `AppShellProps` e `AppShellLabels` são exportados. Não tem `"use client"`: um Server Component pode renderizá-lo, e dar a ele os elementos de cada parte.
+
+### `ModuleShell`
+
+O cabeçalho de um módulo de um app: o nome do módulo, o título do app atual, sua descrição e a ação principal da página.
+
+```tsx
+import { ModuleShell } from "@toraline.tech/ui";
+import type { ModuleApp } from "@toraline.tech/ui";
+
+const apps: ModuleApp[] = [
+  { href: "/juno/catalog", label: "Catalog", description: "The products and their prices." },
+  { href: "/juno/stock", label: "Stock", description: "What is in the store today." },
+];
+
+<ModuleShell moduleLabel="Juno management" apps={apps} currentPath={pathname} actions={<Button>New product</Button>}>
+  {children}
+</ModuleShell>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `moduleLabel` | Texto | O nome do módulo, em letras maiúsculas pequenas acima do título |
+| `apps` | Uma lista de `ModuleApp` | Os apps do módulo que a pessoa pode ver. Um app tem `href`, `label` e `description`. O app decide quais: a Intraweb filtra seus apps pelas permissões do usuário. Vazia: a mensagem `labels.noAccess` é mostrada no lugar do módulo |
+| `currentPath` | Texto | O caminho da página em que a pessoa está. O primeiro app cujo endereço é ele, ou está acima dele, é o atual: seu `label` é o título e sua `description` a linha abaixo. Nenhum app atual: o título é `moduleLabel`, sem descrição |
+| `actions` | Elementos | A ação principal da página, à direita do título. Numa tela mais estreita que 768 pixels: abaixo do título, uma abaixo da outra, com a largura da página |
+| `labels` | Um objeto | O texto: `noAccess(moduleLabel)` ("You do not have access to Juno management. Talk to the management if you think it is a mistake."). Quando falta: o padrão em inglês |
+| `children` | Elementos | O conteúdo da página, abaixo do cabeçalho |
+
+- O título é um `<h1>`. Os apps em si ficam no menu lateral, não aqui.
+- Sem nenhum app em `apps`, uma caixa com `labels.noAccess` é renderizada no lugar do cabeçalho e do conteúdo, como a Intraweb faz para um usuário sem as permissões do módulo.
+- Elemento nativo principal: a `<div>` mais externa, nos dois estados. `className`, todas as outras props e `ref` vão para ela. As partes internas têm `data-slot`: `header`, `titles`, `module`, `title`, `description`, `actions`; a caixa sem acesso tem `data-slot="no-access"`.
+- Os tipos `ModuleShellProps`, `ModuleShellLabels` e `ModuleApp` são exportados. Não tem `"use client"`.
+
+### `TopBar`
+
+A barra no topo de uma página numa tela pequena: os nomes do módulo e da página atuais, e as ações do app à direita.
+
+```tsx
+import { TopBar } from "@toraline.tech/ui";
+
+<TopBar moduleLabel="Juno management" pageLabel="Catalog" action={<NotificationBell />} />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `moduleLabel` | Texto | O nome do módulo atual, em letras maiúsculas pequenas acima do nome da página. Não é mostrado quando é o mesmo texto de `pageLabel` |
+| `pageLabel` | Texto | O nome da página atual |
+| `action` | Elementos | O que o app põe à direita, por exemplo o sino das notificações |
+
+- É um `<header>`, com 56 pixels de altura, que fica no topo enquanto a página rola. Os textos são cortados com três pontos quando a barra é estreita demais.
+- Não tem classe de breakpoint: o [`AppShell`](#appshell) a esconde a partir de 1024 pixels, onde o menu lateral toma seu lugar. Sozinha, é mostrada em qualquer largura.
+- Elemento nativo principal: o `<header>`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `titles`, `module`, `page`.
+- O tipo `TopBarProps` é exportado. Não tem `"use client"`.
+
+### `SkipLink`
+
+O primeiro link de uma página, para uma pessoa que usa o teclado: fica escondido até ter o foco, e um toque nele move o foco para o elemento principal, pulando o menu.
+
+```tsx
+import { SkipLink, mainContentId } from "@toraline.tech/ui";
+
+<SkipLink />
+<main id={mainContentId} tabIndex={-1}>{children}</main>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `href` | Texto | O endereço do link: `"#"` e o id do elemento principal. Quando falta: `"#main-content"`, a constante exportada `mainContentId` com `"#"` antes |
+| `labels` | Um objeto | O texto: `skipToContent` ("Skip to content"). Quando falta: o padrão em inglês |
+
+- Em repouso só um leitor de tela o lê. Com o foco, é um botão no canto superior esquerdo da janela, acima de tudo.
+- Um toque move o foco para o elemento cujo id está em `href`, quando a página o tem, e o endereço da página não muda. O elemento precisa poder receber o foco: o [`AppShell`](#appshell) dá `tabIndex={-1}` ao seu `<main>`. Quando a página não tem esse elemento, o toque é um toque normal num link.
+- Elemento nativo principal: o `<a>`. `className`, todas as outras props e `ref` vão para ele.
+- Os tipos `SkipLinkProps` e `SkipLinkLabels` são exportados, com a constante `mainContentId` (`"main-content"`). Tem `"use client"`, por causa do toque; `mainContentId` e `defaultSkipLinkLabels` estão num arquivo sem ele, então um Server Component pode lê-los.
+
+### `OfflineBanner`
+
+A faixa que diz que o aparelho está sem conexão, abaixo da barra superior de uma página.
+
+```tsx
+import { OfflineBanner } from "@toraline.tech/ui";
+
+<OfflineBanner offline={!isOnline} />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `offline` | `true`, `false` | `true` quando o aparelho está sem conexão: a faixa é mostrada. `false`: nada é renderizado |
+| `labels` | Um objeto | Os textos: `title` ("No connection: read only.") e `description` ("The data is from the last time each screen was opened; nothing can be saved until the internet is back."). Quando falta, ou para cada texto que falta: o padrão em inglês |
+
+- O app dá `offline`. Como a Intraweb escreve isso: `useIsOnline()` lê o gerenciador de conexão do React Query, que escuta os eventos `online` e `offline` do navegador, então a faixa e as consultas concordam. A biblioteca não tem um hook para isso.
+- É uma `<div role="status">`: um leitor de tela a lê quando aparece, sem tomar o foco. A faixa tem as cores de aviso, 16 pixels nas laterais (24 a partir de 768 pixels), e o título no peso médio.
+- Elemento nativo principal: a `<div>`. `className`, todas as outras props e `ref` vão para ela. O título tem `data-slot="title"`.
+- Os tipos `OfflineBannerProps` e `OfflineBannerLabels` são exportados. Não tem `"use client"`.
 
 ## Licença
 
