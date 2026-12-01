@@ -39,7 +39,7 @@ Stopped in the middle: `/continue <ticket>` reads the ticket's folder and says w
 | parent ticket | A ticket that groups sub-tickets |
 | feature | A named area of work that can hold several tickets |
 | spec | The instruction an agent executes for one ticket |
-| cycle | One week of planned work |
+| cycle | One period of planned work, 4 weeks in the team `OPS` (Linear); in the GitHub project, the iteration `Cycle <n>` of the field "Cycle" |
 | log | Append-only record of what happened, newest first |
 | decisions | Dated list of decisions |
 | open questions | Things not decided yet |

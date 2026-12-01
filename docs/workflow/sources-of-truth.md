@@ -34,6 +34,7 @@ The mapping of the things the sync does not carry:
 | Project milestone ("Security", "Performance", ...) | A milestone of the repository, with exactly the same name | `/sync-github-issue <ticket>`, run after `/create-spec` and after `/open-pr` |
 | Status of the ticket (Backlog, Todo, In Progress, In Review, Changes Requested, Needs QA, Done) | Open or closed on the issue | Linear's sync |
 | Status of the ticket, the same 7 names | The option with the same name of the field "Status" of the GitHub project | `/sync-github-issue <ticket>` |
+| Cycle `<n>` of the ticket | The iteration `Cycle <n>` of the field "Cycle" of the GitHub project, same start date and length | `/sync-github-issue <ticket>`; a new iteration after a yes |
 | Sub-ticket: a ticket whose parent is another ticket | Sub-issue of the parent's issue | Linear's sync |
 | Label | Label with the same name | Linear's sync |
 
