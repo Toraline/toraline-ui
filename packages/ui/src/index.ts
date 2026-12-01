@@ -176,6 +176,9 @@ export { ListItem } from "./list-item/index.js";
 export type { ListItemProps } from "./list-item/index.js";
 export { DetailPanel } from "./detail-panel/index.js";
 export type { DetailField, DetailPanelProps } from "./detail-panel/index.js";
+// OPS-24: TagBadge
+export { TagBadge, isTagColor } from "./tag-badge/index.js";
+export type { TagBadgeProps } from "./tag-badge/index.js";
 // OPS-22: Skeleton
 export { Skeleton, SkeletonGroup, SkeletonValue } from "./skeleton/index.js";
 export type { SkeletonGroupProps, SkeletonProps, SkeletonValueProps } from "./skeleton/index.js";
