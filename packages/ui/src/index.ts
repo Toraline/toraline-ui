@@ -301,6 +301,9 @@ export type {
   SidebarLabels,
   SidebarProps,
 } from "./sidebar/index.js";
+// OPS-23: StateMessage
+export { StateMessage, stateMessageKinds } from "./state-message/index.js";
+export type { StateMessageKind, StateMessageProps } from "./state-message/index.js";
 // OPS-21: Select, the choices as a list
 export type { SelectOption } from "./select/index.js";
 // OPS-9: MonthCalendar
