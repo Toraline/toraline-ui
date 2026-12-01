@@ -282,3 +282,14 @@ export type {
 // OPS-9: MonthCalendar
 export { MonthCalendar, shiftMonth } from "./month-calendar/index.js";
 export type { CalendarItem, DayOfWeek, MonthCalendarLabels, MonthCalendarProps } from "./month-calendar/index.js";
+// OPS-15: AppShell, ModuleShell, TopBar, SkipLink and OfflineBanner
+export { AppShell } from "./app-shell/index.js";
+export type { AppShellLabels, AppShellProps } from "./app-shell/index.js";
+export { ModuleShell, defaultModuleShellLabels } from "./module-shell/index.js";
+export type { ModuleApp, ModuleShellLabels, ModuleShellProps } from "./module-shell/index.js";
+export { TopBar } from "./top-bar/index.js";
+export type { TopBarProps } from "./top-bar/index.js";
+export { SkipLink, defaultSkipLinkLabels, mainContentId } from "./skip-link/index.js";
+export type { SkipLinkLabels, SkipLinkProps } from "./skip-link/index.js";
+export { OfflineBanner, defaultOfflineBannerLabels } from "./offline-banner/index.js";
+export type { OfflineBannerLabels, OfflineBannerProps } from "./offline-banner/index.js";
