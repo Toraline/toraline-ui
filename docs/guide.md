@@ -27,13 +27,13 @@ Do guide 1 first. Guides 2 and 3 both need it.
 
 **Result:** a page of the app shows a styled Button.
 
-The packages are on npm. The current version is `0.3.0`, published on 2026-11-15. The first version, `0.1.0`, was published on 2026-11-15.
+The packages are on npm. What changed in each version: [CHANGELOG.md](../CHANGELOG.md).
 
-To try a change of the library that is not released yet, build the two package files in this repository and install them in the app:
+To try a change of the library that is not released yet, build the two package files in this repository and install them in the app. `make pack` prints the two file names, with the real version in the place of `<version>`:
 
 ```bash
 make pack     # in this repository; writes 2 files into .pack/tarballs/
-npm install <path>/.pack/tarballs/toraline.tech-tokens-0.3.0.tgz <path>/.pack/tarballs/toraline.tech-ui-0.3.0.tgz     # in the app, in place of step 2
+npm install <path>/.pack/tarballs/toraline.tech-tokens-<version>.tgz <path>/.pack/tarballs/toraline.tech-ui-<version>.tgz     # in the app, in place of step 2
 ```
 
 Replace `<path>` with the folder of this repository. The 3 guides were run that way on 2026-11-15, in an app made with `create-next-app` 16.4.6 (Tailwind CSS 4.3.3), and the section "Without Next.js" in an app made with `npm create vite@latest` (Vite 8.3). The results are in `apps/catalog/README.md`.

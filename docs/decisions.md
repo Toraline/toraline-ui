@@ -12,6 +12,13 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-01 - The documentation stops stating the current version (OPS-6)
+- Decision: no file of the repository says which version of the two packages is current. The sentence "The current version is `0.3.0`, published on 2026-11-15" was removed from `README.md`, `docs/guide.md`, `packages/ui/README.md` and `packages/tokens/README.md`, and from their Portuguese versions; the cell "Published `0.1.0`, `0.2.0` and `0.3.0`" of the table in the README is empty; the tarball names in guide 1 of `docs/guide.md` say `<version>`. Each of these places links to `CHANGELOG.md`, which is the only list of versions in the repository, and step 10 of `docs/releasing.md` ("update the version in the documentation") is gone. The Releases page of the public guide in Notion is the other list, written from `CHANGELOG.md` and npm.
+- Why: npm had `0.3.1` since 2026-11-16 and 8 files still said `0.3.0` on 2026-12-01. A sentence that a release must edit by hand in 8 files is wrong after every release that forgets it. `CHANGELOG.md` cannot be forgotten: `make check` fails when it has no section for the version of the packages.
+- Also done: the heading `## 0.3.1 (not published yet)` of `CHANGELOG.md` became `## 0.3.1 (2026-11-16)`, the local date in Brasília of npm's record (13:40 UTC).
+- Alternatives: update the 8 sentences to `0.3.1` and add a check that they match the newest dated section of `CHANGELOG.md` (one more script for a fact the changelog already holds); a badge from npm in the README (an image from an outside service, not readable as text).
+- Decided by: Juliana, 2026-12-01.
+
 ## 2026-12-01 - A public guide in Notion, written from the repository (OPS-4)
 - Decision: the Notion page "Toraline UI" (https://app.notion.com/p/Toraline-UI-429dbf5638b4807eb195d47ce68d7214) is the public guide for a person outside Toraline: a description, the main links (repository, catalog, project board, issues, milestones, Figma, npm, changelog) and six sub-pages: Start here, Guides, Useful links, Roadmap, Releases, Milestones. The README (both languages) and `docs/guide.md` (both languages) link to it. Juliana publishes the page to the web in Notion.
 - Why Notion: a page that outside people read and that Juliana edits without a pull request; the repository's docs stay for the people who build the library.

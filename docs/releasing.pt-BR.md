@@ -120,8 +120,6 @@ Os exemplos usam `0.1.1` como a versão nova.
 
    **Não crie um "Release" na página do GitHub para uma tag da biblioteca nova.** Criar um release no GitHub inicia o workflow do pacote antigo (veja abaixo). Uma tag simples do git não inicia nada.
 
-10. **Atualize a versão na documentação**, nos dois idiomas: a frase com a versão atual e a data dela em `README.md`, `docs/guide.md`, `packages/ui/README.md` e `packages/tokens/README.md`, e os nomes dos tarballs no guia 1 de `docs/guide.md`. Um agente pode fazer este passo, em um pull request.
-
 ## Publicar da sua própria máquina
 
 Use isto só quando o GitHub Actions não pode ser usado. Os pacotes ficam então sem provenance.
