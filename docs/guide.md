@@ -527,3 +527,4 @@ The `data-slot` names of the inner parts of each component are listed in `packag
 - The catalog shows every component, in every theme: run `make catalog` from the root of this repository.
 - Every prop of every component: `packages/ui/README.md`.
 - Every token, and every field of the theme function: `packages/tokens/README.md`.
+- The public guide, with the roadmap, the releases and the milestones: https://app.notion.com/p/Toraline-UI-429dbf5638b4807eb195d47ce68d7214

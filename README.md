@@ -10,6 +10,8 @@ The default look is the look of the app Intraweb, an app of Toraline: the same c
 
 **The catalog is online: https://toraline-ui.vercel.app/** (the released code, branch `main`; the branch `staging` is at https://toraline-ui-staging.vercel.app/). It shows every component in every theme, the guide, and every token. The control **Language** in its toolbar shows the guide and the tokens page in English or in Portuguese.
 
+**The public guide: https://app.notion.com/p/Toraline-UI-429dbf5638b4807eb195d47ce68d7214** Start here, guides, useful links, roadmap, releases and milestones, in one place, for a person outside Toraline. When the guide and this repository differ, the repository is right.
+
 **The packages are on npm.** `@toraline.tech/ui` and `@toraline.tech/tokens`, version `0.3.0`, published on 2026-11-15. The first version, `0.1.0`, was published on 2026-11-15. Versions that start with `0` are a pre-release: tested in Toraline's own apps, and props and tokens may still change. How a version is published: [docs/releasing.md](docs/releasing.md). What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 **The branches.** `staging` is the default branch: the work lands there first, and every pull request targets it. `main` is the released code: only the maintainer merges `staging` into `main` and publishes a version. Both hold the new library (version 2); until 2026-11-15 `main` was named `v2`. The old library is unchanged in [`legacy/`](legacy/), and on the branch `old-package`, which was named `main` until that day. Its package is `@toraline/toraline-ui`.
