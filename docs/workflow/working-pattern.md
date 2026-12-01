@@ -24,12 +24,17 @@ Stopped in the middle: `/continue <ticket>` reads the ticket's folder and says w
 3. A new module needs an approved model before any code (`/new-module`).
 4. The rules in `agent/rules/` apply to every step.
 5. When the agent's work on a ticket is finished, the ticket moves to the profile's `finished_status` (default `Needs QA`). An agent never moves a ticket to done by itself.
+6. Every ticket is public: Linear copies it to the GitHub Issues of this public repository. Never put a secret, a token, a password, an e-mail address, a phone number, a customer's name, or a link to a private document in a ticket, a comment or a spec. How the copy works: [sources-of-truth.md](sources-of-truth.md).
+7. A ticket's title is `<milestone> | <title>`; for a component, `<milestone> | <Component>: <description>`, the description only when needed. Example: `Security | Modal: close on Escape only when it has the focus`. After `/create-spec` and after `/open-pr`, run `/sync-github-issue <ticket>`: it sets the GitHub milestone of the ticket's issue from the ticket's project milestone, and the Status of the issue in the GitHub project from the ticket's status; the sync carries neither.
 
 ## Words
 
 | Word | Meaning |
 |---|---|
-| ticket | One unit of work in Linear |
+| ticket | One unit of work in Linear, in the team `OPS` |
+| GitHub issue | The public copy of a ticket in the Issues of the repository, kept in sync by Linear |
+| sub-ticket | A ticket whose parent is another ticket; in GitHub, a sub-issue |
+| project milestone | A named step of a Linear project; in GitHub, a milestone with the same name |
 | parent ticket | A ticket that groups sub-tickets |
 | feature | A named area of work that can hold several tickets |
 | spec | The instruction an agent executes for one ticket |
