@@ -257,6 +257,28 @@ export type {
   RecordDetailMode,
   RecordDetailProps,
 } from "./record-detail/index.js";
+// OPS-14: Sidebar, NavTree and NavLink
+export {
+  NavLink,
+  NavTree,
+  Sidebar,
+  defaultSidebarLabels,
+  findActiveNavItem,
+  isNavPathActive,
+  navItemHasPending,
+  navItemPrimaryHref,
+} from "./sidebar/index.js";
+export type {
+  NavChild,
+  NavItem,
+  NavLinkLabels,
+  NavLinkProps,
+  NavSection,
+  NavTreeLabels,
+  NavTreeProps,
+  SidebarLabels,
+  SidebarProps,
+} from "./sidebar/index.js";
 // OPS-9: MonthCalendar
 export { MonthCalendar, shiftMonth } from "./month-calendar/index.js";
 export type { CalendarItem, DayOfWeek, MonthCalendarLabels, MonthCalendarProps } from "./month-calendar/index.js";
