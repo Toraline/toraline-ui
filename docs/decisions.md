@@ -12,6 +12,14 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-01 - The pull request template, with the same headings in every repository (OPS-31)
+- Decision: `.github/pull_request_template.md` has four headings: Tickets (one line per ticket, `- OPS-6, for #39: <title>`, never a closing keyword), Changes, How to test, Notes (only when needed). A comment at the top says the title format: the ticket the branch belongs to, in the ticket's own format. The skill `/open-pr` reads the template when it exists, so a pull request it opens has these headings.
+- Decision: the same file goes to the boilerplate repository `monorepo-boilerplate`, in a pull request of its own, replacing its five headings ("What a person sees that is different", "What changed in the code", "How to check it", "The checks that were run", "Ticket"). The next repository made from it, and the next update of the other repositories, get the same file.
+- Also done: the title and the body of pull request 40 follow the template. The pull request is the one of OPS-5: its branch carries every Infrastructure ticket, one commit each, and the Tickets list grows with each commit.
+- Why: this repository had no template, so the pull requests 34, 36 and 40 each had a body with different headings. The person who reviews a pull request wants the same information in the same place in every repository.
+- Alternatives: keep the boilerplate's five headings (they do not list the tickets of a pull request, and the checks are part of how to test). A rule in `make check` that reads the body of a pull request (`make check` runs before a commit, when there is no pull request yet).
+- Decided by: Juliana, 2026-12-01.
+
 ## 2026-12-01 - The documentation stops stating the current version (OPS-6)
 - Decision: no file of the repository says which version of the two packages is current. The sentence "The current version is `0.3.0`, published on 2026-11-15" was removed from `README.md`, `docs/guide.md`, `packages/ui/README.md` and `packages/tokens/README.md`, and from their Portuguese versions; the cell "Published `0.1.0`, `0.2.0` and `0.3.0`" of the table in the README is empty; the tarball names in guide 1 of `docs/guide.md` say `<version>`. Each of these places links to `CHANGELOG.md`, which is the only list of versions in the repository, and step 10 of `docs/releasing.md` ("update the version in the documentation") is gone. The Releases page of the public guide in Notion is the other list, written from `CHANGELOG.md` and npm.
 - Why: npm had `0.3.1` since 2026-11-16 and 8 files still said `0.3.0` on 2026-12-01. A sentence that a release must edit by hand in 8 files is wrong after every release that forgets it. `CHANGELOG.md` cannot be forgotten: `make check` fails when it has no section for the version of the packages.
