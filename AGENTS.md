@@ -21,7 +21,7 @@ Skills and scripts read these values. They are the only place where this project
 | `output_language` | `English` | Language of what the agent writes for people |
 | `external_writes` | `GitHub: push, open pull request, set the milestone of a ticket's issue, set the Status of a ticket's issue in the GitHub project` | Outside tools the agent may write to without asking |
 | `finished_status` | `Needs QA` | Linear status a ticket gets when the agent's work on it is finished |
-| `github_project` | `<ask>` | Number of the public GitHub project of the organization (the board), read by `/sync-github-issue` |
+| `github_project` | `2` | Number of the public GitHub project of the organization (the board), read by `/sync-github-issue` |
 
 Extra values, used only when `packs` includes `team`:
 
