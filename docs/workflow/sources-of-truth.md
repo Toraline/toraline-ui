@@ -37,7 +37,7 @@ The mapping of the things the sync does not carry:
 | Sub-ticket: a ticket whose parent is another ticket | Sub-issue of the parent's issue | Linear's sync |
 | Label | Label with the same name | Linear's sync |
 
-A ticket's title is `<milestone> | <title>`; for a component, `<milestone> | <Component>: <description>`, the description only when needed. Example: `Security | Modal: close on Escape only when it has the focus`. The sync copies the title, so an outside person sees the milestone in GitHub.
+A ticket's title is `<milestone> | <TYPE>: <title>`. The type is one of SPIKE (an investigation), PLAN (planning), FEAT (new behavior), BUG (a fix), CHORE (the repository, the process, the tools), DOCS (documentation only); a new type is added to this list when needed. For a component, the title starts with the component's name. Example: `Accessibility | FEAT: Modal closes on Escape only when it has the focus`. The sync copies the title, so an outside person sees the milestone in GitHub.
 
 What follows from it:
 
