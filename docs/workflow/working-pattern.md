@@ -26,6 +26,7 @@ Stopped in the middle: `/continue <ticket>` reads the ticket's folder and says w
 5. When the agent's work on a ticket is finished, the ticket moves to the profile's `finished_status` (default `Needs QA`). An agent never moves a ticket to done by itself.
 6. Every ticket is public: Linear copies it to the GitHub Issues of this public repository. Never put a secret, a token, a password, an e-mail address, a phone number, a customer's name, or a link to a private document in a ticket, a comment or a spec. How the copy works: [sources-of-truth.md](sources-of-truth.md).
 7. A ticket's title is `<milestone> | <TYPE>: <title>`. The type is one of SPIKE (an investigation), PLAN (planning), FEAT (new behavior), BUG (a fix), CHORE (the repository, the process, the tools), DOCS (documentation only); a new type is added to this list when needed. For a component, the title starts with the component's name. Example: `Accessibility | FEAT: Modal closes on Escape only when it has the focus`. After `/create-spec` and after `/open-pr`, run `/sync-github-issue <ticket>`: it sets the GitHub milestone of the ticket's issue from the ticket's project milestone, and the Status of the issue in the GitHub project from the ticket's status; the sync carries neither.
+8. A pull request body never uses a closing keyword ("Closes", "Fixes", "Resolves") with an issue number: GitHub would close the issue on merge and the sync would set the ticket to Done, skipping Needs QA. It says `For #<n>`.
 
 ## Words
 
