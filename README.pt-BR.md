@@ -10,6 +10,8 @@ A aparência padrão é a aparência do app Intraweb, um app da Toraline: as mes
 
 **O catálogo está online: https://toraline-ui.vercel.app/** (o código publicado, branch `main`; o branch `staging` está em https://toraline-ui-staging.vercel.app/). Ele mostra todo componente em todo tema, o guia, e todos os tokens. O controle **Language** na barra de ferramentas dele mostra o guia e a página de tokens em inglês ou em português.
 
+**O guia público: https://app.notion.com/p/Toraline-UI-429dbf5638b4807eb195d47ce68d7214** Comece aqui, guias, links úteis, roadmap, releases e milestones, em um só lugar, para uma pessoa de fora da Toraline. Quando o guia e este repositório diferem, o repositório está certo.
+
 **Os pacotes estão no npm.** `@toraline.tech/ui` e `@toraline.tech/tokens`, versão `0.3.0`, publicada em 2026-11-15. A primeira versão, `0.1.0`, foi publicada em 2026-11-15. Versões que começam com `0` são um pré-release: testadas nos apps da própria Toraline, e props e tokens ainda podem mudar. Como uma versão é publicada: [docs/releasing.pt-BR.md](docs/releasing.pt-BR.md). O que mudou em cada versão: [CHANGELOG.md](CHANGELOG.md).
 
 **Os branches.** `staging` é o branch padrão: o trabalho chega primeiro nele, e todo pull request aponta para ele. `main` é o código publicado: só a mantenedora faz o merge de `staging` em `main` e publica uma versão. Os dois têm a biblioteca nova (versão 2); até 2026-11-15 `main` se chamava `v2`. A biblioteca antiga está sem mudanças em [`legacy/`](legacy/), e no branch `old-package`, que se chamava `main` até esse dia. O pacote dela é `@toraline/toraline-ui`.
