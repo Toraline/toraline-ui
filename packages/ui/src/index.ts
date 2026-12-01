@@ -210,6 +210,17 @@ export type {
   FilterPath,
   FilterProblem,
 } from "./filter-builder/index.js";
+// OPS-11: ListSelect and MultiSelectList
+export { ListSelect, MultiSelectList } from "./list-select/index.js";
+export type {
+  ListSelectLabels,
+  ListSelectMultipleProps,
+  ListSelectOption,
+  ListSelectProps,
+  ListSelectSingleProps,
+  MultiSelectListLabels,
+  MultiSelectListProps,
+} from "./list-select/index.js";
 // OPS-10: RecordDetail, RecordDetailActions, ListWithDetail and BackToListLink
 export {
   BackToListLink,
