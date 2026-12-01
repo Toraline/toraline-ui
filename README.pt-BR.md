@@ -12,7 +12,7 @@ A aparência padrão é a aparência do app Intraweb, um app da Toraline: as mes
 
 **Os pacotes estão no npm.** `@toraline.tech/ui` e `@toraline.tech/tokens`, versão `0.3.0`, publicada em 2026-11-15. A primeira versão, `0.1.0`, foi publicada em 2026-11-15. Versões que começam com `0` são um pré-release: testadas nos apps da própria Toraline, e props e tokens ainda podem mudar. Como uma versão é publicada: [docs/releasing.pt-BR.md](docs/releasing.pt-BR.md). O que mudou em cada versão: [CHANGELOG.md](CHANGELOG.md).
 
-**Este é o branch `main`**, a biblioteca nova (versão 2). Até 2026-11-15 ele se chamava `v2`. A biblioteca antiga está sem mudanças em [`legacy/`](legacy/), e no branch `old-package`, que se chamava `main` até esse dia. O pacote dela é `@toraline/toraline-ui`.
+**Os branches.** `staging` é o branch padrão: o trabalho chega primeiro nele, e todo pull request aponta para ele. `main` é o código publicado: só a mantenedora faz o merge de `staging` em `main` e publica uma versão. Os dois têm a biblioteca nova (versão 2); até 2026-11-15 `main` se chamava `v2`. A biblioteca antiga está sem mudanças em [`legacy/`](legacy/), e no branch `old-package`, que se chamava `main` até esse dia. O pacote dela é `@toraline/toraline-ui`.
 
 ## O que está onde
 
@@ -46,6 +46,20 @@ make doctor      # check the machine and the project
 ```
 
 A biblioteca antiga tem seus próprios comandos dentro de `legacy/`: `npm install`, `npm run build`, `npm run storybook`.
+
+## Onde o trabalho é acompanhado
+
+A equipe planeja no Linear, no time Open Source. O Linear copia todo ticket para uma issue do GitHub deste repositório, nos dois sentidos, então tudo é público aqui:
+
+| Lugar | O que mostra |
+|---|---|
+| [Issues](https://github.com/Toraline/toraline-ui/issues) | Uma issue por ticket: título, descrição, comentários, labels, prioridade, aberta ou fechada |
+| [Quadro do projeto](https://github.com/orgs/Toraline/projects/2) | Toda issue com seu Status: Backlog, Todo, In Progress, In Review, Changes Requested, Needs QA, Done |
+| [Milestones](https://github.com/Toraline/toraline-ui/milestones) | As áreas da versão 2: Accessibility, Performance, Desktop UI, Mobile UI, Security, Infrastructure |
+
+O título de uma issue é `<milestone> | <TYPE>: <title>`, onde o tipo é SPIKE, PLAN, FEAT, BUG, CHORE ou DOCS.
+
+Para participar: abra uma issue, ou comente em uma. Para código, faça um fork do repositório, crie um branch a partir de `staging`, e abra um pull request para `staging`. O workflow `Check` precisa passar, e a mantenedora revisa. Um pull request entra como um commit só (squash).
 
 ## Licença
 
