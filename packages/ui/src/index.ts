@@ -227,6 +227,18 @@ export type {
   FilterPath,
   FilterProblem,
 } from "./filter-builder/index.js";
+// OPS-16: Avatar
+export { Avatar, avatarSizes, initialsOf } from "./avatar/index.js";
+export type { AvatarProps, AvatarSize } from "./avatar/index.js";
+// OPS-16: UserMenu
+export { UserMenu } from "./user-menu/index.js";
+export type {
+  UserMenuAction,
+  UserMenuItem,
+  UserMenuLabels,
+  UserMenuLink,
+  UserMenuProps,
+} from "./user-menu/index.js";
 // OPS-11: ListSelect and MultiSelectList
 export { ListSelect, MultiSelectList } from "./list-select/index.js";
 export type {
