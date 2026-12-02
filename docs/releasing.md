@@ -120,8 +120,6 @@ The examples use `0.1.1` as the new version.
 
    **Do not create a "Release" on the GitHub page for a tag of the new library.** Creating a GitHub release starts the workflow of the old package (see below). A plain git tag starts nothing.
 
-10. **Update the version in the documentation**, in both languages: the sentence with the current version and its date in `README.md`, `docs/guide.md`, `packages/ui/README.md` and `packages/tokens/README.md`, and the names of the tarballs in guide 1 of `docs/guide.md`. An agent may do this step, in a pull request.
-
 ## Publishing from your own machine
 
 Use this only when GitHub Actions cannot be used. The packages then have no provenance.
