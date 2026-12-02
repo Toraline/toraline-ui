@@ -973,7 +973,7 @@ A dialog above the page, for a task that needs the whole attention. The app rend
 - Focus: when the dialog opens, the focus goes to the element inside it that has the attribute `data-overlay-autofocus`, or to the dialog itself. When it closes, the focus goes back to the element that had it before, for example the button that opened it. When that element is no longer on the page, the focus goes to the element of `fallbackFocus`.
 - Keyboard: Tab and Shift+Tab stay inside the dialog; after the last element comes the first. Escape closes the dialog. With several overlays open, Escape closes only the newest one.
 - Pointer: a click on the dark layer closes the dialog. A press that starts inside the dialog and ends on the dark layer (a person selects text) does not. The page behind does not scroll.
-- Screen reader: the dialog has `role="dialog"`, `aria-modal="true"` and `aria-labelledby` with the id of its title.
+- Screen reader: the dialog has `role="dialog"`, `aria-modal="true"` and `aria-labelledby` with the id of its title. While it is open, the rest of the page has the attribute `inert`: a screen reader skips it, and it gets no focus and no click. An element added to `<body>` after the dialog opened stays usable, for example the menu of an ActionMenu inside the dialog. An element that the app made inert itself stays inert after the dialog closes.
 - On a screen less than 768 pixels wide the dialog is a sheet at the bottom of the screen, at most 92% of its height.
 - Main element: the `<div role="dialog">`. `className`, every other prop and `ref` go to it. This is an exception to "className goes on the outermost element": the outermost element is the dark layer. The parts have `data-slot`: `backdrop`, `handle`, `header`, `title`, `actions`, `body`.
 - The dialog is rendered in `<body>` (a portal), so it renders nothing on the server.
@@ -1059,7 +1059,7 @@ The question a person gets before something they typed is lost. The library has 
 - Focus: the focus goes to the button that keeps editing, the safe choice. When the question closes, the focus goes back to the element that had it before.
 - Keyboard: Tab and Shift+Tab stay inside the question. Escape means "keep editing".
 - Pointer: a click on the dark layer does nothing. The person must choose.
-- Screen reader: `role="alertdialog"`, `aria-modal="true"`, `aria-labelledby` (the title) and `aria-describedby` (the description).
+- Screen reader: `role="alertdialog"`, `aria-modal="true"`, `aria-labelledby` (the title) and `aria-describedby` (the description). While it is open, the rest of the page has the attribute `inert`, also a Modal or a Drawer under the question.
 - `className`, every other prop and `ref` go to the `<div role="alertdialog">`. The parts have `data-slot`: `backdrop`, `title`, `description`, `buttons`.
 - In a Modal or a Drawer with `discardConfirmation`:
   - A person who typed in a field inside it (an `input` or `change` event) and did not send the form (a `submit` event) is asked before it closes: the button with the cross, Escape, or the dark layer of the Modal.

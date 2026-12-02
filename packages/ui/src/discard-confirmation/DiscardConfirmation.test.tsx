@@ -122,6 +122,34 @@ describe("DiscardConfirmation", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Leave the page" }));
   });
 
+  test("while it is open, the page and a Modal under it are inert; after, only the page is, under the Modal", () => {
+    const { container, rerender } = render(
+      <Modal title="New client" onClose={() => undefined}>
+        The form
+      </Modal>,
+    );
+    const modalBackdrop = screen.getByRole("dialog", { name: "New client" }).parentElement as HTMLElement;
+    expect(container.hasAttribute("inert")).toBe(true);
+    expect(modalBackdrop.hasAttribute("inert")).toBe(false);
+
+    rerender(
+      <Modal title="New client" onClose={() => undefined}>
+        The form
+        <DiscardConfirmation {...texts} onDiscard={() => undefined} onKeepEditing={() => undefined} />
+      </Modal>,
+    );
+    expect(modalBackdrop.hasAttribute("inert")).toBe(true);
+    expect((getQuestion().parentElement as HTMLElement).hasAttribute("inert")).toBe(false);
+
+    rerender(
+      <Modal title="New client" onClose={() => undefined}>
+        The form
+      </Modal>,
+    );
+    expect(modalBackdrop.hasAttribute("inert")).toBe(false);
+    expect(container.hasAttribute("inert")).toBe(true);
+  });
+
   test("puts the app's className on the dialog, passes other attributes, and ref points to it", () => {
     const ref = createRef<HTMLDivElement>();
     render(
