@@ -1,7 +1,21 @@
 import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Bell, CalendarDays, Clock, Headset, House, Menu, MessageSquarePlus, Plus, Store } from "lucide-react";
+import {
+  Bell,
+  BookOpen,
+  CalendarDays,
+  Clock,
+  Headset,
+  House,
+  List,
+  Menu,
+  MessageSquarePlus,
+  NotebookPen,
+  Plus,
+  Store,
+  Users,
+} from "lucide-react";
 import {
   AppShell,
   Button,
@@ -217,6 +231,8 @@ const meta = {
     topBar: { control: false },
     banner: { control: false },
     phoneNavigation: { control: false },
+    floatingAction: { control: false },
+    bottomBar: { control: false },
     children: { control: false },
     labels: { control: false },
   },
@@ -327,4 +343,124 @@ export const AfterAPressOnTheSkipLink: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(canvas.getByRole("main")).toHaveFocus();
   },
+};
+
+/*
+ * The layout "mobile-first". The bottom menu, the round button and the bar of
+ * actions below are small stand-ins with the same placement as BottomNav,
+ * FloatingActionButton and ActionBar: fixed at the bottom of their wrapper.
+ */
+
+/** A stand-in for BottomNav: a bar of 56 pixels fixed at the bottom, with 5 icons. */
+function StandInBottomNav() {
+  const items = [
+    { href: "/", label: "Home", icon: House },
+    { href: "/library", label: "Library", icon: BookOpen },
+    { href: "/lists", label: "Lists", icon: List },
+    { href: "/journal", label: "Journal", icon: NotebookPen },
+    { href: "/friends", label: "Friends", icon: Users },
+  ];
+  return (
+    <nav
+      aria-label="Main menu"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-default bg-surface pb-[env(safe-area-inset-bottom)]"
+    >
+      <ul className="flex h-14 items-center justify-around px-2">
+        {items.map(({ href, label, icon: Icon }, index) => (
+          <li key={href} className="flex">
+            <StaticLink
+              href={href}
+              aria-current={index === 0 ? "page" : undefined}
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-icon aria-[current=page]:bg-inverse aria-[current=page]:px-4 aria-[current=page]:text-inverse"
+            >
+              <Icon aria-hidden="true" className="size-6" />
+              <span className="sr-only">{label}</span>
+            </StaticLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** A stand-in for FloatingActionButton: a circle of 56 pixels, 72 pixels above the bottom with "aboveBottomNav". */
+function StandInFloatingActionButton({ aboveBottomNav = false }: { aboveBottomNav?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-label="Add an item"
+      data-above-bottom-nav={aboveBottomNav}
+      className={`fixed end-4 z-30 inline-flex size-14 items-center justify-center rounded-full bg-primary text-inverse shadow-lg ${
+        aboveBottomNav
+          ? "bottom-[calc(var(--spacing)*18+env(safe-area-inset-bottom))]"
+          : "bottom-[calc(var(--spacing)*4+env(safe-area-inset-bottom))]"
+      }`}
+    >
+      <Plus aria-hidden="true" className="size-6" />
+    </button>
+  );
+}
+
+/** A stand-in for ActionBar: one button as wide as a bar fixed at the bottom. */
+function StandInActionBar() {
+  return (
+    <div
+      role="group"
+      aria-label="Actions of the list"
+      className="fixed inset-x-0 bottom-0 z-20 grid border-t border-default bg-surface px-4 pt-3 pb-[calc(var(--spacing)*3+env(safe-area-inset-bottom))]"
+    >
+      <Button icon={Plus}>Add items</Button>
+    </div>
+  );
+}
+
+const mobileFirstTopBar = <TopBar pageLabel="Home" action={<IconButton icon={Bell} aria-label="Notifications" />} />;
+
+const mobileFirstPage = (
+  <>
+    {Array.from({ length: 12 }, (_, index) => (
+      <Panel key={index} title={`Item ${index + 1}`}>
+        <p className="text-sm/5 text-body">An item of the list. The last one is never under the bars.</p>
+      </Panel>
+    ))}
+  </>
+);
+
+/**
+ * The layout "mobile-first" on a desktop: no side menu; the top bar, the
+ * content, the bottom menu and the round button in a centered column of 640
+ * pixels, with the color of the page around it.
+ */
+export const MobileFirst: Story = {
+  args: {
+    layout: "mobile-first",
+    sidebar: undefined,
+    topBar: mobileFirstTopBar,
+    phoneNavigation: <StandInBottomNav />,
+    floatingAction: <StandInFloatingActionButton />,
+    children: mobileFirstPage,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("navigation", { name: "Main menu" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Add an item" })).toHaveAttribute("data-above-bottom-nav", "true");
+  },
+};
+
+/** The layout "mobile-first" on a phone: the same parts, as wide as the screen. */
+export const MobileFirstOnAPhone: Story = {
+  args: MobileFirst.args,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+};
+
+/** An inside page of the layout "mobile-first": no bottom menu and no round button; a bar of actions in "bottomBar". */
+export const MobileFirstInsidePage: Story = {
+  args: {
+    layout: "mobile-first",
+    sidebar: undefined,
+    topBar: <TopBar pageLabel="Books" />,
+    bottomBar: <StandInActionBar />,
+    children: mobileFirstPage,
+  },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
 };

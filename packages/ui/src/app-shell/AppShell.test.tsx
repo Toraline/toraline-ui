@@ -137,4 +137,106 @@ describe("AppShell", () => {
       /^<div class="flex flex-1"><a data-slot="skip-link" href="#main-content" class="[^"]+">Skip to content<\/a><div class="[^"]+" data-slot="content"><main id="main-content" tabindex="-1" class="[^"]+" data-slot="main"><p>The content<\/p><\/main><\/div><\/div>$/,
     );
   });
+
+  describe('layout "mobile-first"', () => {
+    /** A stand-in for FloatingActionButton: it shows the prop "aboveBottomNav" it receives. */
+    function Fab({ aboveBottomNav = false }: { aboveBottomNav?: boolean }) {
+      return <button type="button" aria-label="Add" data-above={String(aboveBottomNav)} />;
+    }
+
+    test("ignores the side menu, and shows the top bar and the phone navigation at every width", () => {
+      render(
+        <AppShell
+          layout="mobile-first"
+          sidebar={<nav aria-label="Side menu" />}
+          topBar={<header>Top</header>}
+          phoneNavigation={<nav aria-label="Main menu" />}
+        />,
+      );
+      expect(slot("sidebar")).toBeNull();
+      expect(screen.queryByRole("navigation", { name: "Side menu" })).toBeNull();
+      expect(slot("top-bar")?.className).not.toContain("lg:hidden");
+      expect(slot("phone-navigation")?.className).not.toContain("lg:hidden");
+      expect(screen.getByRole("navigation", { name: "Main menu" })).toBeDefined();
+    });
+
+    test("puts the content in a centered column of 640 pixels, on the color of the page", () => {
+      render(<AppShell layout="mobile-first" data-testid="shell" />);
+      const root = screen.getByTestId("shell");
+      expect(root.getAttribute("data-layout")).toBe("mobile-first");
+      expect(root.className).toContain("justify-center");
+      expect(root.className).toContain("bg-page");
+      expect(slot("content")?.className).toContain("max-w-160");
+    });
+
+    test("the bars at the bottom are in wrappers as wide as the column, which hold their fixed children", () => {
+      render(
+        <AppShell layout="mobile-first" phoneNavigation={<nav aria-label="Main menu" />} floatingAction={<Fab />} />,
+      );
+      for (const name of ["phone-navigation", "floating-action"]) {
+        const wrapper = slot(name);
+        expect(wrapper?.className).toContain("fixed");
+        expect(wrapper?.className).toContain("max-w-160");
+        expect(wrapper?.className).toContain("[transform:translateZ(0)]");
+      }
+    });
+
+    test("the bars come after the main element in the reading order", () => {
+      render(
+        <AppShell layout="mobile-first" phoneNavigation={<nav aria-label="Main menu" />} floatingAction={<Fab />}>
+          <p>The content</p>
+        </AppShell>,
+      );
+      const main = screen.getByRole("main");
+      const nav = screen.getByRole("navigation", { name: "Main menu" });
+      const fab = screen.getByRole("button", { name: "Add" });
+      expect(main.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(nav.compareDocumentPosition(fab) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    test("gives the floating button aboveBottomNav, and leaves room for the nav and the button", () => {
+      render(
+        <AppShell layout="mobile-first" phoneNavigation={<nav aria-label="Main menu" />} floatingAction={<Fab />} />,
+      );
+      expect(screen.getByRole("button", { name: "Add" }).getAttribute("data-above")).toBe("true");
+      expect(screen.getByRole("main").className).toContain("pb-[calc(var(--spacing)*40+env(safe-area-inset-bottom))]");
+    });
+
+    test("with the phone navigation alone, leaves 88 pixels plus the safe area", () => {
+      render(<AppShell layout="mobile-first" phoneNavigation={<nav aria-label="Main menu" />} />);
+      expect(screen.getByRole("main").className).toContain("pb-[calc(var(--spacing)*22+env(safe-area-inset-bottom))]");
+      expect(slot("floating-action")).toBeNull();
+    });
+
+    test("shows the floating button only with the phone navigation", () => {
+      render(<AppShell layout="mobile-first" floatingAction={<Fab />} />);
+      expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
+      expect(slot("floating-action")).toBeNull();
+    });
+
+    test("an inside page: the bottom bar, and room for it under the content", () => {
+      render(<AppShell layout="mobile-first" bottomBar={<div role="group" aria-label="Actions" />} />);
+      expect(slot("bottom-bar")?.className).toContain("fixed");
+      expect(screen.getByRole("group", { name: "Actions" })).toBeDefined();
+      expect(screen.getByRole("main").className).toContain("pb-[calc(var(--spacing)*22+env(safe-area-inset-bottom))]");
+    });
+
+    test("with no bar, the content has 20 pixels under itself", () => {
+      render(<AppShell layout="mobile-first" />);
+      expect(screen.getByRole("main").className).toContain("pb-5");
+    });
+
+    test("keeps the skip link first and the main element as its target", () => {
+      render(<AppShell layout="mobile-first" mainId="page" />);
+      const link = screen.getAllByRole("link")[0];
+      expect(link?.getAttribute("href")).toBe("#page");
+      expect(screen.getByRole("main").id).toBe("page");
+    });
+  });
+
+  test('the layout "sidebar" ignores floatingAction and bottomBar', () => {
+    render(<AppShell floatingAction={<button type="button">Add</button>} bottomBar={<div>Bar</div>} />);
+    expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
+    expect(screen.queryByText("Bar")).toBeNull();
+  });
 });

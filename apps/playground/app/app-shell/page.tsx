@@ -26,6 +26,11 @@ export default function AppShellPage() {
           Back to the start
         </Link>
       </p>
+      <p className="mt-2">
+        <Link className="text-brand underline" href="/app-shell/mobile-first">
+          The layout &quot;mobile-first&quot;, as wide as the window
+        </Link>
+      </p>
       <ThemeToggle className="mt-4" />
       <AppShellExamples />
     </main>

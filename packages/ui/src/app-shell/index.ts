@@ -1,2 +1,2 @@
-export { AppShell } from "./AppShell.js";
-export type { AppShellLabels, AppShellProps } from "./AppShell.js";
+export { AppShell, appShellLayouts } from "./AppShell.js";
+export type { AppShellLabels, AppShellLayout, AppShellProps } from "./AppShell.js";
