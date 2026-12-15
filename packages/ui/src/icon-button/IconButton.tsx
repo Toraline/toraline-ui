@@ -54,7 +54,19 @@ const iconClass: Record<IconButtonSize, string> = {
  * of 2 pixels in the color of the surface so it stands out, as the badge of
  * UserMenu. It sits at the top right corner of the icon of each size.
  */
-const dotClass = "pointer-events-none absolute size-2 rounded-full bg-primary ring-2 ring-(color:--bg-surface)";
+const dotClass = "pointer-events-none absolute size-2 rounded-full ring-2 ring-(color:--bg-surface)";
+
+/**
+ * The color of the dot on each variant: the brand color, except on a
+ * "primary" button, which is in the brand color itself. There the dot has the
+ * color of the surface, light in the light theme and dark in the dark theme.
+ */
+const dotColorClass: Record<IconButtonVariant, string> = {
+  ghost: "bg-primary",
+  secondary: "bg-primary",
+  soft: "bg-primary",
+  primary: "bg-surface",
+};
 
 /** Where the dot sits for each size: at the top right corner of the icon. */
 const dotPlaceClass: Record<IconButtonSize, string> = {
@@ -118,7 +130,7 @@ export function IconButton({
       data-size={size}
     >
       <Icon aria-hidden="true" className={iconClass[size]} />
-      {hasDot ? <span aria-hidden="true" className={classNames(dotClass, dotPlaceClass[size])} data-slot="dot" /> : null}
+      {hasDot ? <span aria-hidden="true" className={classNames(dotClass, dotColorClass[variant], dotPlaceClass[size])} data-slot="dot" /> : null}
     </button>
   );
 }

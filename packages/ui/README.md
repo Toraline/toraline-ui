@@ -199,7 +199,7 @@ import { IconButton } from "@toraline.tech/ui";
 | `size` | `"sm"`, `"md"` (default), `"lg"` | A square of 32, 40 or 48 pixels, with an icon of 16, 20 or 24 pixels |
 | `disabled` | The HTML attribute | The button cannot get focus and cannot be pressed. It has half of its opacity |
 | `type` | `"button"` (default), `"submit"`, `"reset"` | The HTML attribute |
-| `dot` | Text | Shows a dot of 8 pixels at the top right corner of the icon that says something is new, for example `dot="3 unread"` on a bell. The text is added to the name for a screen reader: `Notifications, 3 unread`. The dot is in the brand color with a ring in the color of the surface. When missing: no dot |
+| `dot` | Text | Shows a dot of 8 pixels at the top right corner of the icon that says something is new, for example `dot="3 unread"` on a bell. The text is added to the name for a screen reader: `Notifications, 3 unread`. The dot is in the brand color with a ring in the color of the surface; on a `primary` button it is in the surface color, so it shows on the brand color. When missing: no dot |
 
 - The variants, the sizes and the colors are the ones of the IconButton of the app Intraweb.
 - Main native element: the `<button>`. `className`, every other prop and `ref` go to it. It has no `children`.

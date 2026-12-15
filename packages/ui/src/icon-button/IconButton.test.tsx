@@ -148,6 +148,18 @@ describe("IconButton", () => {
       expect(button.className.split(" ")).not.toContain("relative");
     });
 
+    test("on a primary button the dot has the color of the surface; on the other variants the brand color", () => {
+      const { rerender } = render(<IconButton icon={TrashIcon} aria-label="Notifications" dot="new" variant="primary" />);
+      const classesOf = () => (document.querySelector('[data-slot="dot"]') as HTMLElement).className.split(" ");
+      expect(classesOf()).toContain("bg-surface");
+      expect(classesOf()).not.toContain("bg-primary");
+      for (const variant of ["ghost", "secondary", "soft"] as const) {
+        rerender(<IconButton icon={TrashIcon} aria-label="Notifications" dot="new" variant={variant} />);
+        expect(classesOf()).toContain("bg-primary");
+        expect(classesOf()).not.toContain("bg-surface");
+      }
+    });
+
     test("an empty text shows no dot", () => {
       render(<IconButton icon={TrashIcon} aria-label="Notifications" dot="" />);
       const button = screen.getByRole("button", { name: "Notifications" });
