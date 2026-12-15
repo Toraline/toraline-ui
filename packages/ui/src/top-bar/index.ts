@@ -1,2 +1,2 @@
 export { TopBar } from "./TopBar.js";
-export type { TopBarProps } from "./TopBar.js";
+export type { TopBarBack, TopBarProps } from "./TopBar.js";
