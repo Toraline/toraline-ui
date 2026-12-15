@@ -981,6 +981,54 @@ Um diálogo acima da página, para uma tarefa que precisa de toda a atenção. O
 - A lista `modalSizes` e os tipos `ModalProps` e `ModalSize` são exportados.
 - É um Client Component. `onClose` é uma função, então o arquivo do app que renderiza um Modal também é um Client Component. `title`, `actions` e `children` podem ser elementos que um Server Component criou.
 
+### `Sheet`
+
+```tsx
+"use client";
+import { useState } from "react";
+import { Button, Sheet } from "@toraline.tech/ui";
+
+export function ItemOptions() {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setIsOpen(true)}>Options</Button>
+      {isOpen ? (
+        <Sheet title="Item options" onClose={() => setIsOpen(false)}>
+          ...
+        </Sheet>
+      ) : null}
+    </>
+  );
+}
+```
+
+Um painel que sobe da parte de baixo de um celular, para menus, opções e formulários curtos. A partir de 768 pixels (o breakpoint `md`) ele é um diálogo no meio da tela, com no máximo 512 pixels de largura; no celular ele tem a largura da tela. O app renderiza o Sheet enquanto ele está aberto, ou o mantém na árvore e o mostra com a prop `open`, como no Modal.
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `open` | `true` (padrão), `false` | `false`: o Sheet não renderiza nada, não move o foco e não trava a rolagem da página |
+| `title` | Texto ou elementos. Obrigatório | O título do painel. Ele também é o nome do painel para um leitor de tela |
+| `hideTitle` | `true`, `false` (padrão) | `true`: o título não é mostrado, e um leitor de tela ainda o lê. Para um painel cujo conteúdo começa pelo assunto dele, por exemplo as opções de um item. O botão de fechar então flutua no canto superior direito, sobre a primeira linha do conteúdo, e a primeira linha deixa uns 48 pixels livres à direita |
+| `onClose` | Uma função. Obrigatório | Chamada quando a pessoa fecha o painel: o botão com o xis, a tecla Escape, um toque na camada escura, ou um deslize para baixo na alça |
+| `children` | Elementos | O conteúdo. Ele não tem espaço nas laterais, então as linhas de um menu encostam nas bordas do painel |
+| `actions` | Elementos | Botões ou links ao lado do título, antes do botão que fecha |
+| `footer` | Elementos | Fica na parte de baixo do painel, fora da parte que rola, por exemplo os botões de um formulário curto |
+| `closeLabel` | Texto. Quando falta: `"Close"` | O nome do botão que fecha, para um leitor de tela |
+| `fallbackFocus` | Um ref para um elemento | Para onde o foco vai quando o painel fecha e o elemento que o abriu saiu da página |
+
+- Foco: quando o painel abre, o foco vai para o elemento dentro dele que tem o atributo `data-overlay-autofocus`, ou para o próprio painel. Quando ele fecha, o foco volta para o elemento que o tinha antes, ou para `fallbackFocus` quando esse elemento saiu da página.
+- Teclado: Tab e Shift+Tab ficam dentro do painel. Escape fecha o painel. Com vários overlays abertos, Escape fecha só o mais novo.
+- Ponteiro e toque: um toque na camada escura fecha o painel. No celular, um deslize para baixo na alça fecha o painel quando ele move o painel 80 pixels ou mais, ou quando é rápido; um deslize mais curto e lento devolve o painel ao lugar. A página atrás não rola.
+- Movimento: o painel sobe ao abrir só quando a pessoa não pediu ao sistema menos movimento (`motion-safe:`).
+- O painel tem no máximo 92% da altura da tela: o cabeçalho e o rodapé ficam no lugar e o corpo rola. O corpo, ou o rodapé quando existe, deixa espaço para a área segura da parte de baixo de um celular (`env(safe-area-inset-bottom)`).
+- Leitor de tela: o painel tem `role="dialog"`, `aria-modal="true"` e `aria-labelledby` com o id do título dele. A alça é decoração: o botão com o xis é o jeito de fechar com um leitor de tela.
+- Elemento principal: o `<div role="dialog">`. `className`, todas as outras props e `ref` vão para ele. As partes têm `data-slot`: `backdrop`, `handle`, `header`, `title`, `actions`, `body`, `footer`.
+- Sheet ou Modal: o Modal também é uma folha no celular, para uma tarefa que precisa de toda a atenção (um formulário com vários campos). O Sheet é para um menu ou uma escolha curta: ele fica no meio de uma tela de desktop, fecha com um deslize, e o corpo dele não tem espaço nas laterais.
+- O painel é renderizado em `<body>` (um portal), então ele não renderiza nada no servidor.
+- O tipo `SheetProps` é exportado.
+- É um Client Component. `onClose` é uma função, então o arquivo do app que renderiza um Sheet também é um Client Component.
+
 ### `Drawer`
 
 ```tsx
