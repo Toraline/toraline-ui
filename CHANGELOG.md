@@ -28,6 +28,7 @@ Step 1 of the milestone Desktop UI (OPS-7): the components that the apps of Tora
 - Sidebar: the side menu of a desktop app, open (288 pixels, the sections with their apps and pages) or closed (80 pixels, only the icons, each with a tooltip), with the link to the home page, the button that opens or closes it and a `footer` slot, moved from Intraweb (OPS-14).
 - NavTree: the sections of the menu with their apps; an app with pages is an accordion, with a guide line and a mark next to the current page, moved from Intraweb (OPS-14).
 - NavLink: one link of the menu, with an icon, a text and the number of pending items, moved from Intraweb (OPS-14).
+- FloatingActionButton: the round button for the main action of a main page, a circle of 56 pixels in the brand color, fixed at the bottom right above the safe area of a phone, or above BottomNav with `aboveBottomNav`; a button, or a link with `href` and `linkComponent` (TOR-1371).
 - Avatar: the picture of a person, or the initials of their name, in a circle of 32, 40 or 96 pixels, moved from Intraweb (`UserAvatar`) (OPS-16).
 - UserMenu: the avatar of the signed-in person as a button that opens a menu (`role="menu"`, arrow keys, Escape) with their name, the links of their personal area and an action such as "Sign out", moved from Intraweb (OPS-16).
 - Card: the plain box around one item, as a `div`, an `article`, a `section` or an `li`, in the variants `subtle` (the color of the page, a pale border) and `strong` (its own surface, a border and a shadow), moved from the portfolio (OPS-17).

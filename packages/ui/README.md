@@ -207,6 +207,34 @@ import { IconButton } from "@toraline.tech/ui";
 - The lists `iconButtonVariants` and `iconButtonSizes` and the types `IconButtonProps`, `IconButtonVariant` and `IconButtonSize` are exported.
 - It has no `"use client"`: it also renders in a Server Component.
 
+### `FloatingActionButton`
+
+The round button for the main action of a main page of a mobile-first app, for example "+" to add something. It floats at the bottom right of the window, above `BottomNav` when there is one.
+
+```tsx
+import { Plus } from "lucide-react";
+import Link from "next/link";
+import { FloatingActionButton } from "@toraline.tech/ui";
+
+<FloatingActionButton icon={Plus} aria-label="Add an item" href="/items/new" linkComponent={Link} aboveBottomNav />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `icon` | An icon component. Required | The icon, 24 pixels. See [Icons](#icons). It is decoration: a screen reader skips it |
+| `aria-label` | Text. Required | The name of the button for a screen reader. The button has no visible text |
+| `href` | An address | With it, the button is a link |
+| `onClick` | A function | Called on a press |
+| `linkComponent` | A component. Default `"a"` | The component that renders the link. A Next.js app gives the `Link` of `next/link` |
+| `aboveBottomNav` | `true`, `false` (default) | `true`: the button is 72 pixels above the safe area of the phone, over the 56 pixels of BottomNav. `false`: 16 pixels above it |
+| `disabled` | The HTML attribute | Only for a button: it cannot get focus and cannot be pressed, and it has half of its opacity |
+
+- A circle of 56 pixels in the brand color (`bg-primary`, `text-inverse`), with the shadow `shadow-lg`, and `shadow-sm` while it is pressed. The focus ring of the library is round.
+- It is `fixed`, 16 pixels from the right edge of the window (from the left edge in a right-to-left page), above the safe area of the phone (`env(safe-area-inset-bottom)`).
+- Main native element: the `<button type="button">`, or the link with `href`. `className`, every other prop and `ref` go to it.
+- Keyboard: Tab moves the focus to it; Enter presses it, and Space too for a button.
+- The type `FloatingActionButtonProps` is exported. It has no `"use client"`: a link renders in a Server Component; a button with `onClick` needs a Client Component around it.
+
 ### Icons
 
 The library has no icon set and does not depend on one. A component with the prop `icon` receives a React component that draws one icon as an `<svg>`:
