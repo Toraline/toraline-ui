@@ -1941,15 +1941,17 @@ import { ListItem } from "@toraline.tech/ui";
 | `href` | An address | With it, the item is a link |
 | `onClick` | A function | Called on a press. With it and no `href`, the item is a `<button>` |
 | `linkComponent` | A component. Default `"a"` | The component that renders the link. A Next.js app gives the `Link` of `next/link` |
+| `chevron` | `true` (default), `false` | The arrow on the right of a link or a button, which says that the item opens another page. `false` hides it, for example on a button that does something in place. An item that cannot be pressed never has it |
+| `size` | `"md"` (default), `"sm"` | The height. `md`: at least 64 pixels, the row of a list of records. `sm`: at least 48 pixels, with a box of 32 pixels for the icon, the row of a menu or a settings page |
 
-- The parts and the classes are the ones of the ListItem of the app Intraweb (`components/ui/list-item.tsx`). The item is at least 64 pixels high.
+- The parts and the classes are the ones of the ListItem of the app Intraweb (`components/ui/list-item.tsx`). The item is at least 64 pixels high, or 48 pixels with `size="sm"`.
 - With no `href` and no `onClick` the item is a `<div>` that cannot be pressed: it has no arrow on the right and no background under the pointer.
 - Main native element: the `<a>`, the `<button>` or the `<div>`. `className`, every other prop and `ref` go to it. The HTML attribute `title` is not accepted: `title` is the main text.
 - The component renders no `<li>`: put each item inside an `<li>` of a list.
 - Keyboard: Tab moves the focus to a link or a button; Enter follows the link; Enter and Space press the button. The focus ring is drawn inside the item.
 - Screen reader: it reads the title, the second line, the value and the status as the name of the link or the button. The selected item has `aria-current="true"`.
 - The inner parts have `data-slot`: `icon`, `text`, `title`, `meta`, `end`, `value`, `chevron`.
-- The type `ListItemProps` is exported.
+- The list `listItemSizes` and the types `ListItemProps` and `ListItemSize` are exported.
 - It has no `"use client"`: it also renders in a Server Component. An item with `onClick` needs a Client Component around it, because a function cannot go from a Server Component to the browser.
 
 ### `DetailPanel`

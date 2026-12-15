@@ -1,2 +1,2 @@
-export { ListItem } from "./ListItem.js";
-export type { ListItemProps } from "./ListItem.js";
+export { ListItem, listItemSizes } from "./ListItem.js";
+export type { ListItemProps, ListItemSize } from "./ListItem.js";

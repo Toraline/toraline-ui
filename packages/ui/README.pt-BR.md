@@ -1941,15 +1941,17 @@ import { ListItem } from "@toraline.tech/ui";
 | `href` | Um endereço | Com ele, o item é um link |
 | `onClick` | Uma função | Chamada em um clique. Com ela e sem `href`, o item é um `<button>` |
 | `linkComponent` | Um componente. Padrão `"a"` | O componente que renderiza o link. Um app Next.js passa o `Link` de `next/link` |
+| `chevron` | `true` (padrão), `false` | A seta à direita de um link ou de um botão, que diz que o item abre outra página. `false` esconde a seta, por exemplo em um botão que faz algo no lugar. Um item que não pode ser pressionado nunca tem a seta |
+| `size` | `"md"` (padrão), `"sm"` | A altura. `md`: pelo menos 64 pixels, a linha de uma lista de registros. `sm`: pelo menos 48 pixels, com uma caixa de 32 pixels para o ícone, a linha de um menu ou de uma página de configurações |
 
-- As partes e as classes são as do ListItem do app Intraweb (`components/ui/list-item.tsx`). O item tem pelo menos 64 pixels de altura.
+- As partes e as classes são as do ListItem do app Intraweb (`components/ui/list-item.tsx`). O item tem pelo menos 64 pixels de altura, ou 48 pixels com `size="sm"`.
 - Sem `href` e sem `onClick` o item é um `<div>` que não pode ser pressionado: ele não tem seta à direita nem fundo sob o ponteiro.
 - Elemento nativo principal: o `<a>`, o `<button>` ou o `<div>`. `className`, todas as outras props e `ref` vão para ele. O atributo HTML `title` não é aceito: `title` é o texto principal.
 - O componente não renderiza nenhum `<li>`: ponha cada item dentro de um `<li>` de uma lista.
 - Teclado: Tab move o foco para um link ou um botão; Enter segue o link; Enter e Espaço pressionam o botão. O anel de foco é desenhado dentro do item.
 - Leitor de tela: ele lê o título, a segunda linha, o valor e o status como o nome do link ou do botão. O item selecionado tem `aria-current="true"`.
 - As partes internas têm `data-slot`: `icon`, `text`, `title`, `meta`, `end`, `value`, `chevron`.
-- O tipo `ListItemProps` é exportado.
+- A lista `listItemSizes` e os tipos `ListItemProps` e `ListItemSize` são exportados.
 - Ele não tem `"use client"`: também renderiza em um Server Component. Um item com `onClick` precisa de um Client Component em volta dele, porque uma função não pode ir de um Server Component para o navegador.
 
 ### `DetailPanel`

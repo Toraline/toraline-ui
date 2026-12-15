@@ -5,7 +5,7 @@ import { createRef } from "react";
 import type { ComponentProps } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { ListItem } from "./index";
+import { ListItem, listItemSizes } from "./index";
 
 afterEach(cleanup);
 
@@ -152,5 +152,65 @@ describe("ListItem", () => {
     const html = renderToString(<ListItem title="Request" meta="12/10" href="/1" icon={ClockIcon} />);
     expect(html).toContain("<a");
     expect(html).toContain("Request");
+  });
+
+  describe("the chevron", () => {
+    test("a link and a button show it when the prop is missing", () => {
+      render(
+        <>
+          <ListItem title="Profile" href="/profile" />
+          <ListItem title="Friends" onClick={() => undefined} />
+        </>,
+      );
+      expect(screen.getByRole("link").querySelector('[data-slot="chevron"]')).not.toBeNull();
+      expect(screen.getByRole("button").querySelector('[data-slot="chevron"]')).not.toBeNull();
+    });
+
+    test("chevron={false} hides it on a link and on a button", () => {
+      render(
+        <>
+          <ListItem title="Profile" href="/profile" chevron={false} />
+          <ListItem title="Mark as read" onClick={() => undefined} chevron={false} />
+        </>,
+      );
+      expect(screen.getByRole("link").querySelector('[data-slot="chevron"]')).toBeNull();
+      expect(screen.getByRole("button").querySelector('[data-slot="chevron"]')).toBeNull();
+    });
+
+    test("an item that cannot be pressed never has it, even with chevron", () => {
+      render(<ListItem title="Profile" chevron data-testid="item" />);
+      expect(screen.getByTestId("item").querySelector('[data-slot="chevron"]')).toBeNull();
+    });
+
+    test("comes after the value, at the right", () => {
+      render(<ListItem title="Settings" value="3" href="/settings" />);
+      const link = screen.getByRole("link");
+      expect(link.lastElementChild?.getAttribute("data-slot")).toBe("chevron");
+    });
+  });
+
+  describe("the sizes", () => {
+    test("has the sizes md and sm, and md when the size is missing", () => {
+      expect(listItemSizes).toEqual(["md", "sm"]);
+      render(<ListItem title="Request" href="/1" icon={ClockIcon} />);
+      const link = screen.getByRole("link");
+      expect(link.getAttribute("data-size")).toBe("md");
+      expect(link.className.split(" ")).toEqual(expect.arrayContaining(["min-h-16", "py-3"]));
+      const box = link.querySelector('[data-slot="icon"]') as HTMLElement;
+      expect(box.className.split(" ")).toEqual(expect.arrayContaining(["size-10", "rounded-[10px]"]));
+      expect(screen.getByTestId("icon").getAttribute("class")).toContain("size-5");
+    });
+
+    test('size="sm": at least 48 pixels high, more than the 44 pixels of a target, with a box of 32 pixels', () => {
+      render(<ListItem title="Profile" href="/profile" icon={ClockIcon} size="sm" />);
+      const link = screen.getByRole("link");
+      expect(link.getAttribute("data-size")).toBe("sm");
+      const classes = link.className.split(" ");
+      expect(classes).toEqual(expect.arrayContaining(["min-h-12", "py-2"]));
+      expect(classes).not.toContain("min-h-16");
+      const box = link.querySelector('[data-slot="icon"]') as HTMLElement;
+      expect(box.className.split(" ")).toEqual(expect.arrayContaining(["size-8", "rounded-lg"]));
+      expect(screen.getByTestId("icon").getAttribute("class")).toContain("size-4");
+    });
   });
 });

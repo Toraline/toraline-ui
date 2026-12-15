@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CalendarDays, Clock, Receipt } from "lucide-react";
+import { CalendarDays, Clock, Receipt, Settings, User, Users } from "lucide-react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { ListItem } from "@toraline.tech/ui";
+import { ListItem, listItemSizes } from "@toraline.tech/ui";
 
 /** A list inside a card, the place a ListItem is shown in an app: a <ul> with one <li> for each item. */
 function ListCard({ children, label }: { children: ReactNode; label: string }) {
@@ -50,6 +50,7 @@ const meta = {
     icon: { control: false },
     status: { control: false },
     linkComponent: { control: false },
+    size: { control: "inline-radio", options: listItemSizes },
   },
   render: (args) => (
     <ListCard label="Requests">
@@ -160,4 +161,47 @@ export const LongText: Story = {
       </ListCard>
     </div>
   ),
+};
+
+/**
+ * The size "sm": the rows of a menu or a settings page, at least 48 pixels
+ * high, with a box of 32 pixels for the icon. Each row opens a page, so it
+ * shows the chevron.
+ */
+export const SmallMenuRows: Story = {
+  render: () => (
+    <ListCard label="Menu">
+      {[
+        { title: "Profile", icon: User },
+        { title: "Friends", icon: Users },
+        { title: "Settings", icon: Settings },
+      ].map((item) => (
+        <ListRow key={item.title}>
+          <ListItem size="sm" title={item.title} icon={item.icon} href={`#${item.title.toLowerCase()}`} />
+        </ListRow>
+      ))}
+    </ListCard>
+  ),
+};
+
+/** Every size, one under the other: "md" (64 pixels) and "sm" (48 pixels). */
+export const Sizes: Story = {
+  render: (args) => (
+    <ListCard label="Sizes">
+      {listItemSizes.map((size) => (
+        <ListRow key={size}>
+          <ListItem {...args} size={size} title={`Size ${size}`} />
+        </ListRow>
+      ))}
+    </ListCard>
+  ),
+};
+
+/** chevron={false}: a button that does something in place, with no arrow on the right. */
+export const WithoutChevron: Story = {
+  args: { href: undefined, onClick: fn(), chevron: false, title: "Mark every notification as read", meta: undefined, value: undefined },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", { name: "Mark every notification as read" });
+    await expect(button.querySelector('[data-slot="chevron"]')).toBeNull();
+  },
 };
