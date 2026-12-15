@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import { tabbableElements } from "./focusable.js";
+import { makePageInert } from "./inert-page.js";
 
 /*
  * What every overlay that takes the focus shares (Modal, Drawer,
@@ -52,16 +53,37 @@ export type OverlayLayerOptions = {
    * is inside, and a person can still click the page.
    */
   containFocus: boolean;
+  /**
+   * The element that gets the focus when the overlay closes and the element
+   * that had the focus before it opened left the page. The value of the ref
+   * is read when the overlay closes.
+   */
+  fallbackFocus?: RefObject<HTMLElement | null>;
 };
 
 /**
  * 1. Puts the overlay on the list of open overlays while it is on the page.
  * 2. When it opens, the focus goes to the element with data-overlay-autofocus,
- *    or to the panel. When it closes, the focus goes back to where it was.
+ *    or to the panel. When it closes, the focus goes back to where it was, or
+ *    to fallbackFocus when that element left the page.
  * 3. Escape reaches only the newest overlay.
  * 4. Tab and Shift+Tab stay inside the panel: after the last element comes the first.
+ * 5. With containFocus, the page behind is inert while the overlay is open
+ *    (see inert-page.ts).
  */
-export function useOverlayLayer({ token, panelRef, onEscape, containFocus }: OverlayLayerOptions): void {
+export function useOverlayLayer({
+  token,
+  panelRef,
+  onEscape,
+  containFocus,
+  fallbackFocus,
+}: OverlayLayerOptions): void {
+  // The fallback the app gave last, read when the overlay closes.
+  const fallbackFocusRef = useRef(fallbackFocus);
+  useEffect(() => {
+    fallbackFocusRef.current = fallbackFocus;
+  }, [fallbackFocus]);
+
   useEffect(() => {
     openOverlays.push(token);
     return () => {
@@ -72,9 +94,19 @@ export function useOverlayLayer({ token, panelRef, onEscape, containFocus }: Ove
   useEffect(() => {
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const panel = panelRef.current;
+    // An overlay that covers the page makes the page behind it inert. Drawer leaves the page usable.
+    const restorePage = containFocus && panel !== null ? makePageInert(panel) : undefined;
     (panel?.querySelector<HTMLElement>(`[${OVERLAY_AUTOFOCUS_ATTRIBUTE}]`) ?? panel)?.focus();
-    return () => previous?.focus();
-  }, [panelRef]);
+    return () => {
+      // First the page is usable again: an inert element cannot get the focus.
+      restorePage?.();
+      if (previous?.isConnected) {
+        previous.focus();
+      } else {
+        fallbackFocusRef.current?.current?.focus();
+      }
+    };
+  }, [panelRef, containFocus]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
