@@ -113,8 +113,8 @@ export type { CloseButtonProps } from "./close-button/index.js";
 export { Modal, modalSizes } from "./modal/index.js";
 export type { ModalProps, ModalSize } from "./modal/index.js";
 
-export { Drawer } from "./drawer/index.js";
-export type { DrawerProps } from "./drawer/index.js";
+export { Drawer, drawerSides } from "./drawer/index.js";
+export type { DrawerProps, DrawerSide } from "./drawer/index.js";
 
 export { DiscardConfirmation } from "./discard-confirmation/index.js";
 export type {

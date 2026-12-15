@@ -121,6 +121,15 @@ export const Wide: Story = {
   play: Open.play,
 };
 
+/**
+ * The panel opens from the left, for example a panel of shortcuts opened by a
+ * button at the top left. From 768 pixels its round corners are on its right.
+ */
+export const LeftSide: Story = {
+  args: { side: "left" },
+  play: Open.play,
+};
+
 /** Without a footer. */
 export const WithoutFooter: Story = {
   args: { footer: null },

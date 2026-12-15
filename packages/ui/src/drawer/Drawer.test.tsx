@@ -5,7 +5,7 @@ import { createRef, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { Modal } from "../modal/index";
-import { Drawer } from "./index";
+import { Drawer, drawerSides } from "./index";
 import type { DrawerProps } from "./index";
 
 afterEach(cleanup);
@@ -81,6 +81,53 @@ describe("Drawer", () => {
     expect(getDrawer().className.split(" ")).toContain("md:max-w-4xl");
     expect(getDrawer().className.split(" ")).not.toContain("md:max-w-lg");
     expect(getDrawer().getAttribute("data-wide")).toBe("true");
+  });
+
+  test("opens from the right when the side is missing, with the round corners on its left", async () => {
+    render(<Page />);
+    await openDrawer();
+    const classes = getDrawer().className.split(" ");
+    expect(getDrawer().getAttribute("data-side")).toBe("right");
+    expect(classes).toEqual(expect.arrayContaining(["right-0", "md:rounded-l-2xl"]));
+    expect(classes).not.toContain("left-0");
+  });
+
+  test('side="left": opens from the left, with the round corners on its right', async () => {
+    render(<Page side="left" />);
+    await openDrawer();
+    const classes = getDrawer().className.split(" ");
+    expect(getDrawer().getAttribute("data-side")).toBe("left");
+    expect(classes).toEqual(expect.arrayContaining(["left-0", "md:rounded-r-2xl", "w-full"]));
+    expect(classes).not.toContain("right-0");
+    expect(classes).not.toContain("md:rounded-l-2xl");
+  });
+
+  test("has the sides right and left", () => {
+    expect(drawerSides).toEqual(["right", "left"]);
+  });
+
+  test('side="left": the focus, Tab and Escape behave as on the right', async () => {
+    render(<Page side="left" />);
+    const user = await openDrawer();
+    expect(document.activeElement).toBe(getDrawer());
+    await user.tab();
+    expect(getDrawer().contains(document.activeElement)).toBe(true);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(getOpener());
+  });
+
+  test("while it is open, <body> says on which side", async () => {
+    const { unmount } = render(<Page side="left" />);
+    const user = await openDrawer();
+    expect(document.body.getAttribute("data-drawer-side")).toBe("left");
+    await user.keyboard("{Escape}");
+    expect(document.body.hasAttribute("data-drawer-side")).toBe(false);
+    unmount();
+
+    render(<Page />);
+    await openDrawer();
+    expect(document.body.getAttribute("data-drawer-side")).toBe("right");
   });
 
   test("while it is open, <body> says so, for the CSS of the app", async () => {

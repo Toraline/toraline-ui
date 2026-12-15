@@ -17,6 +17,7 @@ import {
   useOverlayToken,
 } from "../shared/overlay/use-overlay-layer.js";
 import { useUnsavedChanges } from "../shared/overlay/use-unsaved-changes.js";
+import type { DrawerSide } from "./drawer-options.js";
 
 /*
  * The classes of Drawer are the ones of the Drawer of the app Intraweb
@@ -25,9 +26,17 @@ import { useUnsavedChanges } from "../shared/overlay/use-unsaved-changes.js";
  * right side with round corners on its left.
  */
 
-/** The panel: the full height of the window, on the right. It shows no outline when it has the focus itself. */
-const panelClass =
-  "fixed inset-y-0 right-0 z-40 flex w-full flex-col bg-surface shadow-2xl focus:outline-none md:rounded-l-2xl";
+/** The panel: the full height of the window. It shows no outline when it has the focus itself. */
+const panelClass = "fixed inset-y-0 z-40 flex w-full flex-col bg-surface shadow-2xl focus:outline-none";
+
+/**
+ * The side the panel opens from. From the breakpoint "md" the round corners
+ * are on the side that faces the page.
+ */
+const sideClass: Record<DrawerSide, string> = {
+  right: "right-0 md:rounded-l-2xl",
+  left: "left-0 md:rounded-r-2xl",
+};
 
 /** The widest the panel gets from the breakpoint "md": 512 pixels, or 896 pixels for a wide panel. */
 const narrowClass = "md:max-w-lg";
@@ -63,6 +72,12 @@ export type DrawerProps = Omit<ComponentProps<"div">, "title"> & {
   footer?: ReactNode;
   /** true for a wide panel (896 pixels), for a form with a table. When missing: false (512 pixels). */
   wide?: boolean;
+  /**
+   * The side of the window the panel opens from: "right", or "left" (for
+   * example a panel of shortcuts opened by a button at the top left). The
+   * side is the same in a right-to-left page. When missing: "right".
+   */
+  side?: DrawerSide;
   /** The name of the button that closes the panel, for a screen reader. When missing: "Close". */
   closeLabel?: string;
   /**
@@ -91,7 +106,8 @@ export type DrawerProps = Omit<ComponentProps<"div">, "title"> & {
  *   before a click on the page next to it is done. After "discard", that click
  *   is done again. A field with the attribute data-overlay-ignore-dirty does not count.
  * - While it is open, <body> has the attribute data-drawer-open ("narrow" or
- *   "wide"), so the CSS of the app can make room for the panel.
+ *   "wide") and data-drawer-side ("right" or "left"), so the CSS of the app
+ *   can make room for the panel on the correct side.
  * - "className", every other prop and "ref" go to the panel, the element with role="dialog".
  */
 export function Drawer(props: DrawerProps) {
@@ -105,6 +121,7 @@ function DrawerPanel({
   actions,
   footer,
   wide = false,
+  side = "right",
   closeLabel = "Close",
   discardConfirmation,
   className,
@@ -138,10 +155,12 @@ function DrawerPanel({
   // The CSS of the app can make room for the panel: body[data-drawer-open="narrow"] main { ... }
   useEffect(() => {
     document.body.dataset.drawerOpen = wide ? "wide" : "narrow";
+    document.body.dataset.drawerSide = side;
     return () => {
       delete document.body.dataset.drawerOpen;
+      delete document.body.dataset.drawerSide;
     };
-  }, [wide]);
+  }, [wide, side]);
 
   return createPortal(
     <>
@@ -153,8 +172,9 @@ function DrawerPanel({
         role="dialog"
         aria-modal="false"
         tabIndex={-1}
-        className={classNames(panelClass, wide ? wideClass : narrowClass, className)}
+        className={classNames(panelClass, sideClass[side], wide ? wideClass : narrowClass, className)}
         data-wide={wide}
+        data-side={side}
       >
         <OverlayHeader
           id={titleId}
