@@ -26,16 +26,18 @@ export type OverlayHeaderProps = {
   closeLabel: string;
   /** Called when a person presses the button that closes the overlay. */
   onClose: () => void;
+  /** true: the title is not shown, and a screen reader still reads it (the class "sr-only"). When missing: false. */
+  hideTitle?: boolean;
 };
 
 /** This component is not exported from the package. */
-export function OverlayHeader({ id, title, actions, closeLabel, onClose }: OverlayHeaderProps) {
+export function OverlayHeader({ id, title, actions, closeLabel, onClose, hideTitle = false }: OverlayHeaderProps) {
   return (
     <div className={headerClass} data-slot="header">
-      <h2 id={id} className={titleClass} data-slot="title">
+      <h2 id={id} className={hideTitle ? "sr-only" : titleClass} data-slot="title">
         {title}
       </h2>
-      <div className={actionsClass} data-slot="actions">
+      <div className={hideTitle ? `${actionsClass} ms-auto` : actionsClass} data-slot="actions">
         {actions}
         <CloseButton aria-label={closeLabel} onClick={onClose} />
       </div>

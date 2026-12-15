@@ -981,6 +981,55 @@ A dialog above the page, for a task that needs the whole attention. The app rend
 - The list `modalSizes` and the types `ModalProps` and `ModalSize` are exported.
 - It is a Client Component. `onClose` is a function, so the file of the app that renders a Modal is a Client Component too. `title`, `actions` and `children` can be elements that a Server Component made.
 
+### `Sheet`
+
+```tsx
+"use client";
+import { useState } from "react";
+import { Button, Sheet } from "@toraline.tech/ui";
+
+export function ItemOptions() {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setIsOpen(true)}>Options</Button>
+      {isOpen ? (
+        <Sheet title="Item options" onClose={() => setIsOpen(false)}>
+          ...
+        </Sheet>
+      ) : null}
+    </>
+  );
+}
+```
+
+A panel that rises from the bottom of a phone, for menus, options and short forms. From 768 pixels (the breakpoint `md`) it is a dialog in the middle of the screen. The app renders the Sheet while it is open, or keeps it in its tree and shows it with the prop `open`, as with Modal.
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `open` | `true` (default), `false` | `false`: the Sheet renders nothing, moves no focus and does not lock the scroll of the page |
+| `title` | Text or elements. Required | The title of the sheet. It is also its name for a screen reader |
+| `hideTitle` | `true`, `false` (default) | `true`: the title is not shown, and a screen reader still reads it. For a sheet whose content starts with what it is about, for example the options of an item |
+| `onClose` | A function. Required | Called when a person closes the sheet: the button with the cross, the Escape key, a press on the dark layer, or a swipe down on the handle |
+| `children` | Elements | The content. It has no padding at the sides, so the rows of a menu touch the edges of the sheet |
+| `actions` | Elements | Buttons or links next to the title, before the button that closes |
+| `footer` | Elements | Stays at the bottom of the sheet, outside the part that scrolls, for example the buttons of a short form |
+| `size` | `"sm"`, `"md"` (default) | The widest the dialog gets from 768 pixels: 384 and 512 pixels. On a phone the sheet is as wide as the screen |
+| `closeLabel` | Text. When missing: `"Close"` | The name of the button that closes, for a screen reader |
+| `fallbackFocus` | A ref to an element | Where the focus goes when the sheet closes and the element that opened it left the page |
+
+- Focus: when the sheet opens, the focus goes to the element inside it that has the attribute `data-overlay-autofocus`, or to the sheet itself. When it closes, the focus goes back to the element that had it before, or to `fallbackFocus` when that element left the page.
+- Keyboard: Tab and Shift+Tab stay inside the sheet. Escape closes it. With several overlays open, Escape closes only the newest one.
+- Pointer and touch: a press on the dark layer closes the sheet. On a phone, a swipe down on the handle closes it when it moves the sheet 80 pixels or more, or when it is fast; a shorter, slow swipe puts the sheet back. The page behind does not scroll.
+- Motion: the sheet slides up when it opens only when the person has not asked the system for reduced motion (`motion-safe:`).
+- The sheet is at most 92% of the height of the screen: the header and the footer stay in place and the body scrolls. The body, or the footer when there is one, leaves room for the safe area at the bottom of a phone (`env(safe-area-inset-bottom)`).
+- Screen reader: the sheet has `role="dialog"`, `aria-modal="true"` and `aria-labelledby` with the id of its title. The handle is decoration: the button with the cross is the way to close it with a screen reader.
+- Main element: the `<div role="dialog">`. `className`, every other prop and `ref` go to it. The parts have `data-slot`: `backdrop`, `handle`, `header`, `title`, `actions`, `body`, `footer`.
+- Sheet or Modal: Modal is also a sheet on a phone, for a task that needs the whole attention (a form with several fields). Sheet is for a menu or a short choice: it is in the middle of a desktop screen, it closes with a swipe, and its body has no padding at the sides.
+- The sheet is rendered in `<body>` (a portal), so it renders nothing on the server.
+- The list `sheetSizes` and the types `SheetProps` and `SheetSize` are exported.
+- It is a Client Component. `onClose` is a function, so the file of the app that renders a Sheet is a Client Component too.
+
 ### `Drawer`
 
 ```tsx

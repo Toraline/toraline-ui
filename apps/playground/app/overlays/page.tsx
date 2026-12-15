@@ -6,6 +6,7 @@ import { ActionMenuExamples } from "./ActionMenuExamples";
 import { ConfirmationExamples } from "./ConfirmationExamples";
 import { DrawerExamples } from "./DrawerExamples";
 import { ModalExamples } from "./ModalExamples";
+import { SheetExamples } from "./SheetExamples";
 
 /**
  * The page of the overlays (phase 9). An overlay is a part of the screen that
@@ -48,6 +49,13 @@ export default function OverlaysPage() {
 
       <Section title="Modal">
         <ModalExamples />
+      </Section>
+
+      <Section title="Sheet">
+        <p className="mt-2 text-sm/5 text-secondary">
+          On a phone the sheet rises from the bottom; from 768 pixels it is in the middle of the screen.
+        </p>
+        <SheetExamples />
       </Section>
 
       <Section title="Drawer">
