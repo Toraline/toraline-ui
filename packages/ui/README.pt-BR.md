@@ -1009,7 +1009,7 @@ Um painel que sobe da parte de baixo de um celular, para menus, opções e formu
 |---|---|---|
 | `open` | `true` (padrão), `false` | `false`: o Sheet não renderiza nada, não move o foco e não trava a rolagem da página |
 | `title` | Texto ou elementos. Obrigatório | O título do painel. Ele também é o nome do painel para um leitor de tela |
-| `hideTitle` | `true`, `false` (padrão) | `true`: o título não é mostrado, e um leitor de tela ainda o lê. Para um painel cujo conteúdo começa pelo assunto dele, por exemplo as opções de um item |
+| `hideTitle` | `true`, `false` (padrão) | `true`: o título não é mostrado, e um leitor de tela ainda o lê. Para um painel cujo conteúdo começa pelo assunto dele, por exemplo as opções de um item. O botão de fechar então flutua no canto superior direito, sobre a primeira linha do conteúdo, e a primeira linha deixa uns 48 pixels livres à direita |
 | `onClose` | Uma função. Obrigatório | Chamada quando a pessoa fecha o painel: o botão com o xis, a tecla Escape, um toque na camada escura, ou um deslize para baixo na alça |
 | `children` | Elementos | O conteúdo. Ele não tem espaço nas laterais, então as linhas de um menu encostam nas bordas do painel |
 | `actions` | Elementos | Botões ou links ao lado do título, antes do botão que fecha |

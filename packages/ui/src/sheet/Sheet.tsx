@@ -31,7 +31,7 @@ const backdropClass =
  * the focus itself: the focus is on it only right after it opens.
  */
 const panelClass = classNames(
-  "flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-surface shadow-2xl focus:outline-none md:max-w-lg md:rounded-xl",
+  "relative flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-surface shadow-2xl focus:outline-none md:max-w-lg md:rounded-xl",
   "motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out",
   "motion-safe:starting:translate-y-full md:motion-safe:starting:translate-y-0",
 );
@@ -52,6 +52,13 @@ const handleClass = "h-1 w-10 rounded-full bg-handle";
  * area at the bottom of a phone.
  */
 const bodyClass = "min-h-0 flex-1 overflow-y-auto py-2";
+
+/**
+ * The header when the title is hidden: it floats at the top right, over the
+ * first row of the content, under the handle on a phone and at the top from
+ * "md" (where there is no handle). Only the close button and the actions show.
+ */
+const floatingHeaderClass = "absolute end-0 top-6 z-10 py-1 pl-0 md:top-0 md:py-3 md:pl-0";
 const bodyWithoutFooterClass = "pb-[calc(var(--spacing)*2+env(safe-area-inset-bottom))] md:pb-2";
 
 /** The footer: its buttons are on the right. It stays at the bottom, above the safe area of a phone. */
@@ -260,6 +267,7 @@ function SheetDialog({
           id={titleId}
           title={title}
           hideTitle={hideTitle}
+          className={hideTitle ? floatingHeaderClass : undefined}
           actions={actions}
           closeLabel={closeLabel}
           onClose={onClose}

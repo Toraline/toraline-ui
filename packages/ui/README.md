@@ -1009,7 +1009,7 @@ A panel that rises from the bottom of a phone, for menus, options and short form
 |---|---|---|
 | `open` | `true` (default), `false` | `false`: the Sheet renders nothing, moves no focus and does not lock the scroll of the page |
 | `title` | Text or elements. Required | The title of the sheet. It is also its name for a screen reader |
-| `hideTitle` | `true`, `false` (default) | `true`: the title is not shown, and a screen reader still reads it. For a sheet whose content starts with what it is about, for example the options of an item |
+| `hideTitle` | `true`, `false` (default) | `true`: the title is not shown, and a screen reader still reads it. For a sheet whose content starts with what it is about, for example the options of an item. The close button then floats at the top right, over the first row of the content, so the first row leaves about 48 pixels free at its right |
 | `onClose` | A function. Required | Called when a person closes the sheet: the button with the cross, the Escape key, a press on the dark layer, or a swipe down on the handle |
 | `children` | Elements | The content. It has no padding at the sides, so the rows of a menu touch the edges of the sheet |
 | `actions` | Elements | Buttons or links next to the title, before the button that closes |

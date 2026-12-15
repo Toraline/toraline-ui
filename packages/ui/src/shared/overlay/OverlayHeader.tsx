@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CloseButton } from "../../close-button/CloseButton.js";
+import { classNames } from "../class-names.js";
 
 /*
  * The header that Modal and Drawer share: the title, the actions of the app
@@ -30,12 +31,22 @@ export type OverlayHeaderProps = {
   onClose: () => void;
   /** true: the title is not shown, and a screen reader still reads it (the class "sr-only"). When missing: false. */
   hideTitle?: boolean;
+  /** Classes added after the header's own, for example to place a header with a hidden title over the content. */
+  className?: string;
 };
 
 /** This component is not exported from the package. */
-export function OverlayHeader({ id, title, actions, closeLabel, onClose, hideTitle = false }: OverlayHeaderProps) {
+export function OverlayHeader({
+  id,
+  title,
+  actions,
+  closeLabel,
+  onClose,
+  hideTitle = false,
+  className,
+}: OverlayHeaderProps) {
   return (
-    <div className={hideTitle ? headerClass : `${headerClass} ${headerLineClass}`} data-slot="header">
+    <div className={classNames(headerClass, !hideTitle && headerLineClass, className)} data-slot="header">
       <h2 id={id} className={hideTitle ? "sr-only" : titleClass} data-slot="title">
         {title}
       </h2>

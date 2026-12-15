@@ -244,6 +244,14 @@ describe("Sheet", () => {
     expect(header.className.split(" ")).not.toContain("border-b");
   });
 
+  test("with hideTitle, the header floats over the first row of the content", async () => {
+    render(<Page hideTitle />);
+    await openSheet();
+    const header = getDialog().querySelector('[data-slot="header"]') as HTMLElement;
+    expect(header.className.split(" ")).toEqual(expect.arrayContaining(["absolute", "end-0", "top-6", "md:top-0"]));
+    expect(getDialog().className.split(" ")).toContain("relative");
+  });
+
   test("with a visible title, the header keeps its line", async () => {
     render(<Page />);
     await openSheet();
