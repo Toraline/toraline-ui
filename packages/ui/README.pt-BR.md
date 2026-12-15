@@ -2586,6 +2586,39 @@ import { NavLink } from "@toraline.tech/ui";
 - Elemento nativo principal: o link, o elemento que `linkComponent` renderiza. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `label`, `badge`.
 - Os tipos `NavLinkProps` e `NavLinkLabels` são exportados. Ele não tem `"use client"`.
 
+### `BottomNav`
+
+O menu fixo na parte de baixo de um celular, com as 3 a 5 páginas principais de um app feito primeiro para o celular. Cada item mostra o seu ícone; o item atual mostra o ícone e o nome em uma pílula escura.
+
+```tsx
+import Link from "next/link";
+import { BookOpen, House, List, NotebookPen } from "lucide-react";
+import { BottomNav } from "@toraline.tech/ui";
+
+const items = [
+  { key: "home", label: "Home", href: "/", icon: House },
+  { key: "library", label: "Library", href: "/library", icon: BookOpen },
+  { key: "lists", label: "Lists", href: "/lists", icon: List },
+  { key: "journal", label: "Journal", href: "/journal", icon: NotebookPen },
+];
+
+<BottomNav items={items} currentHref={pathname} label="Main menu" linkComponent={Link} className="md:hidden" />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `items` | Uma lista de `BottomNavItem` (`key`, `label`, `href`, `icon`) | Os 3 a 5 itens, na ordem deles. Fora desse intervalo o menu avisa no console |
+| `currentHref` | Texto | O endereço da página atual. O item com o mesmo `href` é o atual. Um app com páginas aninhadas passa o `href` do item ao qual a página pertence |
+| `label` | Texto | O nome do `<nav>` para um leitor de tela, por exemplo "Menu principal". Obrigatório |
+| `linkComponent` | Um componente | Renderiza cada link. Ele recebe `href`, `className`, `aria-current`, `data-slot` e `children`. Quando falta: `"a"` |
+
+- A barra fica fixa na parte de baixo da janela, com 56 pixels de altura, com a área segura do celular (`env(safe-area-inset-bottom)`) embaixo dela, na cor da superfície com uma linha em cima. Cada item tem pelo menos 44 por 44 pixels.
+- O item atual tem `aria-current="page"` e uma pílula escura (`bg-inverse`, `text-inverse`) com o ícone e o nome; um nome com mais de 120 pixels termina com três pontos. Os outros itens mostram só o ícone, em `text-icon` (mais forte sob o ponteiro); o nome deles fica escondido na tela e é lido por um leitor de tela.
+- Teclado: Tab passa pelos links; Enter segue um deles. O componente não move o foco.
+- Não há item botão: cada item é um link. Uma página que abre um menu faz isso pela barra de cima.
+- Elemento nativo principal: o `<nav>`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `list`, `item`, `pill`, `icon`, `label`.
+- Os tipos `BottomNavProps` e `BottomNavItem` e os números `BOTTOM_NAV_MIN_ITEMS` e `BOTTOM_NAV_MAX_ITEMS` são exportados. Ele não tem `"use client"`.
+
 ### `Avatar`
 
 A foto de uma pessoa, ou as iniciais do nome dela, em um círculo.
