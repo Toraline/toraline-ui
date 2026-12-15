@@ -7,8 +7,10 @@ import { CloseButton } from "../../close-button/CloseButton.js";
  * Intraweb (components/ui/overlay.tsx).
  */
 
-const headerClass =
-  "flex items-center justify-between gap-3 border-b border-default py-3 pr-3 pl-4 md:pl-6";
+const headerClass = "flex items-center justify-between gap-3 py-3 pr-3 pl-4 md:pl-6";
+
+/** The line under the header. Left out when the title is hidden, so the close button sits on the first row of the content. */
+const headerLineClass = "border-b border-default";
 
 /** The title has the values of Intraweb's text style "heading-section": the font of headings, 18 pixels, a line of 28 pixels, medium. */
 const titleClass = "min-w-0 font-heading text-lg/7 font-medium text-primary";
@@ -33,7 +35,7 @@ export type OverlayHeaderProps = {
 /** This component is not exported from the package. */
 export function OverlayHeader({ id, title, actions, closeLabel, onClose, hideTitle = false }: OverlayHeaderProps) {
   return (
-    <div className={headerClass} data-slot="header">
+    <div className={hideTitle ? headerClass : `${headerClass} ${headerLineClass}`} data-slot="header">
       <h2 id={id} className={hideTitle ? "sr-only" : titleClass} data-slot="title">
         {title}
       </h2>

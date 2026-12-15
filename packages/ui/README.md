@@ -1003,7 +1003,7 @@ export function ItemOptions() {
 }
 ```
 
-A panel that rises from the bottom of a phone, for menus, options and short forms. From 768 pixels (the breakpoint `md`) it is a dialog in the middle of the screen. The app renders the Sheet while it is open, or keeps it in its tree and shows it with the prop `open`, as with Modal.
+A panel that rises from the bottom of a phone, for menus, options and short forms. From 768 pixels (the breakpoint `md`) it is a dialog in the middle of the screen, 512 pixels wide at most; on a phone it is as wide as the screen. The app renders the Sheet while it is open, or keeps it in its tree and shows it with the prop `open`, as with Modal.
 
 | Prop | Values | Meaning |
 |---|---|---|
@@ -1014,7 +1014,6 @@ A panel that rises from the bottom of a phone, for menus, options and short form
 | `children` | Elements | The content. It has no padding at the sides, so the rows of a menu touch the edges of the sheet |
 | `actions` | Elements | Buttons or links next to the title, before the button that closes |
 | `footer` | Elements | Stays at the bottom of the sheet, outside the part that scrolls, for example the buttons of a short form |
-| `size` | `"sm"`, `"md"` (default) | The widest the dialog gets from 768 pixels: 384 and 512 pixels. On a phone the sheet is as wide as the screen |
 | `closeLabel` | Text. When missing: `"Close"` | The name of the button that closes, for a screen reader |
 | `fallbackFocus` | A ref to an element | Where the focus goes when the sheet closes and the element that opened it left the page |
 
@@ -1027,7 +1026,7 @@ A panel that rises from the bottom of a phone, for menus, options and short form
 - Main element: the `<div role="dialog">`. `className`, every other prop and `ref` go to it. The parts have `data-slot`: `backdrop`, `handle`, `header`, `title`, `actions`, `body`, `footer`.
 - Sheet or Modal: Modal is also a sheet on a phone, for a task that needs the whole attention (a form with several fields). Sheet is for a menu or a short choice: it is in the middle of a desktop screen, it closes with a swipe, and its body has no padding at the sides.
 - The sheet is rendered in `<body>` (a portal), so it renders nothing on the server.
-- The list `sheetSizes` and the types `SheetProps` and `SheetSize` are exported.
+- The type `SheetProps` is exported.
 - It is a Client Component. `onClose` is a function, so the file of the app that renders a Sheet is a Client Component too.
 
 ### `Drawer`

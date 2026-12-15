@@ -12,7 +12,6 @@ import {
   useOverlayLayer,
   useOverlayToken,
 } from "../shared/overlay/use-overlay-layer.js";
-import type { SheetSize } from "./sheet-options.js";
 
 /*
  * Sheet uses the overlay code of Modal and Drawer (shared/overlay). On a
@@ -32,16 +31,10 @@ const backdropClass =
  * the focus itself: the focus is on it only right after it opens.
  */
 const panelClass = classNames(
-  "flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-surface shadow-2xl focus:outline-none md:rounded-xl",
+  "flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-surface shadow-2xl focus:outline-none md:max-w-lg md:rounded-xl",
   "motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out",
   "motion-safe:starting:translate-y-full md:motion-safe:starting:translate-y-0",
 );
-
-/** The widest the dialog gets from "md", for each size. */
-const sizeClass: Record<SheetSize, string> = {
-  sm: "md:max-w-sm",
-  md: "md:max-w-lg",
-};
 
 /**
  * The area of the handle: 24 pixels high and as wide as the panel, so a
@@ -96,8 +89,6 @@ export type SheetProps = Omit<ComponentProps<"div">, "title"> & {
   actions?: ReactNode;
   /** Stays at the bottom of the sheet, outside the part that scrolls, for example the buttons of a short form. */
   footer?: ReactNode;
-  /** The widest the dialog gets from the breakpoint "md". When missing: "md". */
-  size?: SheetSize;
   /** The name of the button that closes the sheet, for a screen reader. When missing: "Close". */
   closeLabel?: string;
   /**
@@ -143,7 +134,6 @@ function SheetDialog({
   onClose,
   actions,
   footer,
-  size = "md",
   closeLabel = "Close",
   fallbackFocus,
   className,
@@ -253,8 +243,7 @@ function SheetDialog({
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
-        className={classNames(panelClass, sizeClass[size], className)}
-        data-size={size}
+        className={classNames(panelClass, className)}
       >
         <div
           aria-hidden="true"

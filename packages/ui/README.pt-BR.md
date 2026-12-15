@@ -1003,7 +1003,7 @@ export function ItemOptions() {
 }
 ```
 
-Um painel que sobe da parte de baixo de um celular, para menus, opções e formulários curtos. A partir de 768 pixels (o breakpoint `md`) ele é um diálogo no meio da tela. O app renderiza o Sheet enquanto ele está aberto, ou o mantém na árvore e o mostra com a prop `open`, como no Modal.
+Um painel que sobe da parte de baixo de um celular, para menus, opções e formulários curtos. A partir de 768 pixels (o breakpoint `md`) ele é um diálogo no meio da tela, com no máximo 512 pixels de largura; no celular ele tem a largura da tela. O app renderiza o Sheet enquanto ele está aberto, ou o mantém na árvore e o mostra com a prop `open`, como no Modal.
 
 | Prop | Valores | Significado |
 |---|---|---|
@@ -1014,7 +1014,6 @@ Um painel que sobe da parte de baixo de um celular, para menus, opções e formu
 | `children` | Elementos | O conteúdo. Ele não tem espaço nas laterais, então as linhas de um menu encostam nas bordas do painel |
 | `actions` | Elementos | Botões ou links ao lado do título, antes do botão que fecha |
 | `footer` | Elementos | Fica na parte de baixo do painel, fora da parte que rola, por exemplo os botões de um formulário curto |
-| `size` | `"sm"`, `"md"` (padrão) | A maior largura que o diálogo alcança a partir de 768 pixels: 384 e 512 pixels. No celular o painel tem a largura da tela |
 | `closeLabel` | Texto. Quando falta: `"Close"` | O nome do botão que fecha, para um leitor de tela |
 | `fallbackFocus` | Um ref para um elemento | Para onde o foco vai quando o painel fecha e o elemento que o abriu saiu da página |
 
@@ -1027,7 +1026,7 @@ Um painel que sobe da parte de baixo de um celular, para menus, opções e formu
 - Elemento principal: o `<div role="dialog">`. `className`, todas as outras props e `ref` vão para ele. As partes têm `data-slot`: `backdrop`, `handle`, `header`, `title`, `actions`, `body`, `footer`.
 - Sheet ou Modal: o Modal também é uma folha no celular, para uma tarefa que precisa de toda a atenção (um formulário com vários campos). O Sheet é para um menu ou uma escolha curta: ele fica no meio de uma tela de desktop, fecha com um deslize, e o corpo dele não tem espaço nas laterais.
 - O painel é renderizado em `<body>` (um portal), então ele não renderiza nada no servidor.
-- A lista `sheetSizes` e os tipos `SheetProps` e `SheetSize` são exportados.
+- O tipo `SheetProps` é exportado.
 - É um Client Component. `onClose` é uma função, então o arquivo do app que renderiza um Sheet também é um Client Component.
 
 ### `Drawer`

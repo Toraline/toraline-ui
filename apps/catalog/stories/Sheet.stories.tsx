@@ -1,9 +1,8 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { Button, Sheet, sheetSizes } from "@toraline.tech/ui";
+import { Button, Sheet } from "@toraline.tech/ui";
 import type { SheetProps } from "@toraline.tech/ui";
-import { optionList } from "./shared/option-list";
 
 /** The rows of a menu inside the sheet: buttons as wide as the sheet, at least 44 pixels high. */
 const rowClass =
@@ -61,7 +60,6 @@ const meta = {
     onClose: fn(),
   },
   argTypes: {
-    size: optionList(sheetSizes, "inline-radio"),
     actions: { control: false },
     footer: { control: false },
     fallbackFocus: { control: false },
@@ -117,7 +115,7 @@ export const HiddenTitle: Story = {
   play: Open.play,
 };
 
-/** A short form: the buttons are in the footer, which stays at the bottom while the body scrolls. */
+/** A short form: the buttons are in the footer, outside the part that scrolls. */
 export const WithFooter: Story = {
   args: {
     title: "Rename the shelf",
@@ -153,15 +151,4 @@ export const LongContent: Story = {
     ),
   },
   play: Open.play,
-};
-
-/** The two sizes, the widest the dialog gets from 768 pixels: sm (384 pixels) and md (512 pixels). */
-export const Sizes: Story = {
-  render: (args) => (
-    <div className="flex flex-wrap gap-3">
-      {sheetSizes.map((size) => (
-        <SheetExample key={size} {...args} size={size} title={`Size ${size}`} />
-      ))}
-    </div>
-  ),
 };

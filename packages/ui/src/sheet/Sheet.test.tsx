@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { SHEET_SWIPE_DISTANCE, Sheet } from "./Sheet";
-import { sheetSizes } from "./index";
 import type { SheetProps } from "./index";
 
 afterEach(cleanup);
@@ -94,25 +93,14 @@ describe("Sheet", () => {
     expect(classes.filter((name) => name.includes("translate") && !name.startsWith("motion-safe:") && !name.startsWith("md:motion-safe:"))).toEqual([]);
   });
 
-  test("has the sizes sm and md, and md when the size is missing", () => {
-    expect(sheetSizes).toEqual(["sm", "md"]);
+  test("the dialog is 512 pixels wide at most from 768 pixels", () => {
     render(
       <Sheet title="Item options" onClose={() => undefined}>
         The rows
       </Sheet>,
     );
-    expect(getDialog().getAttribute("data-size")).toBe("md");
     expect(getDialog().className.split(" ")).toContain("md:max-w-lg");
-  });
-
-  test("the size sm is 384 pixels wide from md", () => {
-    render(
-      <Sheet title="Item options" size="sm" onClose={() => undefined}>
-        The rows
-      </Sheet>,
-    );
-    expect(getDialog().getAttribute("data-size")).toBe("sm");
-    expect(getDialog().className.split(" ")).toContain("md:max-w-sm");
+    expect(getDialog().hasAttribute("data-size")).toBe(false);
   });
 
   test("when it opens, the focus goes to the sheet", async () => {
@@ -247,6 +235,20 @@ describe("Sheet", () => {
     const heading = screen.getByRole("heading", { name: "Item options" });
     expect(heading.className).toBe("sr-only");
     expect(getDialog()).toBeDefined();
+  });
+
+  test("with hideTitle, the header has no line under it", async () => {
+    render(<Page hideTitle />);
+    await openSheet();
+    const header = getDialog().querySelector('[data-slot="header"]') as HTMLElement;
+    expect(header.className.split(" ")).not.toContain("border-b");
+  });
+
+  test("with a visible title, the header keeps its line", async () => {
+    render(<Page />);
+    await openSheet();
+    const header = getDialog().querySelector('[data-slot="header"]') as HTMLElement;
+    expect(header.className.split(" ")).toContain("border-b");
   });
 
   test("actions are shown next to the title, before the button that closes", async () => {

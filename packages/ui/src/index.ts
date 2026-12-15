@@ -112,8 +112,8 @@ export type { CloseButtonProps } from "./close-button/index.js";
 
 export { Modal, modalSizes } from "./modal/index.js";
 export type { ModalProps, ModalSize } from "./modal/index.js";
-export { Sheet, sheetSizes } from "./sheet/index.js";
-export type { SheetProps, SheetSize } from "./sheet/index.js";
+export { Sheet } from "./sheet/index.js";
+export type { SheetProps } from "./sheet/index.js";
 
 export { Drawer } from "./drawer/index.js";
 export type { DrawerProps } from "./drawer/index.js";
