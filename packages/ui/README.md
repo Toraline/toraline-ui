@@ -2831,14 +2831,14 @@ import { ActionBar, Button } from "@toraline.tech/ui";
 
 | Prop | Values | Meaning |
 |---|---|---|
-| `children` | One or two Buttons | The actions. With more than 2, the bar warns in the console |
+| `children` | One or two Buttons | The actions |
 | `aria-label` | Text | The name of the group for a screen reader. When missing: the group has no name |
 
 - The bar is fixed at the bottom of the window, on the surface color with a line at the top: 16 pixels at the sides, 12 pixels above the buttons, and 12 pixels under them plus the safe area of the phone (`env(safe-area-inset-bottom)`).
 - One button is as wide as the bar. Two buttons are side by side with the same width, 8 pixels apart.
-- The page leaves room under its content for the bar, so the last item is never hidden. Inside the slot `bottomBar` of [`AppShell`](#appshell), AppShell does it and keeps the bar in the width of the content column on a desktop. Outside AppShell, the bar is as wide as the window, and the page adds the space itself.
+- The page leaves room under its content for the bar, so the last item is never hidden. The bar is as wide as the window, and the page adds the space itself.
 - Main native element: a `<div>` with `role="group"`. `className`, every other prop and `ref` go to it.
-- The type `ActionBarProps` and the number `ACTION_BAR_MAX_ACTIONS` are exported. It has no `"use client"`.
+- The type `ActionBarProps` is exported. It has no `"use client"`.
 
 ### `TagBadge`
 

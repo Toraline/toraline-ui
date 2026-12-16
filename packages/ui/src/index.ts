@@ -310,7 +310,7 @@ export type { StateMessageKind, StateMessageProps } from "./state-message/index.
 // OPS-21: Select, the choices as a list
 export type { SelectOption } from "./select/index.js";
 // TOR-1377: ActionBar
-export { ACTION_BAR_MAX_ACTIONS, ActionBar } from "./action-bar/index.js";
+export { ActionBar } from "./action-bar/index.js";
 export type { ActionBarProps } from "./action-bar/index.js";
 // OPS-9: MonthCalendar
 export { MonthCalendar, shiftMonth } from "./month-calendar/index.js";

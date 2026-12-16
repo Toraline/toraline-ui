@@ -2831,14 +2831,14 @@ import { ActionBar, Button } from "@toraline.tech/ui";
 
 | Prop | Valores | Significado |
 |---|---|---|
-| `children` | Um ou dois Buttons | As ações. Com mais de 2, a barra avisa no console |
+| `children` | Um ou dois Buttons | As ações |
 | `aria-label` | Texto | O nome do grupo para um leitor de tela. Quando falta: o grupo não tem nome |
 
 - A barra fica fixa na parte de baixo da janela, na cor da superfície com uma linha em cima: 16 pixels nos lados, 12 pixels acima dos botões, e 12 pixels embaixo deles mais a área segura do celular (`env(safe-area-inset-bottom)`).
 - Um botão tem a largura da barra. Dois botões ficam lado a lado com a mesma largura, a 8 pixels um do outro.
-- A página deixa espaço embaixo do seu conteúdo para a barra, então o último item nunca fica escondido. Dentro do slot `bottomBar` do [`AppShell`](#appshell), o AppShell faz isso e mantém a barra na largura da coluna do conteúdo em um desktop. Fora do AppShell, a barra tem a largura da janela, e a página acrescenta o espaço.
+- A página deixa espaço embaixo do seu conteúdo para a barra, então o último item nunca fica escondido. A barra tem a largura da janela, e a página acrescenta o espaço.
 - Elemento nativo principal: um `<div>` com `role="group"`. `className`, todas as outras props e `ref` vão para ele.
-- O tipo `ActionBarProps` e o número `ACTION_BAR_MAX_ACTIONS` são exportados. Ele não tem `"use client"`.
+- O tipo `ActionBarProps` é exportado. Ele não tem `"use client"`.
 
 ### `TagBadge`
 

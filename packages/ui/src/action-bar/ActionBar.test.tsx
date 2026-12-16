@@ -2,13 +2,12 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import { Button } from "../button/index";
 import { ActionBar } from "./index";
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
 });
 
 describe("ActionBar", () => {
@@ -55,31 +54,6 @@ describe("ActionBar", () => {
     expect(group.className).toContain("fixed");
     expect(group.className).toContain("bottom-0");
     expect(group.className).toContain("env(safe-area-inset-bottom)");
-  });
-
-  test("warns in the console with more than 2 children", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(
-      <ActionBar>
-        <Button>One</Button>
-        <Button>Two</Button>
-        <Button>Three</Button>
-      </ActionBar>,
-    );
-    expect(warn).toHaveBeenCalledTimes(1);
-  });
-
-  test("does not warn with 1 or 2 children, and skips empty children", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(
-      <ActionBar>
-        <Button>One</Button>
-        {null}
-        {false}
-        <Button>Two</Button>
-      </ActionBar>,
-    );
-    expect(warn).not.toHaveBeenCalled();
   });
 
   test("className, other props and ref go to the <div>", () => {
