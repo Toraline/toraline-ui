@@ -29,9 +29,11 @@ import {
   Panel,
   Sidebar,
   TopBar,
+  appShellLayouts,
   findActiveNavItem,
 } from "@toraline.tech/ui";
 import type { BottomNavItem, ModuleApp, NavSection } from "@toraline.tech/ui";
+import { optionList } from "./shared/option-list";
 
 /** The menu of an app with 3 sections, as in the stories of Sidebar. */
 const sections: NavSection[] = [
@@ -229,6 +231,7 @@ const meta = {
     children: page,
   },
   argTypes: {
+    layout: optionList(appShellLayouts, "inline-radio"),
     // Elements cannot be edited in the panel "Controls".
     sidebar: { control: false },
     topBar: { control: false },

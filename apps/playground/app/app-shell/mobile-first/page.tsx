@@ -14,20 +14,25 @@ import { ThemeToggle } from "@toraline.tech/ui/theme";
 
 const bottomNavItems: BottomNavItem[] = [
   { label: "Home", href: "/app-shell/mobile-first", icon: House },
-  { label: "Library", href: "/app-shell/mobile-first/library", icon: BookOpen },
-  { label: "Lists", href: "/app-shell/mobile-first/lists", icon: List },
+  { label: "Library", href: "/app-shell/mobile-first?section=library", icon: BookOpen },
+  { label: "Lists", href: "/app-shell/mobile-first?section=lists", icon: List },
 ];
 
-export default function MobileFirstPage() {
+export default async function MobileFirstPage({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
+  // Each item of the bar opens this same page with its own "section", so
+  // every link works and the current item follows the address.
+  const { section } = await searchParams;
+  const currentPath = section ? `/app-shell/mobile-first?section=${section}` : "/app-shell/mobile-first";
+  const pageLabel = bottomNavItems.find((item) => item.href === currentPath)?.label ?? "Home";
   return (
     <div className="flex min-h-screen flex-col">
       <AppShell
         layout="mobile-first"
-        topBar={<TopBar pageLabel="Home" action={<ThemeToggle />} />}
+        topBar={<TopBar pageLabel={pageLabel} action={<ThemeToggle />} />}
         phoneNavigation={
           <BottomNav
             items={bottomNavItems}
-            currentPath="/app-shell/mobile-first"
+            currentPath={currentPath}
             aria-label="Main menu"
             linkComponent={Link}
           />

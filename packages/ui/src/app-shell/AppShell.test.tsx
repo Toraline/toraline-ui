@@ -207,6 +207,18 @@ describe("AppShell", () => {
       expect(screen.getByRole("main").className).toContain("pb-[calc(var(--spacing)*40+env(safe-area-inset-bottom))]");
     });
 
+    test("passes aboveBottomNav through a component that hands it on to the floating button", () => {
+      function AddButton(props: { aboveBottomNav?: boolean }) {
+        return <FloatingActionButton icon={PlusIcon} aria-label="Add" {...props} />;
+      }
+      render(
+        <AppShell layout="mobile-first" phoneNavigation={<nav aria-label="Main menu" />} floatingAction={<AddButton />} />,
+      );
+      expect(screen.getByRole("button", { name: "Add" }).className).toContain(
+        "bottom-[calc(var(--spacing)*18+env(safe-area-inset-bottom))]",
+      );
+    });
+
     test("with the phone navigation alone, leaves 88 pixels plus the safe area", () => {
       render(<AppShell layout="mobile-first" phoneNavigation={<nav aria-label="Main menu" />} />);
       expect(screen.getByRole("main").className).toContain("pb-[calc(var(--spacing)*22+env(safe-area-inset-bottom))]");
