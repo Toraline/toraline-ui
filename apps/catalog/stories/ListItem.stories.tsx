@@ -213,7 +213,8 @@ const onOpenShelf = fn();
  * The prop "trailing" at the right end of a row: a "more" button next to the
  * chevron of a link, the "more" button alone, and an icon on a row that cannot
  * be pressed. On a link the button is next to it, not inside it: a press on
- * the button does not follow the link.
+ * the button does not follow the link. The first row is selected: its
+ * background covers the whole row, the button too, as on hover.
  */
 export const WithTrailing: Story = {
   render: () => (
@@ -223,6 +224,7 @@ export const WithTrailing: Story = {
           size="sm"
           title="Favorite records"
           meta="12 items"
+          selected
           href="#favorite-records"
           onClick={(event) => {
             event.preventDefault();

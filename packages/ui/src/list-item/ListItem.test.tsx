@@ -276,6 +276,25 @@ describe("ListItem", () => {
       expect(ref.current).toBe(link);
     });
 
+    test("the outer div takes the hover and the selected background of its link", () => {
+      render(<ListItem title="Shelf" href="/shelf" trailing={more} selected />);
+      const row = document.querySelector('[data-slot="row"]') as HTMLElement;
+      expect(row.className.split(" ")).toEqual(
+        expect.arrayContaining([
+          "has-[>[data-slot=main]:hover]:bg-subtle",
+          "has-[>[data-slot=main][aria-current=true]]:bg-selected",
+        ]),
+      );
+      const link = screen.getByRole("link", { name: /Shelf/ });
+      expect(link.getAttribute("data-slot")).toBe("main");
+      expect(link.getAttribute("aria-current")).toBe("true");
+    });
+
+    test("without trailing, the link has no data-slot", () => {
+      render(<ListItem title="Shelf" href="/shelf" />);
+      expect(screen.getByRole("link", { name: /Shelf/ }).hasAttribute("data-slot")).toBe(false);
+    });
+
     test("on a row that cannot be pressed, the trailing part is at the end inside the row", () => {
       render(<ListItem title="Loved" trailing={<span data-testid="heart" />} data-testid="item" />);
       const item = screen.getByTestId("item");

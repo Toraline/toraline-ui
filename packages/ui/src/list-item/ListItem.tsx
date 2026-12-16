@@ -44,14 +44,22 @@ const sizeClass: Record<ListItemSize, string> = {
 /** The trailing part inside the row: at the end, after the value and the chevron. */
 const trailingClass = "flex shrink-0 items-center";
 
-/** A link or a button with a trailing part: the outer <div> holds the two side by side. */
-const splitRowClass = "flex w-full items-center";
+/**
+ * A link or a button with a trailing part: the outer <div> holds the two side
+ * by side. It takes the background of the row when its link or button is
+ * under the pointer or selected, so the strip of the trailing part matches.
+ */
+const splitRowClass = classNames(
+  "flex w-full items-center motion-safe:transition-colors",
+  "has-[>[data-slot=main]:hover]:bg-subtle",
+  "has-[>[data-slot=main][aria-current=true]]:bg-selected",
+);
 
 /** The link or the button of such a row: it takes the width that the trailing part leaves, with 8 pixels after the chevron. */
 const splitMainClass = "min-w-0 flex-1 pr-2";
 
-/** The trailing part next to the link or the button: 8 pixels from the end of the row. */
-const splitTrailingClass = "flex shrink-0 items-center pr-2";
+/** The trailing part next to the link or the button: 8 pixels from the end of the row. "relative" draws it above the link, so the link does not cover the focus ring of its button. */
+const splitTrailingClass = "relative flex shrink-0 items-center pr-2";
 
 const iconBoxClass = "flex shrink-0 items-center justify-center bg-primary-subtle";
 
@@ -188,6 +196,7 @@ export function ListItem({
       isSplit ? splitMainClass : className,
     ),
     "data-size": size,
+    ...(isSplit ? { "data-slot": "main" } : {}),
   };
   const trailingPart = hasTrailing ? (
     <span className={isSplit ? splitTrailingClass : trailingClass} data-slot="trailing">

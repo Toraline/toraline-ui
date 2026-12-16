@@ -1952,7 +1952,7 @@ import { ListItem } from "@toraline.tech/ui";
 - The component renders no `<li>`: put each item inside an `<li>` of a list.
 - Keyboard: Tab moves the focus to a link or a button; Enter follows the link; Enter and Space press the button. The focus ring is drawn inside the item.
 - Screen reader: it reads the title, the second line, the value and the status as the name of the link or the button. The selected item has `aria-current="true"`.
-- The inner parts have `data-slot`: `icon`, `text`, `title`, `meta`, `end`, `value`, `chevron`, `trailing`, and `row` for the outer `<div>` of a link or a button with `trailing`.
+- The inner parts have `data-slot`: `icon`, `text`, `title`, `meta`, `end`, `value`, `chevron`, `trailing`, and `row` for the outer `<div>` of a link or a button with `trailing`, whose link or button then has `main`. The outer `<div>` takes the background of the row on hover and when selected, so the strip of `trailing` matches.
 - The list `listItemSizes` and the types `ListItemProps` and `ListItemSize` are exported.
 - It has no `"use client"`: it also renders in a Server Component. An item with `onClick` needs a Client Component around it, because a function cannot go from a Server Component to the browser.
 
