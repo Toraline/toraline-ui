@@ -51,6 +51,18 @@ describe("BottomNav", () => {
     expect(screen.getAllByRole("link").filter((link) => link.getAttribute("aria-current") === "page")).toHaveLength(1);
   });
 
+  test("on a page under an item, that item is current, as in TabNav", () => {
+    render(<BottomNav items={items} aria-label="Main menu" currentPath="/library/shelf/3" />);
+    expect(screen.getByRole("link", { name: "Library" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBeNull();
+  });
+
+  test("an exact item is current only on its own page", () => {
+    const exactItems = items.map((item) => (item.href === "/library" ? { ...item, exact: true } : item));
+    render(<BottomNav items={exactItems} aria-label="Main menu" currentPath="/library/shelf/3" />);
+    expect(screen.queryByRole("link", { current: "page" })).toBeNull();
+  });
+
   test("the other items show only the icon; the name is read by a screen reader", () => {
     render(<BottomNav items={items} aria-label="Main menu" currentPath="/" />);
     const other = screen.getByRole("link", { name: "Library" });

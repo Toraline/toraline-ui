@@ -2607,8 +2607,8 @@ const items = [
 
 | Prop | Values | Meaning |
 |---|---|---|
-| `items` | A list of `BottomNavItem` (`label`, `href`, `icon`) | The 3 to 5 items, in their order. `href` is unique in the menu: it is also the key of the item for React |
-| `currentPath` | Text | The address of the current page. The item with the same `href` is current. An app with nested pages gives the `href` of the item the page belongs to |
+| `items` | A list of `BottomNavItem` (`label`, `href`, `icon`, `exact`) | The 3 to 5 items, in their order. `href` is unique in the menu: it is also the key of the item for React. `exact: true` makes an item current only on its own route |
+| `currentPath` | Text | The path of the page the person is on, for example the result of `usePathname()`. The item of that route is current, and also the item of a route above it (`/library` on `/library/shelf/3`), as in TabNav |
 | `aria-label` | Text | The name of the `<nav>` for a screen reader, for example "Main menu". Required |
 | `linkComponent` | A component | Renders each link. It receives `href`, `className`, `aria-current`, `data-slot` and `children`. When missing: `"a"` |
 

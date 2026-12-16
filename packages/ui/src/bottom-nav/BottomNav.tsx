@@ -1,5 +1,6 @@
 import type { ComponentProps, ElementType } from "react";
 import { classNames } from "../shared/class-names.js";
+import { isCurrentRoute } from "../shared/current-route.js";
 import { focusRingClass } from "../shared/focus-ring.js";
 import type { IconComponent } from "../shared/icon.js";
 
@@ -46,6 +47,12 @@ export type BottomNavItem = {
   label: string;
   /** The address of the page. Unique in the menu: it is also the key of the item for React. */
   href: string;
+  /**
+   * true: the item is current only on its own page. When missing or false, it
+   * is also current on every page under it ("/library" is current on
+   * "/library/shelf/3"), as in TabNav.
+   */
+  exact?: boolean;
   /** The icon: a component that draws an <svg> with the color of the text. */
   icon: IconComponent;
 };
@@ -54,9 +61,9 @@ export type BottomNavProps = Omit<ComponentProps<"nav">, "children" | "aria-labe
   /** The 3 to 5 items, in their order. */
   items: readonly BottomNavItem[];
   /**
-   * The address of the current page. The item with the same "href" is
-   * current: it has aria-current="page" and the pill. An app with nested
-   * pages gives the "href" of the item the page belongs to.
+   * The path of the page the person is on, for example "/library/shelf/3".
+   * The item of that route, or of a route above it, is current: it has
+   * aria-current="page" and the pill. A Next.js app gives the result of usePathname().
    */
   currentPath?: string;
   /** The name of the <nav> for a screen reader, for example "Main menu". */
@@ -72,7 +79,8 @@ export type BottomNavProps = Omit<ComponentProps<"nav">, "children" | "aria-labe
 /**
  * The bottom menu of a phone: a <nav> with a list of 3 to 5 links.
  *
- * - The current item (its "href" is "currentPath") shows its icon and its
+ * - The current item (the item of "currentPath", or of a route above it, as
+ *   in TabNav) shows its icon and its
  *   name in a pill and has aria-current="page". The other items show only
  *   the icon; their name is hidden on the screen and read by a screen reader.
  * - Fixed at the bottom of the window, above the safe area of the phone.
@@ -91,7 +99,7 @@ export function BottomNav({
     <nav {...navProps} className={classNames(rootClass, className)}>
       <ul data-slot="list" className={listClass}>
         {items.map((item) => {
-          const isCurrent = currentPath !== undefined && item.href === currentPath;
+          const isCurrent = currentPath !== undefined && isCurrentRoute(item, currentPath);
           const Icon = item.icon;
           const icon = (
             <span data-slot="icon" className="contents">
