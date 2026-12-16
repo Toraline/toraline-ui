@@ -79,7 +79,7 @@ The examples use `0.1.1` as the new version.
 
    - Each has `package.json`, `README.md`, `README.pt-BR.md`, `LICENSE`, a folder `css/` and a folder `dist/`.
    - No file name has `.test.`, `template` or `.map`.
-   - The numbers are close to these: `@toraline.tech/tokens` 18 files, 38 kB; `@toraline.tech/ui` 178 files, 154 kB (version `0.3.1`, with the two README files and `LICENSE`). A new component adds about 4 files.
+   - The numbers are close to these: `@toraline.tech/tokens` 18 files, 39 kB; `@toraline.tech/ui` 292 files, 269 kB (version `0.4.0`, with the two README files and `LICENSE`). A new component adds about 4 files.
 
 6. **Commit, open the pull request to `staging`, and merge it** after `Check` passes on GitHub. Then **open the pull request from `staging` to `main` and merge it with a merge commit.** Only Juliana does this second merge: the ruleset `main` refuses everyone else. From here on the branch `main` has the version.
 
