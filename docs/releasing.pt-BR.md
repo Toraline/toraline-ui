@@ -79,7 +79,7 @@ Os exemplos usam `0.1.1` como a versão nova.
 
    - Cada uma tem `package.json`, `README.md`, `README.pt-BR.md`, `LICENSE`, uma pasta `css/` e uma pasta `dist/`.
    - Nenhum nome de arquivo tem `.test.`, `template` ou `.map`.
-   - Os números são próximos destes: `@toraline.tech/tokens` 18 arquivos, 38 kB; `@toraline.tech/ui` 178 arquivos, 154 kB (versão `0.3.1`, com os dois arquivos README e o `LICENSE`). Um componente novo adiciona cerca de 4 arquivos.
+   - Os números são próximos destes: `@toraline.tech/tokens` 18 arquivos, 39 kB; `@toraline.tech/ui` 292 arquivos, 269 kB (versão `0.4.0`, com os dois arquivos README e o `LICENSE`). Um componente novo adiciona cerca de 4 arquivos.
 
 6. **Faça o commit, abra o pull request para `staging`, e faça o merge** depois que `Check` passar no GitHub. Depois, **abra o pull request de `staging` para `main` e faça o merge com um merge commit.** Só a Juliana faz este segundo merge: o ruleset `main` recusa qualquer outra pessoa. Daqui em diante o branch `main` tem a versão.
 

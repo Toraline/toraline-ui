@@ -6,9 +6,9 @@ The old package `@toraline/toraline-ui` (versions 0 and 1) is not in this list.
 
 The date of a version is the date in the local time of the person who started the release. The releases so far were started from Brasília (UTC-3). The time that npm records for a version is in UTC, and can be the next day.
 
-## 0.4.0 (not published yet)
+## 0.4.0 (2026-12-16)
 
-Step 1 of the milestone Desktop UI (OPS-7): the components that the apps of Toraline built on top of the library moved into it, and the catalog has a section "Pages" with example pages built only with the library's components. Nothing breaks: an app written for 0.3.1 builds unchanged. The `options` prop of Select and the `open` prop of Modal replace the components `SelectField` and `Dialog` of the apps.
+Step 1 of the milestone Desktop UI (OPS-7): the components that the apps of Toraline built on top of the library moved into it, and the catalog has a section "Pages" with example pages built only with the library's components. This version also has the components of an app made first for the phone: BottomNav, FloatingActionButton, Sheet, ActionBar, the layout `"mobile-first"` of AppShell, and the phone versions of TopBar, UserMenu, ActionMenu, ListItem, IconButton and Drawer. Nothing breaks: an app written for 0.3.1 builds unchanged. The `options` prop of Select and the `open` prop of Modal replace the components `SelectField` and `Dialog` of the apps.
 
 ### New
 
