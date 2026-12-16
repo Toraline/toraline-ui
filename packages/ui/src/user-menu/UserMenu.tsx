@@ -13,7 +13,7 @@ import { menuClass, menuFocusTargetOfKey } from "../shared/menu/Menu.js";
 import type { MenuFocusTarget } from "../shared/menu/Menu.js";
 import { mergeRefs } from "../shared/merge-refs.js";
 import { OVERLAY_PANEL_ATTRIBUTE } from "../shared/overlay/use-overlay-layer.js";
-import { isPhoneWidth } from "../shared/phone.js";
+import { isPhoneWidth, useIsPhone } from "../shared/phone.js";
 import { Sheet } from "../sheet/Sheet.js";
 
 /*
@@ -90,9 +90,6 @@ const sheetDescriptionClass = "text-sm text-secondary";
 
 /** A group of rows of the Sheet. A group after a line starts with the line. */
 const sheetGroupClass = (index: number) => (index === 0 ? "" : "mt-2 border-t border-subtle pt-2");
-
-/** A disabled action of the Sheet: shown with half of its opacity, with its hint as the second line. */
-const sheetDisabledRowClass = "opacity-50";
 
 type UserMenuItemBase = {
   /** A value that is different for each item of one menu. */
@@ -216,6 +213,8 @@ export function UserMenu({
   const [focusOnOpen, setFocusOnOpen] = useState<MenuFocusTarget>("first");
   // On a phone the items open in a Sheet. The width is read at the press.
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Only for aria-haspopup: on a phone the button opens a dialog. The server says "menu".
+  const isPhone = useIsPhone();
   const labels = { ...defaultLabels, ...givenLabels };
 
   const getItems = () =>
@@ -378,8 +377,7 @@ export function UserMenu({
             title={item.label}
             meta={item.hint}
             icon={item.icon}
-            aria-disabled="true"
-            className={sheetDisabledRowClass}
+            disabled
             data-slot="sheet-item"
           />
         </li>
@@ -409,7 +407,7 @@ export function UserMenu({
         type="button"
         {...buttonProps}
         ref={mergeRefs(triggerRef, ref)}
-        aria-haspopup="menu"
+        aria-haspopup={isPhone ? "dialog" : "menu"}
         aria-expanded={open || sheetOpen}
         aria-controls={open ? menuId : undefined}
         className={classNames(showName ? triggerWithNameClass : triggerClass, className)}
