@@ -2954,7 +2954,7 @@ import { ActionBar, Button } from "@toraline.tech/ui";
 
 - The bar is fixed at the bottom of the window, on the surface color with a line at the top: 16 pixels at the sides, 12 pixels above the buttons, and 12 pixels under them plus the safe area of the phone (`env(safe-area-inset-bottom)`).
 - One button is as wide as the bar. Two buttons are side by side with the same width, 8 pixels apart.
-- The page leaves room under its content for the bar, so the last item is never hidden. The bar is as wide as the window, and the page adds the space itself.
+- The page leaves room under its content for the bar, so the last item is never hidden. Inside the slot `bottomBar` of [`AppShell`](#appshell), AppShell does it and keeps the bar in the width of the content column on a desktop. Outside AppShell, the bar is as wide as the window, and the page adds the space itself.
 - Main native element: a `<div>` with `role="group"`. `className`, every other prop and `ref` go to it.
 - The type `ActionBarProps` is exported. It has no `"use client"`.
 
@@ -3027,7 +3027,7 @@ const activeItem = findActiveNavItem(sections, pathname);
 | `banner` | Elements | A band between the top bar and the content, for example [`OfflineBanner`](#offlinebanner). Shown at every width |
 | `phoneNavigation` | Elements | The navigation of a phone, which the app gives: a bar at the bottom of the screen and a drawer with every app. Hidden from 1024 pixels. With it, the content leaves 88 pixels under itself for the bar |
 | `floatingAction` | Elements | Only in `"mobile-first"`: a [`FloatingActionButton`](#floatingactionbutton). Shown only with `phoneNavigation`; AppShell gives it `aboveBottomNav` |
-| `bottomBar` | Elements | Only in `"mobile-first"`: an [`ActionBar`](#actionbar) of an inside page, which gives it in the place of `phoneNavigation` |
+| `bottomBar` | Elements | Only in `"mobile-first"`: an [`ActionBar`](#actionbar) of an inside page, which gives it in the place of `phoneNavigation`. Shown only when `phoneNavigation` is missing, so it never covers the menu |
 | `mainId` | Text | The id of the `<main>` element, the target of the skip link. When missing: `"main-content"` |
 | `labels` | An object | The text: `skipToContent` ("Skip to content"). When missing: the English default |
 | `children` | Elements | The content of the page, inside the `<main>` element |

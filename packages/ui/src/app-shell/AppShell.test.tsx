@@ -4,7 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test } from "vitest";
+import { FloatingActionButton } from "../floating-action-button/index";
 import { AppShell } from "./index";
+
+/** A small icon component, with the props an icon of "lucide-react" accepts. */
+function PlusIcon(props: { className?: string; "aria-hidden"?: boolean | "true" | "false" }) {
+  return <svg {...props} viewBox="0 0 24 24" />;
+}
 
 afterEach(cleanup);
 
@@ -139,10 +145,7 @@ describe("AppShell", () => {
   });
 
   describe('layout "mobile-first"', () => {
-    /** A stand-in for FloatingActionButton: it shows the prop "aboveBottomNav" it receives. */
-    function Fab({ aboveBottomNav = false }: { aboveBottomNav?: boolean }) {
-      return <button type="button" aria-label="Add" data-above={String(aboveBottomNav)} />;
-    }
+    const fab = <FloatingActionButton icon={PlusIcon} aria-label="Add" />;
 
     test("ignores the side menu, and shows the top bar and the phone navigation at every width", () => {
       render(
@@ -171,7 +174,7 @@ describe("AppShell", () => {
 
     test("the bars at the bottom are in wrappers as wide as the column, which hold their fixed children", () => {
       render(
-        <AppShell layout="mobile-first" phoneNavigation={<nav aria-label="Main menu" />} floatingAction={<Fab />} />,
+        <AppShell layout="mobile-first" phoneNavigation={<nav aria-label="Main menu" />} floatingAction={fab} />,
       );
       for (const name of ["phone-navigation", "floating-action"]) {
         const wrapper = slot(name);
@@ -183,22 +186,24 @@ describe("AppShell", () => {
 
     test("the bars come after the main element in the reading order", () => {
       render(
-        <AppShell layout="mobile-first" phoneNavigation={<nav aria-label="Main menu" />} floatingAction={<Fab />}>
+        <AppShell layout="mobile-first" phoneNavigation={<nav aria-label="Main menu" />} floatingAction={fab}>
           <p>The content</p>
         </AppShell>,
       );
       const main = screen.getByRole("main");
       const nav = screen.getByRole("navigation", { name: "Main menu" });
-      const fab = screen.getByRole("button", { name: "Add" });
+      const button = screen.getByRole("button", { name: "Add" });
       expect(main.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      expect(nav.compareDocumentPosition(fab) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(nav.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     test("gives the floating button aboveBottomNav, and leaves room for the nav and the button", () => {
       render(
-        <AppShell layout="mobile-first" phoneNavigation={<nav aria-label="Main menu" />} floatingAction={<Fab />} />,
+        <AppShell layout="mobile-first" phoneNavigation={<nav aria-label="Main menu" />} floatingAction={fab} />,
       );
-      expect(screen.getByRole("button", { name: "Add" }).getAttribute("data-above")).toBe("true");
+      expect(screen.getByRole("button", { name: "Add" }).className).toContain(
+        "bottom-[calc(var(--spacing)*18+env(safe-area-inset-bottom))]",
+      );
       expect(screen.getByRole("main").className).toContain("pb-[calc(var(--spacing)*40+env(safe-area-inset-bottom))]");
     });
 
@@ -209,7 +214,7 @@ describe("AppShell", () => {
     });
 
     test("shows the floating button only with the phone navigation", () => {
-      render(<AppShell layout="mobile-first" floatingAction={<Fab />} />);
+      render(<AppShell layout="mobile-first" floatingAction={fab} />);
       expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
       expect(slot("floating-action")).toBeNull();
     });
@@ -219,6 +224,19 @@ describe("AppShell", () => {
       expect(slot("bottom-bar")?.className).toContain("fixed");
       expect(screen.getByRole("group", { name: "Actions" })).toBeDefined();
       expect(screen.getByRole("main").className).toContain("pb-[calc(var(--spacing)*22+env(safe-area-inset-bottom))]");
+    });
+
+    test("with the phone navigation, the bottom bar is not shown: it would cover the menu", () => {
+      render(
+        <AppShell
+          layout="mobile-first"
+          phoneNavigation={<nav aria-label="Main menu" />}
+          bottomBar={<div role="group" aria-label="Actions" />}
+        />,
+      );
+      expect(slot("bottom-bar")).toBeNull();
+      expect(screen.queryByRole("group", { name: "Actions" })).toBeNull();
+      expect(screen.getByRole("navigation", { name: "Main menu" })).toBeDefined();
     });
 
     test("with no bar, the content has 20 pixels under itself", () => {

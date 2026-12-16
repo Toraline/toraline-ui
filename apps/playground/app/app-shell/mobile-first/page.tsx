@@ -1,44 +1,22 @@
 import Link from "next/link";
-import { AppShell, Panel, TopBar } from "@toraline.tech/ui";
+import { BookOpen, House, List, Plus } from "lucide-react";
+import { AppShell, BottomNav, FloatingActionButton, Panel, TopBar } from "@toraline.tech/ui";
+import type { BottomNavItem } from "@toraline.tech/ui";
 import { ThemeToggle } from "@toraline.tech/ui/theme";
 
 /**
  * The route /app-shell/mobile-first: AppShell in the layout "mobile-first"
  * (TOR-1374), as wide as the window. Make the window wider than 640 pixels:
  * the top bar, the content and the bar at the bottom stay in a centered
- * column. The bar at the bottom and the round button are small stand-ins with
- * the placement of BottomNav and FloatingActionButton. The page is a Server
- * Component.
+ * column, with the library's BottomNav and FloatingActionButton. The page is
+ * a Server Component.
  */
 
-function StandInBottomNav() {
-  return (
-    <nav
-      aria-label="Main menu"
-      className="fixed inset-x-0 bottom-0 z-20 flex h-[calc(var(--spacing)*14+env(safe-area-inset-bottom))] items-start justify-around border-t border-default bg-surface pt-4 text-sm/5 text-secondary"
-    >
-      <a href="/app-shell/mobile-first" aria-current="page" className="font-medium text-primary">
-        Home
-      </a>
-      <a href="/app-shell/mobile-first">Library</a>
-      <a href="/app-shell/mobile-first">Lists</a>
-    </nav>
-  );
-}
-
-function StandInFloatingActionButton({ aboveBottomNav = false }: { aboveBottomNav?: boolean }) {
-  return (
-    <button
-      type="button"
-      aria-label="Add an item"
-      className={`fixed end-4 z-30 inline-flex size-14 items-center justify-center rounded-full bg-primary text-2xl text-inverse shadow-lg ${
-        aboveBottomNav ? "bottom-[calc(var(--spacing)*18+env(safe-area-inset-bottom))]" : "bottom-4"
-      }`}
-    >
-      +
-    </button>
-  );
-}
+const bottomNavItems: BottomNavItem[] = [
+  { label: "Home", href: "/app-shell/mobile-first", icon: House },
+  { label: "Library", href: "/app-shell/mobile-first/library", icon: BookOpen },
+  { label: "Lists", href: "/app-shell/mobile-first/lists", icon: List },
+];
 
 export default function MobileFirstPage() {
   return (
@@ -46,8 +24,17 @@ export default function MobileFirstPage() {
       <AppShell
         layout="mobile-first"
         topBar={<TopBar pageLabel="Home" action={<ThemeToggle />} />}
-        phoneNavigation={<StandInBottomNav />}
-        floatingAction={<StandInFloatingActionButton />}
+        phoneNavigation={
+          <BottomNav
+            items={bottomNavItems}
+            currentPath="/app-shell/mobile-first"
+            aria-label="Main menu"
+            linkComponent={Link}
+          />
+        }
+        floatingAction={
+          <FloatingActionButton icon={Plus} aria-label="Add an item" href="/app-shell/mobile-first" linkComponent={Link} />
+        }
       >
         <p>
           <Link className="text-brand underline" href="/app-shell">

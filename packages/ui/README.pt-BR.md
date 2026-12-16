@@ -2954,7 +2954,7 @@ import { ActionBar, Button } from "@toraline.tech/ui";
 
 - A barra fica fixa na parte de baixo da janela, na cor da superfície com uma linha em cima: 16 pixels nos lados, 12 pixels acima dos botões, e 12 pixels embaixo deles mais a área segura do celular (`env(safe-area-inset-bottom)`).
 - Um botão tem a largura da barra. Dois botões ficam lado a lado com a mesma largura, a 8 pixels um do outro.
-- A página deixa espaço embaixo do seu conteúdo para a barra, então o último item nunca fica escondido. A barra tem a largura da janela, e a página acrescenta o espaço.
+- A página deixa espaço embaixo do seu conteúdo para a barra, então o último item nunca fica escondido. Dentro do slot `bottomBar` do [`AppShell`](#appshell), o AppShell faz isso e mantém a barra na largura da coluna do conteúdo em um desktop. Fora do AppShell, a barra tem a largura da janela, e a página acrescenta o espaço.
 - Elemento nativo principal: um `<div>` com `role="group"`. `className`, todas as outras props e `ref` vão para ele.
 - O tipo `ActionBarProps` é exportado. Ele não tem `"use client"`.
 
@@ -3027,7 +3027,7 @@ const activeItem = findActiveNavItem(sections, pathname);
 | `banner` | Elementos | Uma faixa entre a barra superior e o conteúdo, por exemplo [`OfflineBanner`](#offlinebanner). Mostrada em toda largura |
 | `phoneNavigation` | Elementos | A navegação de um celular, que o app dá: uma barra na parte de baixo da tela e uma gaveta com todos os apps. Escondida a partir de 1024 pixels. Com ela, o conteúdo deixa 88 pixels abaixo de si para a barra |
 | `floatingAction` | Elementos | Só em `"mobile-first"`: um [`FloatingActionButton`](#floatingactionbutton). Mostrado só com `phoneNavigation`; o AppShell dá a ele `aboveBottomNav` |
-| `bottomBar` | Elementos | Só em `"mobile-first"`: uma [`ActionBar`](#actionbar) de uma página interna, que a dá no lugar de `phoneNavigation` |
+| `bottomBar` | Elementos | Só em `"mobile-first"`: uma [`ActionBar`](#actionbar) de uma página interna, que a dá no lugar de `phoneNavigation`. Só é mostrada quando `phoneNavigation` falta, então nunca cobre o menu |
 | `mainId` | Texto | O id do elemento `<main>`, o alvo do link de pular. Quando falta: `"main-content"` |
 | `labels` | Um objeto | O texto: `skipToContent` ("Skip to content"). Quando falta: o padrão em inglês |
 | `children` | Elementos | O conteúdo da página, dentro do elemento `<main>` |

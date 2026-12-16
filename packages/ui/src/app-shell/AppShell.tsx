@@ -115,7 +115,8 @@ export type AppShellProps = ComponentProps<"div"> & {
   /**
    * Only in the layout "mobile-first": the bar of actions of an inside page,
    * an <ActionBar />. An inside page gives it in the place of
-   * "phoneNavigation". The content leaves room for it.
+   * "phoneNavigation": it is shown only when "phoneNavigation" is missing.
+   * The content leaves room for it.
    */
   bottomBar?: ReactNode;
   /** The id of the <main> element, the target of the skip link. When missing: "main-content". */
@@ -229,7 +230,7 @@ function MobileFirstShell({
 }: MobileFirstShellProps) {
   const hasPhoneNavigation = isPresent(phoneNavigation);
   const hasFloatingAction = hasPhoneNavigation && isPresent(floatingAction);
-  const hasBottomBar = isPresent(bottomBar);
+  const hasBottomBar = !hasPhoneNavigation && isPresent(bottomBar);
   const bottomSpace = hasFloatingAction
     ? "barAndFloatingAction"
     : hasPhoneNavigation || hasBottomBar

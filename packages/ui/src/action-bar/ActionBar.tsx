@@ -29,8 +29,9 @@ export type ActionBarProps = Omit<ComponentProps<"div">, "children"> & {
  * A bar of one or two actions, fixed at the bottom of the window.
  *
  * - A <div> with role="group". The buttons are its children.
- * - It is as wide as the window. The page leaves room under its content for
- *   it, so the last item is never hidden.
+ * - Inside the slot "bottomBar" of AppShell, AppShell keeps it in the width
+ *   of the content column and leaves room under the content, so the last
+ *   item is never hidden. Outside AppShell it is as wide as the window.
  * - "className", every other prop and "ref" go to the <div>.
  */
 export function ActionBar({ children, className, ...divProps }: ActionBarProps) {
