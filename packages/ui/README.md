@@ -2931,6 +2931,33 @@ import { Button, StateMessage } from "@toraline.tech/ui";
 - Main native element: the `<div>`. `className`, every other prop and `ref` go to it. It has `data-variant` with the kind. The text is a `<p>` with `data-slot="text"`; the action is rendered as the app gives it.
 - The types `StateMessageProps` and `StateMessageKind` and the list `stateMessageKinds` are exported. It has no `"use client"`.
 
+### `ActionBar`
+
+A bar fixed at the bottom of an inside page of a mobile-first app, with one or two actions, for example "Add items". The page scrolls behind it.
+
+```tsx
+import { History, Plus } from "lucide-react";
+import { ActionBar, Button } from "@toraline.tech/ui";
+
+<ActionBar aria-label="Actions of the list">
+  <Button variant="secondary" icon={History}>
+    History
+  </Button>
+  <Button icon={Plus}>Add items</Button>
+</ActionBar>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `children` | One or two Buttons | The actions |
+| `aria-label` | Text | The name of the group for a screen reader. When missing: the group has no name |
+
+- The bar is fixed at the bottom of the window, on the surface color with a line at the top: 16 pixels at the sides, 12 pixels above the buttons, and 12 pixels under them plus the safe area of the phone (`env(safe-area-inset-bottom)`).
+- One button is as wide as the bar. Two buttons are side by side with the same width, 8 pixels apart.
+- The page leaves room under its content for the bar, so the last item is never hidden. The bar is as wide as the window, and the page adds the space itself.
+- Main native element: a `<div>` with `role="group"`. `className`, every other prop and `ref` go to it.
+- The type `ActionBarProps` is exported. It has no `"use client"`.
+
 ### `TagBadge`
 
 One tag: a dot in the color the app chooses, and the name of the tag.

@@ -2931,6 +2931,33 @@ import { Button, StateMessage } from "@toraline.tech/ui";
 - Elemento nativo principal: o `<div>`. `className`, todas as outras props e `ref` vão para ele. Ele tem `data-variant` com o tipo. O texto é um `<p>` com `data-slot="text"`; a ação é renderizada como o app a dá.
 - Os tipos `StateMessageProps` e `StateMessageKind` e a lista `stateMessageKinds` são exportados. Ele não tem `"use client"`.
 
+### `ActionBar`
+
+Uma barra fixa na parte de baixo de uma página interna de um app feito primeiro para o celular, com uma ou duas ações, por exemplo "Adicionar itens". A página rola por trás dela.
+
+```tsx
+import { History, Plus } from "lucide-react";
+import { ActionBar, Button } from "@toraline.tech/ui";
+
+<ActionBar aria-label="Actions of the list">
+  <Button variant="secondary" icon={History}>
+    History
+  </Button>
+  <Button icon={Plus}>Add items</Button>
+</ActionBar>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `children` | Um ou dois Buttons | As ações |
+| `aria-label` | Texto | O nome do grupo para um leitor de tela. Quando falta: o grupo não tem nome |
+
+- A barra fica fixa na parte de baixo da janela, na cor da superfície com uma linha em cima: 16 pixels nos lados, 12 pixels acima dos botões, e 12 pixels embaixo deles mais a área segura do celular (`env(safe-area-inset-bottom)`).
+- Um botão tem a largura da barra. Dois botões ficam lado a lado com a mesma largura, a 8 pixels um do outro.
+- A página deixa espaço embaixo do seu conteúdo para a barra, então o último item nunca fica escondido. A barra tem a largura da janela, e a página acrescenta o espaço.
+- Elemento nativo principal: um `<div>` com `role="group"`. `className`, todas as outras props e `ref` vão para ele.
+- O tipo `ActionBarProps` é exportado. Ele não tem `"use client"`.
+
 ### `TagBadge`
 
 Uma tag: um ponto na cor que o app escolhe, e o nome da tag.
