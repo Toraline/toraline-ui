@@ -27,6 +27,11 @@ Stopped in the middle: `/continue <ticket>` reads the ticket's folder and says w
 6. Every ticket is public: Linear copies it to the GitHub Issues of this public repository. Never put a secret, a token, a password, an e-mail address, a phone number, a customer's name, or a link to a private document in a ticket, a comment or a spec. How the copy works: [sources-of-truth.md](sources-of-truth.md).
 7. A ticket's title is `<milestone> | <TYPE>: <title>`. The type is one of SPIKE (an investigation), PLAN (planning), FEAT (new behavior), BUG (a fix), CHORE (the repository, the process, the tools), DOCS (documentation only); a new type is added to this list when needed. For a component, the title starts with the component's name. Example: `Accessibility | FEAT: Modal closes on Escape only when it has the focus`. After `/create-spec` and after `/open-pr`, run `/sync-github-issue <ticket>`: it sets the GitHub milestone of the ticket's issue from the ticket's project milestone, and the Status of the issue in the GitHub project from the ticket's status; the sync carries neither.
 8. A pull request body never uses a closing keyword ("Closes", "Fixes", "Resolves") with an issue number: GitHub would close the issue on merge and the sync would set the ticket to Done, skipping Needs QA. It says `For #<n>`.
+9. A ticket is ready to start only when one of these is true:
+   - nothing blocks it;
+   - exactly one ticket blocks it, and that ticket already has an open pull request. The new branch starts from that pull request's branch, and the new pull request targets it (a stack). When the first one merges, the second is updated to target the base branch.
+
+   In every other case the ticket waits, even when the person asked for a group of tickets at once. It is never built with copies or stand-ins of the work it waits for. A dependency written only in the description counts too: before a ticket starts, every ticket whose result it uses is a "blocked by" relation in Linear. When several tickets are asked for, start the ready ones and list the others with what each waits for.
 
 ## Words
 

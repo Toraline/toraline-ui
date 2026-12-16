@@ -15,6 +15,8 @@ export type { ButtonLinkProps, ButtonProps, ButtonSize, ButtonVariant } from "./
 export { Field } from "./field/index.js";
 export type { FieldControlProps, FieldProps } from "./field/index.js";
 
+export { FloatingActionButton } from "./floating-action-button/index.js";
+export type { FloatingActionButtonProps } from "./floating-action-button/index.js";
 export { IconButton, iconButtonSizes, iconButtonVariants } from "./icon-button/index.js";
 export type {
   IconButtonProps,
@@ -112,9 +114,11 @@ export type { CloseButtonProps } from "./close-button/index.js";
 
 export { Modal, modalSizes } from "./modal/index.js";
 export type { ModalProps, ModalSize } from "./modal/index.js";
+export { Sheet } from "./sheet/index.js";
+export type { SheetProps } from "./sheet/index.js";
 
-export { Drawer } from "./drawer/index.js";
-export type { DrawerProps } from "./drawer/index.js";
+export { Drawer, drawerSides } from "./drawer/index.js";
+export type { DrawerProps, DrawerSide } from "./drawer/index.js";
 
 export { DiscardConfirmation } from "./discard-confirmation/index.js";
 export type {
@@ -172,8 +176,8 @@ export type {
   DataGridState,
   DataGridSubRows,
 } from "./data-grid/index.js";
-export { ListItem } from "./list-item/index.js";
-export type { ListItemProps } from "./list-item/index.js";
+export { ListItem, listItemSizes } from "./list-item/index.js";
+export type { ListItemProps, ListItemSize } from "./list-item/index.js";
 export { DetailPanel } from "./detail-panel/index.js";
 export type { DetailField, DetailPanelProps } from "./detail-panel/index.js";
 // OPS-24: TagBadge
@@ -304,11 +308,17 @@ export type {
   SidebarLabels,
   SidebarProps,
 } from "./sidebar/index.js";
+// TOR-1370: BottomNav
+export { BottomNav } from "./bottom-nav/index.js";
+export type { BottomNavItem, BottomNavProps } from "./bottom-nav/index.js";
 // OPS-23: StateMessage
 export { StateMessage, stateMessageKinds } from "./state-message/index.js";
 export type { StateMessageKind, StateMessageProps } from "./state-message/index.js";
 // OPS-21: Select, the choices as a list
 export type { SelectOption } from "./select/index.js";
+// TOR-1377: ActionBar
+export { ActionBar } from "./action-bar/index.js";
+export type { ActionBarProps } from "./action-bar/index.js";
 // OPS-9: MonthCalendar
 export { MonthCalendar, shiftMonth } from "./month-calendar/index.js";
 export type { CalendarItem, DayOfWeek, MonthCalendarLabels, MonthCalendarProps } from "./month-calendar/index.js";
@@ -321,7 +331,7 @@ export type { AppShellLabels, AppShellLayout, AppShellProps } from "./app-shell/
 export { ModuleShell, defaultModuleShellLabels } from "./module-shell/index.js";
 export type { ModuleApp, ModuleShellLabels, ModuleShellProps } from "./module-shell/index.js";
 export { TopBar } from "./top-bar/index.js";
-export type { TopBarProps } from "./top-bar/index.js";
+export type { TopBarBack, TopBarProps } from "./top-bar/index.js";
 export { SkipLink, defaultSkipLinkLabels, mainContentId } from "./skip-link/index.js";
 export type { SkipLinkLabels, SkipLinkProps } from "./skip-link/index.js";
 export { OfflineBanner, defaultOfflineBannerLabels } from "./offline-banner/index.js";

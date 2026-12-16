@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
-import { Bell, CalendarDays, Clock, Headset, House, Menu, MessageSquarePlus, Plus, Store } from "lucide-react";
+import { Bell, CalendarDays, ChevronRight, Clock, Ellipsis, Headset, House, Menu, MessageSquarePlus, Plus, Store, User } from "lucide-react";
 import {
   AppShell,
   Button,
@@ -375,6 +375,28 @@ export function AppShellExamples() {
               moduleLabel="Management of the services of the providers"
               pageLabel="The history of the hours of every provider of the month"
               action={appActions}
+            />
+          </div>
+        </Row>
+        <Row label="A main page of a mobile-first app: a button at the left, no name, the bell and the picture at the right.">
+          <div className="max-w-md overflow-hidden rounded-lg border border-default">
+            <TopBar
+              leading={<IconButton icon={ChevronRight} variant="secondary" size="sm" aria-label="Collections and favorites" />}
+              action={
+                <>
+                  <IconButton icon={Bell} aria-label="Notifications" />
+                  <IconButton icon={User} aria-label="Your picture" />
+                </>
+              }
+            />
+          </div>
+        </Row>
+        <Row label="An inside page: the back arrow, the name of the page and the three dots.">
+          <div className="max-w-md overflow-hidden rounded-lg border border-default">
+            <TopBar
+              back={{ label: "Back to Library", href: "#library" }}
+              pageLabel="Karma Police"
+              action={<IconButton icon={Ellipsis} aria-label="More actions" />}
             />
           </div>
         </Row>

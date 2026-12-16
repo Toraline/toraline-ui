@@ -1,5 +1,6 @@
 import type { ComponentProps, ElementType, ReactNode } from "react";
 import { classNames } from "../shared/class-names.js";
+import { isCurrentRoute } from "../shared/current-route.js";
 import { focusRingClass } from "../shared/focus-ring.js";
 import { segmentedItemClass, segmentedTrackClass } from "../shared/segmented.js";
 
@@ -80,14 +81,6 @@ export type TabNavProps = Omit<ComponentProps<"nav">, "children" | "aria-label">
   linkComponent?: ElementType;
 };
 
-/** true when the tab is the tab of the current page. */
-function isCurrentItem(item: TabNavItem, currentPath: string): boolean {
-  if (currentPath === item.href) {
-    return true;
-  }
-  return item.exact !== true && currentPath.startsWith(`${item.href}/`);
-}
-
 /**
  * Tabs where each tab is a link to a route of the app. Use it to move between
  * pages. To change the content inside one page, use Tabs.
@@ -119,7 +112,7 @@ export function TabNav({
           href={item.href}
           className={linkClass[variant]}
           data-slot="link"
-          aria-current={isCurrentItem(item, currentPath) ? "page" : undefined}
+          aria-current={isCurrentRoute(item, currentPath) ? "page" : undefined}
         >
           {item.label}
         </LinkComponent>

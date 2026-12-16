@@ -199,13 +199,44 @@ import { IconButton } from "@toraline.tech/ui";
 | `size` | `"sm"`, `"md"` (default), `"lg"` | A square of 32, 40 or 48 pixels, with an icon of 16, 20 or 24 pixels |
 | `disabled` | The HTML attribute | The button cannot get focus and cannot be pressed. It has half of its opacity |
 | `type` | `"button"` (default), `"submit"`, `"reset"` | The HTML attribute |
+| `dot` | Text | Shows a dot of 8 pixels at the top right corner of the icon that says something is new, for example `dot="3 unread"` on a bell. The text is added to the name for a screen reader: `Notifications, 3 unread`. The dot is in the brand color with a ring in the color of the surface; on a `primary` button it is in the surface color, so it shows on the brand color. When missing: no dot |
 
 - The variants, the sizes and the colors are the ones of the IconButton of the app Intraweb.
 - Main native element: the `<button>`. `className`, every other prop and `ref` go to it. It has no `children`.
 - Keyboard: Tab moves the focus to it, Enter and Space press it.
 - Screen reader: it says the text of `aria-label`. The icon has `aria-hidden="true"`.
+- The dot (`data-slot="dot"`) has `aria-hidden="true"`: a screen reader says the name with the text of `dot` instead. It works with every variant and size, and it has half of its opacity on a disabled button.
 - The lists `iconButtonVariants` and `iconButtonSizes` and the types `IconButtonProps`, `IconButtonVariant` and `IconButtonSize` are exported.
 - It has no `"use client"`: it also renders in a Server Component.
+
+### `FloatingActionButton`
+
+The round button for the main action of a main page of a mobile-first app, for example "+" to add something. It floats at the bottom right of the window, above `BottomNav` when there is one.
+
+```tsx
+import { Plus } from "lucide-react";
+import Link from "next/link";
+import { FloatingActionButton } from "@toraline.tech/ui";
+
+<FloatingActionButton icon={Plus} aria-label="Add an item" href="/items/new" linkComponent={Link} aboveBottomNav />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `icon` | An icon component. Required | The icon, 24 pixels. See [Icons](#icons). It is decoration: a screen reader skips it |
+| `aria-label` | Text. Required | The name of the button for a screen reader. The button has no visible text |
+| `href` | An address | With it, the button is a link |
+| `onClick` | A function | Called on a press |
+| `linkComponent` | A component. Default `"a"` | The component that renders the link. A Next.js app gives the `Link` of `next/link` |
+| `aboveBottomNav` | `true`, `false` (default) | `true`: the button is 72 pixels above the safe area of the phone, over the 56 pixels of BottomNav. `false`: 16 pixels above it |
+| `disabled` | The HTML attribute | Only for a button: it cannot get focus and cannot be pressed, and it has half of its opacity |
+
+- A circle of 56 pixels in the brand color (`bg-primary`, `text-inverse`), with the shadow `shadow-lg`, and `shadow-sm` while it is pressed. The focus ring of the library is round.
+- It is `fixed`, 16 pixels from the right edge of the window (from the left edge in a right-to-left page), above the safe area of the phone (`env(safe-area-inset-bottom)`).
+- Main native element: the `<button type="button">`, or the link with `href`. `className`, every other prop and `ref` go to it. The inner part has `data-slot="icon"`.
+- The mouse pointer is a hand over the button, and the not-allowed pointer over a disabled one.
+- Keyboard: Tab moves the focus to it; Enter presses it, and Space too for a button.
+- The type `FloatingActionButtonProps` is exported. It has no `"use client"`: a link renders in a Server Component; a button with `onClick` needs a Client Component around it.
 
 ### Icons
 
@@ -981,6 +1012,54 @@ A dialog above the page, for a task that needs the whole attention. The app rend
 - The list `modalSizes` and the types `ModalProps` and `ModalSize` are exported.
 - It is a Client Component. `onClose` is a function, so the file of the app that renders a Modal is a Client Component too. `title`, `actions` and `children` can be elements that a Server Component made.
 
+### `Sheet`
+
+```tsx
+"use client";
+import { useState } from "react";
+import { Button, Sheet } from "@toraline.tech/ui";
+
+export function ItemOptions() {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setIsOpen(true)}>Options</Button>
+      {isOpen ? (
+        <Sheet title="Item options" onClose={() => setIsOpen(false)}>
+          ...
+        </Sheet>
+      ) : null}
+    </>
+  );
+}
+```
+
+A panel that rises from the bottom of a phone, for menus, options and short forms. From 768 pixels (the breakpoint `md`) it is a dialog in the middle of the screen, 512 pixels wide at most; on a phone it is as wide as the screen. The app renders the Sheet while it is open, or keeps it in its tree and shows it with the prop `open`, as with Modal.
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `open` | `true` (default), `false` | `false`: the Sheet renders nothing, moves no focus and does not lock the scroll of the page |
+| `title` | Text or elements. Required | The title of the sheet. It is also its name for a screen reader |
+| `hideTitle` | `true`, `false` (default) | `true`: the title is not shown, and a screen reader still reads it. For a sheet whose content starts with what it is about, for example the options of an item. The close button then floats at the top right, over the first row of the content, so the first row leaves about 48 pixels free at its right |
+| `onClose` | A function. Required | Called when a person closes the sheet: the button with the cross, the Escape key, a press on the dark layer, or a swipe down on the handle |
+| `children` | Elements | The content. It has no padding at the sides, so the rows of a menu touch the edges of the sheet |
+| `actions` | Elements | Buttons or links next to the title, before the button that closes |
+| `footer` | Elements | Stays at the bottom of the sheet, outside the part that scrolls, for example the buttons of a short form |
+| `closeLabel` | Text. When missing: `"Close"` | The name of the button that closes, for a screen reader |
+| `fallbackFocus` | A ref to an element | Where the focus goes when the sheet closes and the element that opened it left the page |
+
+- Focus: when the sheet opens, the focus goes to the element inside it that has the attribute `data-overlay-autofocus`, or to the sheet itself. When it closes, the focus goes back to the element that had it before, or to `fallbackFocus` when that element left the page.
+- Keyboard: Tab and Shift+Tab stay inside the sheet. Escape closes it. With several overlays open, Escape closes only the newest one.
+- Pointer and touch: a press on the dark layer closes the sheet. On a phone, a swipe down on the handle closes it when it moves the sheet 80 pixels or more, or when it is fast; a shorter, slow swipe puts the sheet back. The page behind does not scroll.
+- Motion: the sheet slides up when it opens only when the person has not asked the system for reduced motion (`motion-safe:`).
+- The sheet is at most 92% of the height of the screen: the header and the footer stay in place and the body scrolls. The body, or the footer when there is one, leaves room for the safe area at the bottom of a phone (`env(safe-area-inset-bottom)`).
+- Screen reader: the sheet has `role="dialog"`, `aria-modal="true"` and `aria-labelledby` with the id of its title. The handle is decoration: the button with the cross is the way to close it with a screen reader.
+- Main element: the `<div role="dialog">`. `className`, every other prop and `ref` go to it. The parts have `data-slot`: `backdrop`, `handle`, `header`, `title`, `actions`, `body`, `footer`.
+- Sheet or Modal: Modal is also a sheet on a phone, for a task that needs the whole attention (a form with several fields). Sheet is for a menu or a short choice: it is in the middle of a desktop screen, it closes with a swipe, and its body has no padding at the sides.
+- The sheet is rendered in `<body>` (a portal), so it renders nothing on the server.
+- The type `SheetProps` is exported.
+- It is a Client Component. `onClose` is a function, so the file of the app that renders a Sheet is a Client Component too.
+
 ### `Drawer`
 
 ```tsx
@@ -1002,7 +1081,7 @@ import { Button, Drawer } from "@toraline.tech/ui";
 ) : null}
 ```
 
-A panel on the right side of the screen that leaves the page next to it visible and usable, for example the details of the row a person chose in a list. The app renders the Drawer while it is open, and stops rendering it in `onClose`.
+A panel on one side of the screen (the right by default, or the left) that leaves the page next to it visible and usable, for example the details of the row a person chose in a list. The app renders the Drawer while it is open, and stops rendering it in `onClose`.
 
 | Prop | Values | Meaning |
 |---|---|---|
@@ -1012,16 +1091,18 @@ A panel on the right side of the screen that leaves the page next to it visible 
 | `footer` | Elements | Stays at the bottom of the panel, outside the part that scrolls. Its content is lined up to the right |
 | `actions` | Elements | Buttons or links next to the title, before the button that closes |
 | `wide` | `true`, `false` (default) | `true`: the panel is 896 pixels wide at most, for a form with a table. `false`: 512 pixels |
+| `side` | `"right"` (default), `"left"` | The side of the window the panel opens from. From 768 pixels the round corners are on the side that faces the page. The side is the same in a right-to-left page |
 | `closeLabel` | Text. When missing: `"Close"` | The name of the button that closes, for a screen reader |
 | `discardConfirmation` | `{ title, description, discardLabel, keepEditingLabel }` | The 4 texts of the question before unsaved changes are lost. When missing: the panel never asks. See [`DiscardConfirmation`](#discardconfirmation) |
 
 - Focus: when the panel opens, the focus goes to the element inside it that has the attribute `data-overlay-autofocus`, or to the panel itself. When it closes, the focus goes back to the element that had it before.
 - Keyboard: Tab and Shift+Tab stay inside the panel while the focus is in it; after the last element (in the footer) comes the first. Escape closes the panel. With several overlays open, Escape closes only the newest one.
 - Pointer: the panel has no dark layer. A person can still click the page next to it, and the focus then stays where they clicked.
-- Screen reader: the panel has `role="dialog"`, `aria-modal="false"` and `aria-labelledby` with the id of its title.
+- Screen reader: the panel has `role="dialog"`, `aria-modal="false"` (`"true"` on a phone) and `aria-labelledby` with the id of its title.
 - Content with nothing to stop at (only text) is in the Tab order itself, so a person who uses the keyboard can scroll it.
-- While the panel is open, `<body>` has the attribute `data-drawer-open` with the value `narrow` or `wide`. The library adds no style for it. An app that wants the page to make room writes its own rule, as Intraweb does: `body[data-drawer-open="narrow"] main { padding-right: 34rem; }`.
-- On a screen less than 768 pixels wide the panel covers the screen.
+- While the panel is open, `<body>` has the attribute `data-drawer-open` with the value `narrow` or `wide`, and the attribute `data-drawer-side` with the value `right` or `left`. The library adds no style for it. An app that wants the page to make room writes its own rule, as Intraweb does: `body[data-drawer-open="narrow"] main { padding-right: 34rem; }`.
+- On a screen less than 768 pixels wide the panel is 56 pixels narrower than the screen, on both sides: the page stays visible on the other side, behind a dark layer (`bg-overlay`). A tap on the layer closes the panel, and asks first with `discardConfirmation`. There the page behind cannot be used, so the panel behaves as a [`Modal`](#modal): `aria-modal="true"`, and the focus stays inside. From 768 pixels it is as before: no layer, and the page next to it stays usable.
+- The list `drawerSides` and the types `DrawerProps` and `DrawerSide` are exported.
 - Main element: the `<div role="dialog">`, which is also the outermost element. `className`, every other prop and `ref` go to it. The parts have `data-slot`: `header`, `title`, `actions`, `body`, `footer`.
 - The panel is rendered in `<body>` (a portal), so it renders nothing on the server.
 - It is a Client Component. `onClose` is a function, so the file of the app that renders a Drawer is a Client Component too.
@@ -1941,15 +2022,19 @@ import { ListItem } from "@toraline.tech/ui";
 | `href` | An address | With it, the item is a link |
 | `onClick` | A function | Called on a press. With it and no `href`, the item is a `<button>` |
 | `linkComponent` | A component. Default `"a"` | The component that renders the link. A Next.js app gives the `Link` of `next/link` |
+| `chevron` | `true` (default), `false` | The arrow on the right of a link or a button, which says that the item opens another page. `false` hides it, for example on a button that does something in place. An item that cannot be pressed never has it |
+| `trailing` | Elements | What the row shows at its right end, after the value and the chevron: an action, for example a "more" [`IconButton`](#iconbutton) that opens an ActionMenu, or an icon. A row can have the chevron, `trailing`, or both. On a link or a button, `trailing` sits next to it, not inside it, so it can be a button: a press on it does not follow the link |
+| `size` | `"md"` (default), `"sm"` | The height. `md`: at least 64 pixels, the row of a list of records. `sm`: at least 48 pixels, with a box of 32 pixels for the icon, the row of a menu or a settings page |
 
-- The parts and the classes are the ones of the ListItem of the app Intraweb (`components/ui/list-item.tsx`). The item is at least 64 pixels high.
+- The parts and the classes are the ones of the ListItem of the app Intraweb (`components/ui/list-item.tsx`). The item is at least 64 pixels high, or 48 pixels with `size="sm"`.
 - With no `href` and no `onClick` the item is a `<div>` that cannot be pressed: it has no arrow on the right and no background under the pointer.
 - Main native element: the `<a>`, the `<button>` or the `<div>`. `className`, every other prop and `ref` go to it. The HTML attribute `title` is not accepted: `title` is the main text.
+- With `trailing` on a link or a button, the row is a `<div>` (`data-slot="row"`) with two parts side by side: the link or the button, with the icon, the text, the value and the chevron, and then `trailing`. `className` goes to that `<div>`; every other prop and `ref` go to the link or the button.
 - The component renders no `<li>`: put each item inside an `<li>` of a list.
 - Keyboard: Tab moves the focus to a link or a button; Enter follows the link; Enter and Space press the button. The focus ring is drawn inside the item.
 - Screen reader: it reads the title, the second line, the value and the status as the name of the link or the button. The selected item has `aria-current="true"`.
-- The inner parts have `data-slot`: `icon`, `text`, `title`, `meta`, `end`, `value`, `chevron`.
-- The type `ListItemProps` is exported.
+- The inner parts have `data-slot`: `icon`, `text`, `title`, `meta`, `end`, `value`, `chevron`, `trailing`, and `row` for the outer `<div>` of a link or a button with `trailing`, whose link or button then has `main`. The outer `<div>` takes the background of the row on hover and when selected, so the strip of `trailing` matches.
+- The list `listItemSizes` and the types `ListItemProps` and `ListItemSize` are exported.
 - It has no `"use client"`: it also renders in a Server Component. An item with `onClick` needs a Client Component around it, because a function cannot go from a Server Component to the browser.
 
 ### `DetailPanel`
@@ -2586,6 +2671,39 @@ import { NavLink } from "@toraline.tech/ui";
 - Main native element: the link, the element that `linkComponent` renders. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `label`, `badge`.
 - The types `NavLinkProps` and `NavLinkLabels` are exported. It has no `"use client"`.
 
+### `BottomNav`
+
+The menu fixed at the bottom of a phone, with the 3 to 5 main pages of a mobile-first app. Every item shows its icon; the current item shows its icon and its name in a dark pill.
+
+```tsx
+import Link from "next/link";
+import { BookOpen, House, List, NotebookPen } from "lucide-react";
+import { BottomNav } from "@toraline.tech/ui";
+
+const items = [
+  { label: "Home", href: "/", icon: House },
+  { label: "Library", href: "/library", icon: BookOpen },
+  { label: "Lists", href: "/lists", icon: List },
+  { label: "Journal", href: "/journal", icon: NotebookPen },
+];
+
+<BottomNav items={items} currentPath={pathname} aria-label="Main menu" linkComponent={Link} className="md:hidden" />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `items` | A list of `BottomNavItem` (`label`, `href`, `icon`, `exact`) | The 3 to 5 items, in their order. `href` is unique in the menu: it is also the key of the item for React. `exact: true` makes an item current only on its own route |
+| `currentPath` | Text | The path of the page the person is on, for example the result of `usePathname()`. The item of that route is current, and also the item of a route above it (`/library` on `/library/shelf/3`), as in TabNav |
+| `aria-label` | Text | The name of the `<nav>` for a screen reader, for example "Main menu". Required |
+| `linkComponent` | A component | Renders each link. It receives `href`, `className`, `aria-current`, `data-slot` and `children`. When missing: `"a"` |
+
+- The bar is fixed at the bottom of the window, 56 pixels high, with the safe area of the phone (`env(safe-area-inset-bottom)`) under it, on the surface color with a line at the top. Each item is at least 44 by 44 pixels.
+- The current item has `aria-current="page"` and a dark pill (`bg-inverse`, `text-inverse`) with the icon and the name; a name longer than 120 pixels ends with three dots. The other items show only the icon, in `text-icon` (stronger under the pointer); their name is hidden on the screen and read by a screen reader.
+- Keyboard: Tab goes through the links; Enter follows one. The component does not move the focus.
+- There is no button item: every item is a link. A page that opens a menu does it from the top bar.
+- Main native element: the `<nav>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `list`, `item`, `pill`, `icon`, `label`.
+- The types `BottomNavProps` and `BottomNavItem` are exported. The names of the props are the ones of TabNav and Sidebar: `currentPath`, `aria-label`. It has no `"use client"`.
+
 ### `Avatar`
 
 The picture of a person, or the initials of their name, in a circle.
@@ -2813,6 +2931,33 @@ import { Button, StateMessage } from "@toraline.tech/ui";
 - Main native element: the `<div>`. `className`, every other prop and `ref` go to it. It has `data-variant` with the kind. The text is a `<p>` with `data-slot="text"`; the action is rendered as the app gives it.
 - The types `StateMessageProps` and `StateMessageKind` and the list `stateMessageKinds` are exported. It has no `"use client"`.
 
+### `ActionBar`
+
+A bar fixed at the bottom of an inside page of a mobile-first app, with one or two actions, for example "Add items". The page scrolls behind it.
+
+```tsx
+import { History, Plus } from "lucide-react";
+import { ActionBar, Button } from "@toraline.tech/ui";
+
+<ActionBar aria-label="Actions of the list">
+  <Button variant="secondary" icon={History}>
+    History
+  </Button>
+  <Button icon={Plus}>Add items</Button>
+</ActionBar>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `children` | One or two Buttons | The actions |
+| `aria-label` | Text | The name of the group for a screen reader. When missing: the group has no name |
+
+- The bar is fixed at the bottom of the window, on the surface color with a line at the top: 16 pixels at the sides, 12 pixels above the buttons, and 12 pixels under them plus the safe area of the phone (`env(safe-area-inset-bottom)`).
+- One button is as wide as the bar. Two buttons are side by side with the same width, 8 pixels apart.
+- The page leaves room under its content for the bar, so the last item is never hidden. The bar is as wide as the window, and the page adds the space itself.
+- Main native element: a `<div>` with `role="group"`. `className`, every other prop and `ref` go to it.
+- The type `ActionBarProps` is exported. It has no `"use client"`.
+
 ### `TagBadge`
 
 One tag: a dot in the color the app chooses, and the name of the tag.
@@ -2954,16 +3099,35 @@ import { TopBar } from "@toraline.tech/ui";
 <TopBar moduleLabel="Juno management" pageLabel="Catalog" action={<NotificationBell />} />
 ```
 
+An inside page of a mobile-first app has the back arrow, the name of the page and the three dots:
+
+```tsx
+import { Ellipsis } from "lucide-react";
+import Link from "next/link";
+import { IconButton, TopBar } from "@toraline.tech/ui";
+
+<TopBar
+  back={{ label: "Back to Library", href: "/library" }}
+  linkComponent={Link}
+  pageLabel="Karma Police"
+  action={<IconButton icon={Ellipsis} aria-label="More actions" />}
+/>
+```
+
 | Prop | Values | Meaning |
 |---|---|---|
 | `moduleLabel` | Text | The name of the current module, in small capital letters above the name of the page. It is not shown when it is the same text as `pageLabel` |
-| `pageLabel` | Text | The name of the current page |
-| `action` | Elements | What the app puts at the right, for example the bell of the notifications |
+| `pageLabel` | Text | The name of the current page. A main page of a mobile-first app can leave it out: the buttons stay at their places |
+| `action` | Elements | What the app puts at the right, for example the bell of the notifications and the picture of the person. Several buttons are in a row, 4 pixels apart |
+| `leading` | Elements | What the app puts at the left, for example a button that opens a panel. Not shown when `back` is given |
+| `back` | `{ label, href }` or `{ label, onClick }` | The back arrow at the left of an inside page. With `href` it is a link, with only `onClick` a `<button>`. `label` is its name for a screen reader, for example `"Back to Library"`. It has the look of a ghost IconButton of 40 pixels, and its arrow turns in a right-to-left page |
+| `linkComponent` | A component. Default `"a"` | The component that renders the link of `back`. A Next.js app gives the `Link` of `next/link` |
 
 - It is a `<header>`, 56 pixels high, that stays at the top while the page scrolls. The texts are cut with three dots when the bar is too narrow.
 - It has no breakpoint class: [`AppShell`](#appshell) hides it from 1024 pixels, where the side menu takes its place. Alone, it is shown at any width.
-- Main native element: the `<header>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `titles`, `module`, `page`.
-- The type `TopBarProps` is exported. It has no `"use client"`.
+- Main native element: the `<header>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `leading`, `back`, `titles`, `module`, `page`, `actions`.
+- With `leading` or `back` the bar has 8 pixels at its left, the same as at its right. Without them it keeps its 16 pixels.
+- The types `TopBarProps` and `TopBarBack` are exported. It has no `"use client"`.
 
 ### `SkipLink`
 

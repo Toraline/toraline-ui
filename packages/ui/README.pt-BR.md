@@ -199,13 +199,44 @@ import { IconButton } from "@toraline.tech/ui";
 | `size` | `"sm"`, `"md"` (padrão), `"lg"` | Um quadrado de 32, 40 ou 48 pixels, com um ícone de 16, 20 ou 24 pixels |
 | `disabled` | O atributo HTML | O botão não pode receber o foco e não pode ser pressionado. Ele fica com metade da opacidade |
 | `type` | `"button"` (padrão), `"submit"`, `"reset"` | O atributo HTML |
+| `dot` | Texto | Mostra um ponto de 8 pixels no canto de cima à direita do ícone que diz que há algo novo, por exemplo `dot="3 unread"` em um sino. O texto é somado ao nome para um leitor de tela: `Notifications, 3 unread`. O ponto tem a cor da marca com um anel na cor da superfície; em um botão `primary` ele tem a cor da superfície, para aparecer sobre a cor da marca. Quando falta: nenhum ponto |
 
 - As variantes, os tamanhos e as cores são os do IconButton do app Intraweb.
 - Elemento nativo principal: o `<button>`. `className`, todas as outras props e `ref` vão para ele. Ele não tem `children`.
 - Teclado: Tab move o foco para ele, Enter e Espaço pressionam o botão.
 - Leitor de tela: ele diz o texto de `aria-label`. O ícone tem `aria-hidden="true"`.
+- O ponto (`data-slot="dot"`) tem `aria-hidden="true"`: um leitor de tela diz o nome com o texto de `dot` no lugar dele. Ele funciona com todas as variantes e tamanhos, e tem metade da opacidade em um botão desabilitado.
 - As listas `iconButtonVariants` e `iconButtonSizes` e os tipos `IconButtonProps`, `IconButtonVariant` e `IconButtonSize` são exportados.
 - Ele não tem `"use client"`: também renderiza em um Server Component.
+
+### `FloatingActionButton`
+
+O botão redondo da ação principal de uma página principal de um app feito primeiro para o celular, por exemplo "+" para adicionar algo. Ele flutua no canto de baixo à direita da janela, acima do `BottomNav` quando há um.
+
+```tsx
+import { Plus } from "lucide-react";
+import Link from "next/link";
+import { FloatingActionButton } from "@toraline.tech/ui";
+
+<FloatingActionButton icon={Plus} aria-label="Add an item" href="/items/new" linkComponent={Link} aboveBottomNav />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `icon` | Um componente de ícone. Obrigatório | O ícone, de 24 pixels. Veja [Ícones](#ícones). É decoração: um leitor de tela o pula |
+| `aria-label` | Texto. Obrigatório | O nome do botão para um leitor de tela. O botão não tem texto visível |
+| `href` | Um endereço | Com ele, o botão é um link |
+| `onClick` | Uma função | Chamada a cada toque |
+| `linkComponent` | Um componente. Padrão `"a"` | O componente que renderiza o link. Um app Next.js dá o `Link` de `next/link` |
+| `aboveBottomNav` | `true`, `false` (padrão) | `true`: o botão fica 72 pixels acima da área segura do celular, sobre os 56 pixels do BottomNav. `false`: 16 pixels acima dela |
+| `disabled` | O atributo HTML | Só para um botão: ele não pode receber o foco nem ser pressionado, e fica com metade da opacidade |
+
+- Um círculo de 56 pixels na cor da marca (`bg-primary`, `text-inverse`), com a sombra `shadow-lg`, e `shadow-sm` enquanto é pressionado. O anel de foco da biblioteca é redondo.
+- Ele é `fixed`, a 16 pixels da borda direita da janela (da borda esquerda numa página da direita para a esquerda), acima da área segura do celular (`env(safe-area-inset-bottom)`).
+- Elemento nativo principal: o `<button type="button">`, ou o link com `href`. `className`, todas as outras props e `ref` vão para ele. A parte interna tem `data-slot="icon"`.
+- O ponteiro do mouse é uma mão sobre o botão, e o ponteiro de proibido sobre um botão desativado.
+- Teclado: Tab move o foco para ele; Enter o pressiona, e Espaço também para um botão.
+- O tipo `FloatingActionButtonProps` é exportado. Não tem `"use client"`: um link renderiza num Server Component; um botão com `onClick` precisa de um Client Component em volta.
 
 ### Ícones
 
@@ -981,6 +1012,54 @@ Um diálogo acima da página, para uma tarefa que precisa de toda a atenção. O
 - A lista `modalSizes` e os tipos `ModalProps` e `ModalSize` são exportados.
 - É um Client Component. `onClose` é uma função, então o arquivo do app que renderiza um Modal também é um Client Component. `title`, `actions` e `children` podem ser elementos que um Server Component criou.
 
+### `Sheet`
+
+```tsx
+"use client";
+import { useState } from "react";
+import { Button, Sheet } from "@toraline.tech/ui";
+
+export function ItemOptions() {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <>
+      <Button variant="secondary" onClick={() => setIsOpen(true)}>Options</Button>
+      {isOpen ? (
+        <Sheet title="Item options" onClose={() => setIsOpen(false)}>
+          ...
+        </Sheet>
+      ) : null}
+    </>
+  );
+}
+```
+
+Um painel que sobe da parte de baixo de um celular, para menus, opções e formulários curtos. A partir de 768 pixels (o breakpoint `md`) ele é um diálogo no meio da tela, com no máximo 512 pixels de largura; no celular ele tem a largura da tela. O app renderiza o Sheet enquanto ele está aberto, ou o mantém na árvore e o mostra com a prop `open`, como no Modal.
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `open` | `true` (padrão), `false` | `false`: o Sheet não renderiza nada, não move o foco e não trava a rolagem da página |
+| `title` | Texto ou elementos. Obrigatório | O título do painel. Ele também é o nome do painel para um leitor de tela |
+| `hideTitle` | `true`, `false` (padrão) | `true`: o título não é mostrado, e um leitor de tela ainda o lê. Para um painel cujo conteúdo começa pelo assunto dele, por exemplo as opções de um item. O botão de fechar então flutua no canto superior direito, sobre a primeira linha do conteúdo, e a primeira linha deixa uns 48 pixels livres à direita |
+| `onClose` | Uma função. Obrigatório | Chamada quando a pessoa fecha o painel: o botão com o xis, a tecla Escape, um toque na camada escura, ou um deslize para baixo na alça |
+| `children` | Elementos | O conteúdo. Ele não tem espaço nas laterais, então as linhas de um menu encostam nas bordas do painel |
+| `actions` | Elementos | Botões ou links ao lado do título, antes do botão que fecha |
+| `footer` | Elementos | Fica na parte de baixo do painel, fora da parte que rola, por exemplo os botões de um formulário curto |
+| `closeLabel` | Texto. Quando falta: `"Close"` | O nome do botão que fecha, para um leitor de tela |
+| `fallbackFocus` | Um ref para um elemento | Para onde o foco vai quando o painel fecha e o elemento que o abriu saiu da página |
+
+- Foco: quando o painel abre, o foco vai para o elemento dentro dele que tem o atributo `data-overlay-autofocus`, ou para o próprio painel. Quando ele fecha, o foco volta para o elemento que o tinha antes, ou para `fallbackFocus` quando esse elemento saiu da página.
+- Teclado: Tab e Shift+Tab ficam dentro do painel. Escape fecha o painel. Com vários overlays abertos, Escape fecha só o mais novo.
+- Ponteiro e toque: um toque na camada escura fecha o painel. No celular, um deslize para baixo na alça fecha o painel quando ele move o painel 80 pixels ou mais, ou quando é rápido; um deslize mais curto e lento devolve o painel ao lugar. A página atrás não rola.
+- Movimento: o painel sobe ao abrir só quando a pessoa não pediu ao sistema menos movimento (`motion-safe:`).
+- O painel tem no máximo 92% da altura da tela: o cabeçalho e o rodapé ficam no lugar e o corpo rola. O corpo, ou o rodapé quando existe, deixa espaço para a área segura da parte de baixo de um celular (`env(safe-area-inset-bottom)`).
+- Leitor de tela: o painel tem `role="dialog"`, `aria-modal="true"` e `aria-labelledby` com o id do título dele. A alça é decoração: o botão com o xis é o jeito de fechar com um leitor de tela.
+- Elemento principal: o `<div role="dialog">`. `className`, todas as outras props e `ref` vão para ele. As partes têm `data-slot`: `backdrop`, `handle`, `header`, `title`, `actions`, `body`, `footer`.
+- Sheet ou Modal: o Modal também é uma folha no celular, para uma tarefa que precisa de toda a atenção (um formulário com vários campos). O Sheet é para um menu ou uma escolha curta: ele fica no meio de uma tela de desktop, fecha com um deslize, e o corpo dele não tem espaço nas laterais.
+- O painel é renderizado em `<body>` (um portal), então ele não renderiza nada no servidor.
+- O tipo `SheetProps` é exportado.
+- É um Client Component. `onClose` é uma função, então o arquivo do app que renderiza um Sheet também é um Client Component.
+
 ### `Drawer`
 
 ```tsx
@@ -1002,7 +1081,7 @@ import { Button, Drawer } from "@toraline.tech/ui";
 ) : null}
 ```
 
-Um painel no lado direito da tela que deixa a página ao lado dele visível e utilizável, por exemplo os detalhes da linha que a pessoa escolheu em uma lista. O app renderiza o Drawer enquanto ele está aberto, e para de renderizá-lo em `onClose`.
+Um painel em um lado da tela (o direito por padrão, ou o esquerdo) que deixa a página ao lado dele visível e utilizável, por exemplo os detalhes da linha que a pessoa escolheu em uma lista. O app renderiza o Drawer enquanto ele está aberto, e para de renderizá-lo em `onClose`.
 
 | Prop | Valores | Significado |
 |---|---|---|
@@ -1012,16 +1091,18 @@ Um painel no lado direito da tela que deixa a página ao lado dele visível e ut
 | `footer` | Elementos | Fica na parte de baixo do painel, fora da parte que rola. O conteúdo dele é alinhado à direita |
 | `actions` | Elementos | Botões ou links ao lado do título, antes do botão que fecha |
 | `wide` | `true`, `false` (padrão) | `true`: o painel tem no máximo 896 pixels de largura, para um formulário com uma tabela. `false`: 512 pixels |
+| `side` | `"right"` (padrão), `"left"` | O lado da janela de onde o painel abre. A partir de 768 pixels os cantos arredondados ficam no lado voltado para a página. O lado é o mesmo em uma página da direita para a esquerda |
 | `closeLabel` | Texto. Quando falta: `"Close"` | O nome do botão que fecha, para um leitor de tela |
 | `discardConfirmation` | `{ title, description, discardLabel, keepEditingLabel }` | Os 4 textos da pergunta antes de as alterações não salvas serem perdidas. Quando falta: o painel nunca pergunta. Veja [`DiscardConfirmation`](#discardconfirmation) |
 
 - Foco: quando o painel abre, o foco vai para o elemento dentro dele que tem o atributo `data-overlay-autofocus`, ou para o próprio painel. Quando ele fecha, o foco volta para o elemento que o tinha antes.
 - Teclado: Tab e Shift+Tab ficam dentro do painel enquanto o foco está nele; depois do último elemento (no rodapé) vem o primeiro. Escape fecha o painel. Com vários overlays abertos, Escape fecha só o mais novo.
 - Ponteiro: o painel não tem camada escura. A pessoa ainda pode clicar na página ao lado dele, e o foco então fica onde ela clicou.
-- Leitor de tela: o painel tem `role="dialog"`, `aria-modal="false"` e `aria-labelledby` com o id do título dele.
+- Leitor de tela: o painel tem `role="dialog"`, `aria-modal="false"` (`"true"` no celular) e `aria-labelledby` com o id do título dele.
 - Um conteúdo sem nenhum ponto de parada (só texto) entra ele mesmo na ordem do Tab, para que uma pessoa que usa o teclado possa rolá-lo.
-- Enquanto o painel está aberto, `<body>` tem o atributo `data-drawer-open` com o valor `narrow` ou `wide`. A biblioteca não adiciona nenhum estilo para ele. Um app que quer que a página abra espaço escreve a sua própria regra, como o Intraweb faz: `body[data-drawer-open="narrow"] main { padding-right: 34rem; }`.
-- Em uma tela com menos de 768 pixels de largura o painel cobre a tela.
+- Enquanto o painel está aberto, `<body>` tem o atributo `data-drawer-open` com o valor `narrow` ou `wide`, e o atributo `data-drawer-side` com o valor `right` ou `left`. A biblioteca não adiciona nenhum estilo para ele. Um app que quer que a página abra espaço escreve a sua própria regra, como o Intraweb faz: `body[data-drawer-open="narrow"] main { padding-right: 34rem; }`.
+- Em uma tela com menos de 768 pixels de largura o painel é 56 pixels mais estreito que a tela, dos dois lados: a página continua visível do outro lado, atrás de uma camada escura (`bg-overlay`). Um toque na camada fecha o painel, e pergunta antes com `discardConfirmation`. Ali a página de trás não pode ser usada, então o painel se comporta como um [`Modal`](#modal): `aria-modal="true"`, e o foco fica dentro. A partir de 768 pixels é como antes: sem camada, e a página ao lado continua utilizável.
+- A lista `drawerSides` e os tipos `DrawerProps` e `DrawerSide` são exportados.
 - Elemento principal: o `<div role="dialog">`, que também é o elemento mais externo. `className`, todas as outras props e `ref` vão para ele. As partes têm `data-slot`: `header`, `title`, `actions`, `body`, `footer`.
 - O painel é renderizado em `<body>` (um portal), então ele não renderiza nada no servidor.
 - É um Client Component. `onClose` é uma função, então o arquivo do app que renderiza um Drawer também é um Client Component.
@@ -1941,15 +2022,19 @@ import { ListItem } from "@toraline.tech/ui";
 | `href` | Um endereço | Com ele, o item é um link |
 | `onClick` | Uma função | Chamada em um clique. Com ela e sem `href`, o item é um `<button>` |
 | `linkComponent` | Um componente. Padrão `"a"` | O componente que renderiza o link. Um app Next.js passa o `Link` de `next/link` |
+| `chevron` | `true` (padrão), `false` | A seta à direita de um link ou de um botão, que diz que o item abre outra página. `false` esconde a seta, por exemplo em um botão que faz algo no lugar. Um item que não pode ser pressionado nunca tem a seta |
+| `trailing` | Elementos | O que a linha mostra na ponta direita, depois do valor e da seta: uma ação, por exemplo um [`IconButton`](#iconbutton) "mais" que abre um ActionMenu, ou um ícone. Uma linha pode ter a seta, `trailing`, ou os dois. Em um link ou um botão, `trailing` fica ao lado dele, não dentro, então pode ser um botão: um toque nele não segue o link |
+| `size` | `"md"` (padrão), `"sm"` | A altura. `md`: pelo menos 64 pixels, a linha de uma lista de registros. `sm`: pelo menos 48 pixels, com uma caixa de 32 pixels para o ícone, a linha de um menu ou de uma página de configurações |
 
-- As partes e as classes são as do ListItem do app Intraweb (`components/ui/list-item.tsx`). O item tem pelo menos 64 pixels de altura.
+- As partes e as classes são as do ListItem do app Intraweb (`components/ui/list-item.tsx`). O item tem pelo menos 64 pixels de altura, ou 48 pixels com `size="sm"`.
 - Sem `href` e sem `onClick` o item é um `<div>` que não pode ser pressionado: ele não tem seta à direita nem fundo sob o ponteiro.
 - Elemento nativo principal: o `<a>`, o `<button>` ou o `<div>`. `className`, todas as outras props e `ref` vão para ele. O atributo HTML `title` não é aceito: `title` é o texto principal.
+- Com `trailing` em um link ou um botão, a linha é um `<div>` (`data-slot="row"`) com duas partes lado a lado: o link ou o botão, com o ícone, o texto, o valor e a seta, e depois `trailing`. `className` vai para esse `<div>`; todas as outras props e `ref` vão para o link ou o botão.
 - O componente não renderiza nenhum `<li>`: ponha cada item dentro de um `<li>` de uma lista.
 - Teclado: Tab move o foco para um link ou um botão; Enter segue o link; Enter e Espaço pressionam o botão. O anel de foco é desenhado dentro do item.
 - Leitor de tela: ele lê o título, a segunda linha, o valor e o status como o nome do link ou do botão. O item selecionado tem `aria-current="true"`.
-- As partes internas têm `data-slot`: `icon`, `text`, `title`, `meta`, `end`, `value`, `chevron`.
-- O tipo `ListItemProps` é exportado.
+- As partes internas têm `data-slot`: `icon`, `text`, `title`, `meta`, `end`, `value`, `chevron`, `trailing`, e `row` para o `<div>` de fora de um link ou um botão com `trailing`, cujo link ou botão então tem `main`. O `<div>` de fora pega o fundo da linha sob o ponteiro e quando selecionado, e assim a faixa de `trailing` combina.
+- A lista `listItemSizes` e os tipos `ListItemProps` e `ListItemSize` são exportados.
 - Ele não tem `"use client"`: também renderiza em um Server Component. Um item com `onClick` precisa de um Client Component em volta dele, porque uma função não pode ir de um Server Component para o navegador.
 
 ### `DetailPanel`
@@ -2586,6 +2671,39 @@ import { NavLink } from "@toraline.tech/ui";
 - Elemento nativo principal: o link, o elemento que `linkComponent` renderiza. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `label`, `badge`.
 - Os tipos `NavLinkProps` e `NavLinkLabels` são exportados. Ele não tem `"use client"`.
 
+### `BottomNav`
+
+O menu fixo na parte de baixo de um celular, com as 3 a 5 páginas principais de um app feito primeiro para o celular. Cada item mostra o seu ícone; o item atual mostra o ícone e o nome em uma pílula escura.
+
+```tsx
+import Link from "next/link";
+import { BookOpen, House, List, NotebookPen } from "lucide-react";
+import { BottomNav } from "@toraline.tech/ui";
+
+const items = [
+  { label: "Home", href: "/", icon: House },
+  { label: "Library", href: "/library", icon: BookOpen },
+  { label: "Lists", href: "/lists", icon: List },
+  { label: "Journal", href: "/journal", icon: NotebookPen },
+];
+
+<BottomNav items={items} currentPath={pathname} aria-label="Main menu" linkComponent={Link} className="md:hidden" />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `items` | Uma lista de `BottomNavItem` (`label`, `href`, `icon`, `exact`) | Os 3 a 5 itens, na ordem deles. `href` é único no menu: ele também é a chave do item para o React. `exact: true` faz um item ser o atual só na sua própria rota |
+| `currentPath` | Texto | O caminho da página em que a pessoa está, por exemplo o resultado de `usePathname()`. O item dessa rota é o atual, e também o item de uma rota acima dela (`/library` em `/library/shelf/3`), como no TabNav |
+| `aria-label` | Texto | O nome do `<nav>` para um leitor de tela, por exemplo "Menu principal". Obrigatório |
+| `linkComponent` | Um componente | Renderiza cada link. Ele recebe `href`, `className`, `aria-current`, `data-slot` e `children`. Quando falta: `"a"` |
+
+- A barra fica fixa na parte de baixo da janela, com 56 pixels de altura, com a área segura do celular (`env(safe-area-inset-bottom)`) embaixo dela, na cor da superfície com uma linha em cima. Cada item tem pelo menos 44 por 44 pixels.
+- O item atual tem `aria-current="page"` e uma pílula escura (`bg-inverse`, `text-inverse`) com o ícone e o nome; um nome com mais de 120 pixels termina com três pontos. Os outros itens mostram só o ícone, em `text-icon` (mais forte sob o ponteiro); o nome deles fica escondido na tela e é lido por um leitor de tela.
+- Teclado: Tab passa pelos links; Enter segue um deles. O componente não move o foco.
+- Não há item botão: cada item é um link. Uma página que abre um menu faz isso pela barra de cima.
+- Elemento nativo principal: o `<nav>`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `list`, `item`, `pill`, `icon`, `label`.
+- Os tipos `BottomNavProps` e `BottomNavItem` são exportados. Os nomes das props são os do TabNav e do Sidebar: `currentPath`, `aria-label`. Ele não tem `"use client"`.
+
 ### `Avatar`
 
 A foto de uma pessoa, ou as iniciais do nome dela, em um círculo.
@@ -2813,6 +2931,33 @@ import { Button, StateMessage } from "@toraline.tech/ui";
 - Elemento nativo principal: o `<div>`. `className`, todas as outras props e `ref` vão para ele. Ele tem `data-variant` com o tipo. O texto é um `<p>` com `data-slot="text"`; a ação é renderizada como o app a dá.
 - Os tipos `StateMessageProps` e `StateMessageKind` e a lista `stateMessageKinds` são exportados. Ele não tem `"use client"`.
 
+### `ActionBar`
+
+Uma barra fixa na parte de baixo de uma página interna de um app feito primeiro para o celular, com uma ou duas ações, por exemplo "Adicionar itens". A página rola por trás dela.
+
+```tsx
+import { History, Plus } from "lucide-react";
+import { ActionBar, Button } from "@toraline.tech/ui";
+
+<ActionBar aria-label="Actions of the list">
+  <Button variant="secondary" icon={History}>
+    History
+  </Button>
+  <Button icon={Plus}>Add items</Button>
+</ActionBar>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `children` | Um ou dois Buttons | As ações |
+| `aria-label` | Texto | O nome do grupo para um leitor de tela. Quando falta: o grupo não tem nome |
+
+- A barra fica fixa na parte de baixo da janela, na cor da superfície com uma linha em cima: 16 pixels nos lados, 12 pixels acima dos botões, e 12 pixels embaixo deles mais a área segura do celular (`env(safe-area-inset-bottom)`).
+- Um botão tem a largura da barra. Dois botões ficam lado a lado com a mesma largura, a 8 pixels um do outro.
+- A página deixa espaço embaixo do seu conteúdo para a barra, então o último item nunca fica escondido. A barra tem a largura da janela, e a página acrescenta o espaço.
+- Elemento nativo principal: um `<div>` com `role="group"`. `className`, todas as outras props e `ref` vão para ele.
+- O tipo `ActionBarProps` é exportado. Ele não tem `"use client"`.
+
 ### `TagBadge`
 
 Uma tag: um ponto na cor que o app escolhe, e o nome da tag.
@@ -2954,16 +3099,35 @@ import { TopBar } from "@toraline.tech/ui";
 <TopBar moduleLabel="Juno management" pageLabel="Catalog" action={<NotificationBell />} />
 ```
 
+Uma página interna de um app feito primeiro para o celular tem a seta de voltar, o nome da página e os três pontos:
+
+```tsx
+import { Ellipsis } from "lucide-react";
+import Link from "next/link";
+import { IconButton, TopBar } from "@toraline.tech/ui";
+
+<TopBar
+  back={{ label: "Back to Library", href: "/library" }}
+  linkComponent={Link}
+  pageLabel="Karma Police"
+  action={<IconButton icon={Ellipsis} aria-label="More actions" />}
+/>
+```
+
 | Prop | Valores | Significado |
 |---|---|---|
 | `moduleLabel` | Texto | O nome do módulo atual, em letras maiúsculas pequenas acima do nome da página. Não é mostrado quando é o mesmo texto de `pageLabel` |
-| `pageLabel` | Texto | O nome da página atual |
-| `action` | Elementos | O que o app põe à direita, por exemplo o sino das notificações |
+| `pageLabel` | Texto | O nome da página atual. Uma página principal de um app feito primeiro para o celular pode deixá-lo de fora: os botões ficam nos seus lugares |
+| `action` | Elementos | O que o app põe à direita, por exemplo o sino das notificações e a foto da pessoa. Vários botões ficam numa linha, a 4 pixels um do outro |
+| `leading` | Elementos | O que o app põe à esquerda, por exemplo um botão que abre um painel. Não é mostrado quando `back` é dado |
+| `back` | `{ label, href }` ou `{ label, onClick }` | A seta de voltar à esquerda de uma página interna. Com `href` é um link, só com `onClick` é um `<button>`. `label` é o nome dela para um leitor de tela, por exemplo `"Back to Library"`. Tem a aparência de um IconButton ghost de 40 pixels, e a seta vira numa página da direita para a esquerda |
+| `linkComponent` | Um componente. Padrão `"a"` | O componente que renderiza o link de `back`. Um app Next.js dá o `Link` de `next/link` |
 
 - É um `<header>`, com 56 pixels de altura, que fica no topo enquanto a página rola. Os textos são cortados com três pontos quando a barra é estreita demais.
 - Não tem classe de breakpoint: o [`AppShell`](#appshell) a esconde a partir de 1024 pixels, onde o menu lateral toma seu lugar. Sozinha, é mostrada em qualquer largura.
-- Elemento nativo principal: o `<header>`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `titles`, `module`, `page`.
-- O tipo `TopBarProps` é exportado. Não tem `"use client"`.
+- Elemento nativo principal: o `<header>`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `leading`, `back`, `titles`, `module`, `page`, `actions`.
+- Com `leading` ou `back` a barra tem 8 pixels à esquerda, os mesmos da direita. Sem eles ela mantém os seus 16 pixels.
+- Os tipos `TopBarProps` e `TopBarBack` são exportados. Não tem `"use client"`.
 
 ### `SkipLink`
 

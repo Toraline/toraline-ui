@@ -46,6 +46,11 @@ export default function Page() {
         </a>
       </p>
       <p className="mt-2">
+        <a className="text-brand underline" href="/action-bar">
+          ActionBar: a bar of one or two actions fixed at the bottom of a page
+        </a>
+      </p>
+      <p className="mt-2">
         <a className="text-brand underline" href="/card">
           Card: the plain box around one item
         </a>

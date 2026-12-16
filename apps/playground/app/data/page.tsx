@@ -184,6 +184,18 @@ export default function DataPage() {
             <ListItem title="Vacation" meta="An item that cannot be pressed" value="80 h" />
           </li>
         </ul>
+        <p className="mt-4 text-sm/5 text-secondary">The size sm, for the rows of a menu, and a link with no chevron:</p>
+        <ul className="mt-2 max-w-md overflow-hidden rounded-xl bg-surface shadow-card">
+          <li className="border-b border-subtle">
+            <ListItem size="sm" title="Profile" href="#profile" />
+          </li>
+          <li className="border-b border-subtle">
+            <ListItem size="sm" title="Settings" href="#settings" />
+          </li>
+          <li>
+            <ListItem size="sm" title="A link with no chevron" href="#no-chevron" chevron={false} />
+          </li>
+        </ul>
       </Section>
 
       <Section title="DetailPanel">
