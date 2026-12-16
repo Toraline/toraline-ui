@@ -8,6 +8,7 @@ import type { DiscardConfirmationTexts } from "../discard-confirmation/DiscardCo
 import { classNames } from "../shared/class-names.js";
 import { focusRingClass } from "../shared/focus-ring.js";
 import { mergeRefs } from "../shared/merge-refs.js";
+import { useIsPhone } from "../shared/phone.js";
 import { tabbableElements } from "../shared/overlay/focusable.js";
 import { OverlayHeader } from "../shared/overlay/OverlayHeader.js";
 import { useIsClient } from "../shared/overlay/use-is-client.js";
@@ -38,27 +39,6 @@ const panelClass =
 
 /** The dark layer behind the panel on a phone. From "md" there is none: the page next to the panel stays usable. */
 const backdropClass = "fixed inset-0 z-40 bg-overlay md:hidden";
-
-/** The media query of a phone: narrower than the breakpoint "md" (768 pixels). */
-const PHONE_QUERY = "(max-width: 47.999rem)";
-
-/** true while the window is narrower than the breakpoint "md". Without matchMedia (an old browser, a test): false. */
-function useIsPhone(): boolean {
-  const [isPhone, setIsPhone] = useState(
-    () => typeof window.matchMedia === "function" && window.matchMedia(PHONE_QUERY).matches,
-  );
-  useEffect(() => {
-    if (typeof window.matchMedia !== "function") {
-      return;
-    }
-    const query = window.matchMedia(PHONE_QUERY);
-    const update = () => setIsPhone(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  return isPhone;
-}
 
 /**
  * The side the panel opens from. From the breakpoint "md" the round corners

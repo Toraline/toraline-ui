@@ -407,3 +407,123 @@ describe("UserMenu inside a Modal", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
+
+/** Makes the window a phone (narrower than 768 pixels) for window.matchMedia. */
+function setPhone() {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: true,
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  })) as unknown as typeof window.matchMedia;
+}
+
+describe("UserMenu on a phone", () => {
+  afterEach(() => {
+    // @ts-expect-error jsdom has no matchMedia: the other tests run without it, as a desktop.
+    delete window.matchMedia;
+  });
+
+  test("a press opens a Sheet, not the menu, named by the person", async () => {
+    setPhone();
+    renderMenu();
+    const user = userEvent.setup();
+    await user.click(getTrigger());
+    expect(screen.queryByRole("menu")).toBeNull();
+    const sheet = screen.getByRole("dialog", { name: "Ana Souza" });
+    expect(sheet.getAttribute("aria-modal")).toBe("true");
+    expect(getTrigger().getAttribute("aria-expanded")).toBe("true");
+  });
+
+  test("the header has the large avatar, the name and the description", async () => {
+    setPhone();
+    renderMenu();
+    await userEvent.setup().click(getTrigger());
+    const header = screen.getByRole("dialog").querySelector('[data-slot="sheet-header"]') as HTMLElement;
+    expect(header.querySelector('[data-size="lg"]')).not.toBeNull();
+    expect(within(header).getByText("Ana Souza")).toBeDefined();
+    expect(within(header).getByText("Level 3")).toBeDefined();
+  });
+
+  test("the rows: links with a chevron, an action without one, a line before a group", async () => {
+    setPhone();
+    renderMenu();
+    await userEvent.setup().click(getTrigger());
+    const sheet = screen.getByRole("dialog");
+    const link = within(sheet).getByRole("link", { name: "My account" });
+    expect(link.getAttribute("href")).toBe("/app/personal/account");
+    expect(link.getAttribute("data-size")).toBe("sm");
+    expect(link.querySelector('[data-slot="chevron"]')).not.toBeNull();
+    const signOut = within(sheet).getByRole("button", { name: "Sign out" });
+    expect(signOut.querySelector('[data-slot="chevron"]')).toBeNull();
+    const groups = sheet.querySelectorAll('[data-slot="sheet-group"]');
+    expect(groups).toHaveLength(2);
+    expect(groups[1]?.className).toContain("border-t");
+  });
+
+  test("an action closes the Sheet, gives the focus back to the button and runs", async () => {
+    setPhone();
+    const { signOut } = renderMenu();
+    const user = userEvent.setup();
+    await user.click(getTrigger());
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sign out" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(getTrigger());
+  });
+
+  test("a link closes the Sheet", async () => {
+    setPhone();
+    renderMenu();
+    const user = userEvent.setup();
+    await user.click(getTrigger());
+    await user.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Appearance" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("a disabled action is a row that cannot be pressed, with its hint as the second line", async () => {
+    setPhone();
+    const onSelect = vi.fn();
+    renderMenu({
+      items: [{ key: "export", label: "Export", onSelect, disabled: true, hint: "Only on a computer" }],
+    });
+    await userEvent.setup().click(getTrigger());
+    const sheet = screen.getByRole("dialog");
+    const row = within(sheet).getByRole("button", { name: /Export/ });
+    expect(row.getAttribute("aria-disabled")).toBe("true");
+    expect(within(row).getByText("Only on a computer")).toBeDefined();
+    const user = userEvent.setup();
+    row.focus();
+    expect(document.activeElement).toBe(row);
+    await user.click(row);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toBeDefined();
+  });
+
+  test("Escape closes the Sheet and gives the focus back to the button", async () => {
+    setPhone();
+    renderMenu();
+    const user = userEvent.setup();
+    await user.click(getTrigger());
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(getTrigger());
+  });
+
+  test('the button says aria-haspopup="dialog" on a phone, and "menu" on the server', () => {
+    setPhone();
+    renderMenu();
+    expect(getTrigger().getAttribute("aria-haspopup")).toBe("dialog");
+    const { items } = makeItems();
+    expect(renderToString(<UserMenu name="Ana Souza" items={items} />)).toContain('aria-haspopup="menu"');
+  });
+
+  test("the Down arrow on the button opens the Sheet too", async () => {
+    setPhone();
+    renderMenu();
+    const user = userEvent.setup();
+    getTrigger().focus();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("dialog", { name: "Ana Souza" })).toBeDefined();
+  });
+});

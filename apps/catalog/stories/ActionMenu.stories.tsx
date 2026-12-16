@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Copy, Pencil, Trash2 } from "lucide-react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { page as browserPage } from "vitest/browser";
 import { ActionMenu, actionMenuTriggers } from "@toraline.tech/ui";
 import { optionList } from "./shared/option-list";
 
@@ -126,4 +127,73 @@ export const NearTheEdge: Story = {
     await expect(menuBox.right).toBeLessThanOrEqual(window.innerWidth);
     await expect(menuBox.top).toBeGreaterThanOrEqual(0);
   },
+};
+
+/**
+ * In the tests of the catalog the window is wider than 768 pixels: the phone
+ * stories make it a phone (390 by 844 pixels, an iPhone 13) before the press,
+ * and give it its size back at the end. In Storybook itself there is no test
+ * browser to resize; the viewport "mobile1" of the story is the phone.
+ */
+async function asAPhone(check: () => Promise<void>) {
+  // Outside a Vitest test the browser page is not there.
+  if ((browserPage as typeof browserPage | null) === null) {
+    await check();
+    return;
+  }
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  await browserPage.viewport(390, 844);
+  try {
+    await check();
+  } finally {
+    await browserPage.viewport(width, height);
+  }
+}
+
+/**
+ * On a phone, a press opens a Sheet with one row per action, its icon in a
+ * box of 32 pixels, and the visible title of "sheetTitle". A disabled action
+ * can get the focus and shows its hint. The story presses the button by itself.
+ */
+export const OnAPhone: Story = {
+  args: {
+    "aria-label": "Options of the collection Records",
+    sheetTitle: "Collection options",
+    items: [
+      items[0]!,
+      items[1]!,
+      { key: "archive", label: "Archive", icon: Trash2, onSelect: fn(), disabled: true, hint: "Only the owner can archive" },
+    ],
+  },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvasElement }) =>
+    asAPhone(async () => {
+      const page = getPage(canvasElement);
+      await userEvent.click(page.getByRole("button", { name: "Options of the collection Records" }));
+      const sheet = page.getByRole("dialog", { name: "Collection options" });
+      await expect(sheet).toBeVisible();
+      await expect(within(sheet).getByRole("button", { name: "Edit" })).toBeVisible();
+      await expect(within(sheet).getByRole("button", { name: /Archive/ })).toHaveAttribute("aria-disabled", "true");
+      await expect(within(sheet).getByText("Only the owner can archive")).toBeVisible();
+    }),
+};
+
+/**
+ * On a phone, with no "sheetTitle": the title of the Sheet is "aria-label",
+ * read by a screen reader and not shown. The list starts under the close
+ * button, so the first action is never under it.
+ */
+export const OnAPhoneWithoutTitle: Story = {
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvasElement }) =>
+    asAPhone(async () => {
+      const page = getPage(canvasElement);
+      await userEvent.click(page.getByRole("button", { name: "Actions of Ana" }));
+      const sheet = page.getByRole("dialog", { name: "Actions of Ana" });
+      await expect(sheet).toBeVisible();
+      const close = within(sheet).getByRole("button", { name: "Close" }).getBoundingClientRect();
+      const first = within(sheet).getByRole("button", { name: "Edit" }).getBoundingClientRect();
+      await expect(first.top).toBeGreaterThanOrEqual(close.bottom);
+    }),
 };

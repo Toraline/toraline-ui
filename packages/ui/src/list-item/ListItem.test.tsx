@@ -304,4 +304,28 @@ describe("ListItem", () => {
       expect(document.querySelector('[data-slot="row"]')).toBeNull();
     });
   });
+
+  describe("disabled", () => {
+    test("is a button that can get the focus, with aria-disabled, and does nothing", async () => {
+      const onClick = vi.fn();
+      render(<ListItem title="Export" meta="Only on a computer" onClick={onClick} disabled />);
+      const item = screen.getByRole("button", { name: /Export/ });
+      expect(item.getAttribute("aria-disabled")).toBe("true");
+      expect(item.className).toContain("opacity-50");
+      expect(item.className).not.toContain("hover:bg-subtle");
+      expect(item.querySelector('[data-slot="chevron"]')).toBeNull();
+      const user = userEvent.setup();
+      await user.tab();
+      expect(document.activeElement).toBe(item);
+      await user.click(item);
+      await user.keyboard("{Enter}");
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    test("with href it is still a button, not a link", () => {
+      render(<ListItem title="Export" href="/export" disabled />);
+      expect(screen.queryByRole("link")).toBeNull();
+      expect(screen.getByRole("button", { name: "Export" }).getAttribute("aria-disabled")).toBe("true");
+    });
+  });
 });
