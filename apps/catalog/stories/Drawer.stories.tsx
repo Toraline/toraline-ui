@@ -1,8 +1,9 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { Button, Drawer, Field, TextInput } from "@toraline.tech/ui";
+import { Button, Drawer, Field, TextInput, drawerSides } from "@toraline.tech/ui";
 import type { DrawerProps } from "@toraline.tech/ui";
+import { optionList } from "./shared/option-list";
 
 /** A button that opens the Drawer, as an app does it: the app renders the Drawer while it is open. */
 function DrawerExample({ children, onClose, footer, ...drawerProps }: Partial<DrawerProps>) {
@@ -61,8 +62,9 @@ function DrawerExample({ children, onClose, footer, ...drawerProps }: Partial<Dr
 const getPage = (canvasElement: HTMLElement) => within(canvasElement.ownerDocument.body);
 
 /**
- * A panel on the right side of the screen that leaves the page next to it
- * visible and usable. Its footer stays at the bottom, outside the part that
+ * A panel on one side of the screen (the right by default, or the left) that
+ * leaves the page next to it visible and usable. On a phone it leaves 56
+ * pixels of the page visible behind a dark layer. Its footer stays at the bottom, outside the part that
  * scrolls. The focus goes into the panel, the Tab key stays inside, Escape
  * closes it, and the focus goes back to the button that opened it.
  */
@@ -74,6 +76,7 @@ const meta = {
     onClose: fn(),
   },
   argTypes: {
+    side: optionList(drawerSides, "inline-radio"),
     actions: { control: false },
     footer: { control: false },
   },

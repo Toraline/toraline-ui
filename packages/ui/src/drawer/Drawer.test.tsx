@@ -41,6 +41,77 @@ async function openDrawer() {
   return user;
 }
 
+/** Makes the window a phone (narrower than 768 pixels) or a desktop for window.matchMedia. */
+function setPhone(isPhone: boolean) {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: isPhone,
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  })) as unknown as typeof window.matchMedia;
+}
+
+describe("Drawer on a phone", () => {
+  afterEach(() => {
+    // @ts-expect-error jsdom has no matchMedia: the tests of a desktop run without it.
+    delete window.matchMedia;
+  });
+
+  test("shows a dark layer that closes the panel on a tap, hidden from 768 pixels", async () => {
+    setPhone(true);
+    render(<Page />);
+    await openDrawer();
+    const backdrop = document.querySelector('[data-slot="backdrop"]') as HTMLElement;
+    expect(backdrop.getAttribute("aria-hidden")).toBe("true");
+    expect(backdrop.className.split(" ")).toEqual(expect.arrayContaining(["bg-overlay", "md:hidden"]));
+    await userEvent.setup().click(backdrop);
+    expect(queryDrawer()).toBeNull();
+  });
+
+  test("a tap on the layer asks first when something was typed and discardConfirmation is given", async () => {
+    setPhone(true);
+    const user = userEvent.setup();
+    render(
+      <Page
+        discardConfirmation={{ title: "Discard?", description: "Lost.", discardLabel: "Discard", keepEditingLabel: "Keep editing" }}
+      />,
+    );
+    await user.click(getOpener());
+    await user.type(screen.getByRole("textbox", { name: "Client" }), "Ana");
+    await user.click(document.querySelector('[data-slot="backdrop"]') as HTMLElement);
+    expect(screen.getByRole("alertdialog")).toBeDefined();
+    expect(getDrawer()).toBeDefined();
+  });
+
+  test("is modal: aria-modal is true and the focus stays inside", async () => {
+    setPhone(true);
+    const user = userEvent.setup();
+    render(<Page />);
+    await user.click(getOpener());
+    expect(getDrawer().getAttribute("aria-modal")).toBe("true");
+    screen.getByRole("button", { name: "Order 13" }).focus();
+    expect(getDrawer().contains(document.activeElement)).toBe(true);
+  });
+
+  test("leaves 56 pixels of the page visible, and is as wide as before from 768 pixels", async () => {
+    setPhone(true);
+    render(<Page />);
+    await openDrawer();
+    expect(getDrawer().className.split(" ")).toEqual(expect.arrayContaining(["w-[calc(100%-var(--spacing)*14)]", "md:w-full"]));
+  });
+
+  test("on a desktop the panel is not modal and the focus can leave it", async () => {
+    setPhone(false);
+    const user = userEvent.setup();
+    render(<Page />);
+    await user.click(getOpener());
+    expect(getDrawer().getAttribute("aria-modal")).toBe("false");
+    const other = screen.getByRole("button", { name: "Order 13" });
+    other.focus();
+    expect(document.activeElement).toBe(other);
+  });
+});
+
 describe("Drawer", () => {
   test("is a dialog that leaves the page usable, with its title as its name, rendered in <body>", async () => {
     render(<Page />);
@@ -97,7 +168,7 @@ describe("Drawer", () => {
     await openDrawer();
     const classes = getDrawer().className.split(" ");
     expect(getDrawer().getAttribute("data-side")).toBe("left");
-    expect(classes).toEqual(expect.arrayContaining(["left-0", "md:rounded-r-2xl", "w-full"]));
+    expect(classes).toEqual(expect.arrayContaining(["left-0", "md:rounded-r-2xl", "md:w-full"]));
     expect(classes).not.toContain("right-0");
     expect(classes).not.toContain("md:rounded-l-2xl");
   });
