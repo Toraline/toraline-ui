@@ -2596,20 +2596,20 @@ import { BookOpen, House, List, NotebookPen } from "lucide-react";
 import { BottomNav } from "@toraline.tech/ui";
 
 const items = [
-  { key: "home", label: "Home", href: "/", icon: House },
-  { key: "library", label: "Library", href: "/library", icon: BookOpen },
-  { key: "lists", label: "Lists", href: "/lists", icon: List },
-  { key: "journal", label: "Journal", href: "/journal", icon: NotebookPen },
+  { label: "Home", href: "/", icon: House },
+  { label: "Library", href: "/library", icon: BookOpen },
+  { label: "Lists", href: "/lists", icon: List },
+  { label: "Journal", href: "/journal", icon: NotebookPen },
 ];
 
-<BottomNav items={items} currentHref={pathname} label="Main menu" linkComponent={Link} className="md:hidden" />
+<BottomNav items={items} currentPath={pathname} aria-label="Main menu" linkComponent={Link} className="md:hidden" />
 ```
 
 | Prop | Values | Meaning |
 |---|---|---|
-| `items` | A list of `BottomNavItem` (`key`, `label`, `href`, `icon`) | The 3 to 5 items, in their order. Outside that range the menu warns in the console |
-| `currentHref` | Text | The address of the current page. The item with the same `href` is current. An app with nested pages gives the `href` of the item the page belongs to |
-| `label` | Text | The name of the `<nav>` for a screen reader, for example "Main menu". Required |
+| `items` | A list of `BottomNavItem` (`label`, `href`, `icon`) | The 3 to 5 items, in their order. `href` is unique in the menu: it is also the key of the item for React |
+| `currentPath` | Text | The address of the current page. The item with the same `href` is current. An app with nested pages gives the `href` of the item the page belongs to |
+| `aria-label` | Text | The name of the `<nav>` for a screen reader, for example "Main menu". Required |
 | `linkComponent` | A component | Renders each link. It receives `href`, `className`, `aria-current`, `data-slot` and `children`. When missing: `"a"` |
 
 - The bar is fixed at the bottom of the window, 56 pixels high, with the safe area of the phone (`env(safe-area-inset-bottom)`) under it, on the surface color with a line at the top. Each item is at least 44 by 44 pixels.
@@ -2617,7 +2617,7 @@ const items = [
 - Keyboard: Tab goes through the links; Enter follows one. The component does not move the focus.
 - There is no button item: every item is a link. A page that opens a menu does it from the top bar.
 - Main native element: the `<nav>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `list`, `item`, `pill`, `icon`, `label`.
-- The types `BottomNavProps` and `BottomNavItem` and the numbers `BOTTOM_NAV_MIN_ITEMS` and `BOTTOM_NAV_MAX_ITEMS` are exported. It has no `"use client"`.
+- The types `BottomNavProps` and `BottomNavItem` are exported. The names of the props are the ones of TabNav and Sidebar: `currentPath`, `aria-label`. It has no `"use client"`.
 
 ### `Avatar`
 

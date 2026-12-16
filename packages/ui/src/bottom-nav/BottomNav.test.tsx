@@ -3,13 +3,12 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
 import type { ComponentProps } from "react";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import { BottomNav } from "./index";
 import type { BottomNavItem } from "./index";
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
 });
 
 /** A small icon component, with the props an icon of "lucide-react" accepts. */
@@ -27,23 +26,23 @@ function AppLink({ href, ...anchorProps }: ComponentProps<"a">) {
 }
 
 const items: BottomNavItem[] = [
-  { key: "home", label: "Home", href: "/", icon: HomeIcon },
-  { key: "library", label: "Library", href: "/library", icon: HomeIcon },
-  { key: "lists", label: "Lists", href: "/lists", icon: HomeIcon },
-  { key: "journal", label: "Journal", href: "/journal", icon: HomeIcon },
+  { label: "Home", href: "/", icon: HomeIcon },
+  { label: "Library", href: "/library", icon: HomeIcon },
+  { label: "Lists", href: "/lists", icon: HomeIcon },
+  { label: "Journal", href: "/journal", icon: HomeIcon },
 ];
 
 describe("BottomNav", () => {
-  test("renders a <nav> named by label, with a list of links", () => {
-    render(<BottomNav items={items} label="Main menu" currentHref="/" />);
+  test("renders a <nav> named by aria-label, with a list of links", () => {
+    render(<BottomNav items={items} aria-label="Main menu" currentPath="/" />);
     const nav = screen.getByRole("navigation", { name: "Main menu" });
     const links = within(nav).getAllByRole("link");
     expect(links.map((link) => link.getAttribute("href"))).toEqual(["/", "/library", "/lists", "/journal"]);
     expect(nav.querySelector('[data-slot="list"]')?.tagName).toBe("UL");
   });
 
-  test('the item of "currentHref" has aria-current="page" and the pill with its name', () => {
-    render(<BottomNav items={items} label="Main menu" currentHref="/lists" />);
+  test('the item of "currentPath" has aria-current="page" and the pill with its name', () => {
+    render(<BottomNav items={items} aria-label="Main menu" currentPath="/lists" />);
     const current = screen.getByRole("link", { name: "Lists" });
     expect(current.getAttribute("aria-current")).toBe("page");
     const pill = current.querySelector('[data-slot="pill"]');
@@ -53,28 +52,28 @@ describe("BottomNav", () => {
   });
 
   test("the other items show only the icon; the name is read by a screen reader", () => {
-    render(<BottomNav items={items} label="Main menu" currentHref="/" />);
+    render(<BottomNav items={items} aria-label="Main menu" currentPath="/" />);
     const other = screen.getByRole("link", { name: "Library" });
     expect(other.getAttribute("aria-current")).toBeNull();
     expect(other.querySelector('[data-slot="pill"]')).toBeNull();
     expect(other.querySelector('[data-slot="label"]')?.className).toContain("sr-only");
   });
 
-  test("without currentHref no item is current", () => {
-    render(<BottomNav items={items} label="Main menu" />);
+  test("without currentPath no item is current", () => {
+    render(<BottomNav items={items} aria-label="Main menu" />);
     expect(screen.queryByRole("link", { current: "page" })).toBeNull();
     expect(document.querySelector('[data-slot="pill"]')).toBeNull();
   });
 
   test("the icons are hidden from a screen reader", () => {
-    render(<BottomNav items={items} label="Main menu" currentHref="/" />);
+    render(<BottomNav items={items} aria-label="Main menu" currentPath="/" />);
     for (const icon of screen.getAllByTestId("icon")) {
       expect(icon.getAttribute("aria-hidden")).toBe("true");
     }
   });
 
   test("each item is at least 44 by 44 pixels, and the bar keeps the safe area", () => {
-    render(<BottomNav items={items} label="Main menu" currentHref="/" />);
+    render(<BottomNav items={items} aria-label="Main menu" currentPath="/" />);
     for (const link of screen.getAllByRole("link")) {
       expect(link.className).toContain("min-h-11");
       expect(link.className).toContain("min-w-11");
@@ -85,7 +84,7 @@ describe("BottomNav", () => {
   });
 
   test("linkComponent renders each link", () => {
-    render(<BottomNav items={items} label="Main menu" currentHref="/" linkComponent={AppLink} />);
+    render(<BottomNav items={items} aria-label="Main menu" currentPath="/" linkComponent={AppLink} />);
     for (const link of screen.getAllByRole("link")) {
       expect(link.getAttribute("data-app-link")).toBe("true");
     }
@@ -94,33 +93,15 @@ describe("BottomNav", () => {
 
   test("className, other props and ref go to the <nav>", () => {
     const ref = createRef<HTMLElement>();
-    render(<BottomNav items={items} label="Main menu" className="md:hidden" data-testid="bar" ref={ref} />);
+    render(<BottomNav items={items} aria-label="Main menu" className="md:hidden" data-testid="bar" ref={ref} />);
     const nav = screen.getByTestId("bar");
     expect(nav.tagName).toBe("NAV");
     expect(nav.className).toContain("md:hidden");
     expect(ref.current).toBe(nav);
   });
 
-  test("warns in the console with fewer than 3 or more than 5 items", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(<BottomNav items={items.slice(0, 2)} label="Main menu" />);
-    expect(warn).toHaveBeenCalledTimes(1);
-    cleanup();
-    warn.mockClear();
-    const six = [...items, { ...items[0]!, key: "a", href: "/a" }, { ...items[0]!, key: "b", href: "/b" }];
-    render(<BottomNav items={six} label="Main menu" />);
-    expect(warn).toHaveBeenCalledTimes(1);
-  });
-
-  test("does not warn with 3 to 5 items", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    render(<BottomNav items={items.slice(0, 3)} label="Main menu" />);
-    render(<BottomNav items={[...items, { ...items[0]!, key: "e", href: "/e" }]} label="Main menu" />);
-    expect(warn).not.toHaveBeenCalled();
-  });
-
   test("renders on the server", () => {
-    const html = renderToString(<BottomNav items={items} label="Main menu" currentHref="/" />);
+    const html = renderToString(<BottomNav items={items} aria-label="Main menu" currentPath="/" />);
     expect(html).toContain('aria-label="Main menu"');
     expect(html).toContain('aria-current="page"');
   });

@@ -14,11 +14,11 @@ import type { BottomNavItem } from "@toraline.tech/ui";
  */
 
 const items: BottomNavItem[] = [
-  { key: "home", label: "Home", href: "/", icon: House },
-  { key: "library", label: "Library", href: "/library", icon: BookOpen },
-  { key: "lists", label: "Lists", href: "/lists", icon: List },
-  { key: "journal", label: "Journal", href: "/journal", icon: NotebookPen },
-  { key: "friends", label: "Friends", href: "/friends", icon: Users },
+  { label: "Home", href: "/", icon: House },
+  { label: "Library", href: "/library", icon: BookOpen },
+  { label: "Lists", href: "/lists", icon: List },
+  { label: "Journal", href: "/journal", icon: NotebookPen },
+  { label: "Friends", href: "/friends", icon: Users },
 ];
 
 const meta = {
@@ -26,8 +26,8 @@ const meta = {
   component: BottomNav,
   args: {
     items,
-    currentHref: "/",
-    label: "Main menu",
+    currentPath: "/",
+    "aria-label": "Main menu",
   },
   argTypes: {
     items: { control: false },
@@ -59,19 +59,19 @@ export const Default: Story = {
 
 /** Another page is current: the pill moves to "Lists". */
 export const AnotherPage: Story = {
-  args: { currentHref: "/lists" },
+  args: { currentPath: "/lists" },
 };
 
 /** 3 items, the fewest the menu is made for. */
 export const ThreeItems: Story = {
-  args: { items: items.slice(0, 3), currentHref: "/library" },
+  args: { items: items.slice(0, 3), currentPath: "/library" },
 };
 
 /** A long name in the pill ends with three dots at 120 pixels. A screen reader reads the full name. */
 export const LongName: Story = {
   args: {
     items: [items[0]!, { ...items[1]!, label: "Library and wish lists" }, items[4]!],
-    currentHref: "/library",
+    currentPath: "/library",
   },
 };
 
@@ -89,18 +89,18 @@ export const Focused: Story = {
 /** A press on an item makes it the current one. The link component of the story changes the current page in the place of a real navigation. */
 export const Navigation: Story = {
   render: function Render(args) {
-    const [currentHref, setCurrentHref] = useState(args.currentHref);
+    const [currentPath, setCurrentPath] = useState(args.currentPath);
     const RouteLink = ({ href, ...anchorProps }: ComponentProps<"a">) => (
       <a
         {...anchorProps}
         href={href}
         onClick={(event) => {
           event.preventDefault();
-          setCurrentHref(href);
+          setCurrentPath(href);
         }}
       />
     );
-    return <BottomNav {...args} currentHref={currentHref} linkComponent={RouteLink} />;
+    return <BottomNav {...args} currentPath={currentPath} linkComponent={RouteLink} />;
   },
   play: async ({ canvasElement }) => {
     const nav = within(canvasElement).getByRole("navigation", { name: "Main menu" });

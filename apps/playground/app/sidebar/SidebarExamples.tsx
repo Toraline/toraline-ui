@@ -312,17 +312,17 @@ export function SidebarExamples() {
 
 /** The 5 main pages of a mobile-first app. */
 const bottomNavItems: BottomNavItem[] = [
-  { key: "home", label: "Home", href: "/", icon: House },
-  { key: "library", label: "Library", href: "/library", icon: BookOpen },
-  { key: "lists", label: "Lists", href: "/lists", icon: List },
-  { key: "journal", label: "Journal", href: "/journal", icon: NotebookPen },
-  { key: "friends", label: "Friends", href: "/friends", icon: Users },
+  { label: "Home", href: "/", icon: House },
+  { label: "Library", href: "/library", icon: BookOpen },
+  { label: "Lists", href: "/lists", icon: List },
+  { label: "Journal", href: "/journal", icon: NotebookPen },
+  { label: "Friends", href: "/friends", icon: Users },
 ];
 
 const shortBottomNavItems: BottomNavItem[] = [
-  { key: "home", label: "Home", href: "/", icon: House },
-  { key: "library", label: "Library and wish lists", href: "/library-and-wish-lists", icon: BookOpen },
-  { key: "friends", label: "Friends", href: "/friends", icon: Users },
+  { label: "Home", href: "/", icon: House },
+  { label: "Library and wish lists", href: "/library-and-wish-lists", icon: BookOpen },
+  { label: "Friends", href: "/friends", icon: Users },
 ];
 
 /**
@@ -334,7 +334,7 @@ function BottomNavExample({ items, firstPath }: { items: BottomNavItem[]; firstP
   return (
     <div className="relative h-48 max-w-sm [transform:translateZ(0)] overflow-hidden rounded-lg border border-default bg-page">
       <p className="p-4 text-sm/5 text-secondary">The current path: {currentPath}</p>
-      <BottomNav items={items} currentHref={currentPath} label="Main menu" linkComponent={RouteLink} />
+      <BottomNav items={items} currentPath={currentPath} aria-label="Main menu" linkComponent={RouteLink} />
     </div>
   );
 }

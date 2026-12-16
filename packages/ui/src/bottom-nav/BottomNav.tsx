@@ -5,14 +5,10 @@ import type { IconComponent } from "../shared/icon.js";
 
 /*
  * The menu fixed at the bottom of a phone that opens the 3 to 5 main pages
- * of a mobile-first app. The look is the one of the Curiodeca design: every
- * item shows its icon, and the current item shows its icon and its name in a
- * dark pill. The app Intraweb keeps its own bottom bar.
+ * of a mobile-first app. Every item shows its icon, and the current item
+ * shows its icon and its name in a dark pill. The app Intraweb keeps its own
+ * bottom bar.
  */
-
-/** The fewest and the most items the menu is made for. */
-export const BOTTOM_NAV_MIN_ITEMS = 3;
-export const BOTTOM_NAV_MAX_ITEMS = 5;
 
 /** The bar: fixed at the bottom, 56 pixels high, with the safe area of the phone under it. */
 const rootClass = classNames(
@@ -38,10 +34,7 @@ const itemClass = classNames(
 const currentItemClass = "text-inverse hover:text-inverse active:bg-transparent";
 
 /** The pill of the current item: dark, 40 pixels high, with the icon and the name. */
-const pillClass = classNames(
-  "flex h-10 items-center gap-2 rounded-full bg-inverse px-4 text-inverse",
-  "motion-safe:transition-colors",
-);
+const pillClass = "flex h-10 items-center gap-2 rounded-full bg-inverse px-4 text-inverse";
 
 const iconClass = "size-6 shrink-0";
 
@@ -49,27 +42,25 @@ const iconClass = "size-6 shrink-0";
 const labelClass = "max-w-30 truncate font-heading text-xs/4 font-medium";
 
 export type BottomNavItem = {
-  /** A key unique in the list, for React. */
-  key: string;
   /** The name of the page. Shown in the pill of the current item, and read by a screen reader for every item. */
   label: string;
-  /** The address of the page. */
+  /** The address of the page. Unique in the menu: it is also the key of the item for React. */
   href: string;
   /** The icon: a component that draws an <svg> with the color of the text. */
   icon: IconComponent;
 };
 
 export type BottomNavProps = Omit<ComponentProps<"nav">, "children" | "aria-label"> & {
-  /** The 3 to 5 items, in their order. Outside that range the menu warns in the console. */
+  /** The 3 to 5 items, in their order. */
   items: readonly BottomNavItem[];
   /**
    * The address of the current page. The item with the same "href" is
    * current: it has aria-current="page" and the pill. An app with nested
    * pages gives the "href" of the item the page belongs to.
    */
-  currentHref?: string;
+  currentPath?: string;
   /** The name of the <nav> for a screen reader, for example "Main menu". */
-  label: string;
+  "aria-label": string;
   /**
    * The component that renders each link. It receives "href", "className",
    * "aria-current", "data-slot" and "children". When missing: "a". A Next.js
@@ -81,7 +72,7 @@ export type BottomNavProps = Omit<ComponentProps<"nav">, "children" | "aria-labe
 /**
  * The bottom menu of a phone: a <nav> with a list of 3 to 5 links.
  *
- * - The current item (its "href" is "currentHref") shows its icon and its
+ * - The current item (its "href" is "currentPath") shows its icon and its
  *   name in a pill and has aria-current="page". The other items show only
  *   the icon; their name is hidden on the screen and read by a screen reader.
  * - Fixed at the bottom of the window, above the safe area of the phone.
@@ -91,23 +82,16 @@ export type BottomNavProps = Omit<ComponentProps<"nav">, "children" | "aria-labe
  */
 export function BottomNav({
   items,
-  currentHref,
-  label,
+  currentPath,
   linkComponent: LinkComponent = "a",
   className,
   ...navProps
 }: BottomNavProps) {
-  if (items.length < BOTTOM_NAV_MIN_ITEMS || items.length > BOTTOM_NAV_MAX_ITEMS) {
-    console.warn(
-      `BottomNav: give ${BOTTOM_NAV_MIN_ITEMS} to ${BOTTOM_NAV_MAX_ITEMS} items; it received ${items.length}.`,
-    );
-  }
-
   return (
-    <nav {...navProps} aria-label={label} className={classNames(rootClass, className)}>
+    <nav {...navProps} className={classNames(rootClass, className)}>
       <ul data-slot="list" className={listClass}>
         {items.map((item) => {
-          const isCurrent = currentHref !== undefined && item.href === currentHref;
+          const isCurrent = currentPath !== undefined && item.href === currentPath;
           const Icon = item.icon;
           const icon = (
             <span data-slot="icon" className="contents">
@@ -115,7 +99,7 @@ export function BottomNav({
             </span>
           );
           return (
-            <li key={item.key} className="flex">
+            <li key={item.href} className="flex">
               <LinkComponent
                 href={item.href}
                 aria-current={isCurrent ? "page" : undefined}
