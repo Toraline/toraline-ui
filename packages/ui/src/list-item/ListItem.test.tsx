@@ -209,8 +209,80 @@ describe("ListItem", () => {
       expect(classes).toEqual(expect.arrayContaining(["min-h-12", "py-2"]));
       expect(classes).not.toContain("min-h-16");
       const box = link.querySelector('[data-slot="icon"]') as HTMLElement;
-      expect(box.className.split(" ")).toEqual(expect.arrayContaining(["size-8", "rounded-lg"]));
+      expect(box.className.split(" ")).toEqual(expect.arrayContaining(["size-8", "rounded-md"]));
       expect(screen.getByTestId("icon").getAttribute("class")).toContain("size-4");
+    });
+  });
+
+  describe("trailing", () => {
+    const more = <button type="button">More</button>;
+
+    test("chevron only: no trailing part", () => {
+      render(<ListItem title="Shelf" href="/shelf" />);
+      const link = screen.getByRole("link", { name: /Shelf/ });
+      expect(link.querySelector('[data-slot="chevron"]')).not.toBeNull();
+      expect(document.querySelector('[data-slot="trailing"]')).toBeNull();
+      expect(document.querySelector('[data-slot="row"]')).toBeNull();
+    });
+
+    test("action only: the action is next to the link, not inside it, and the link has no chevron", () => {
+      render(<ListItem title="Shelf" href="/shelf" chevron={false} trailing={more} />);
+      const link = screen.getByRole("link", { name: /Shelf/ });
+      const action = screen.getByRole("button", { name: "More" });
+      expect(link.contains(action)).toBe(false);
+      expect(link.querySelector('[data-slot="chevron"]')).toBeNull();
+      const row = document.querySelector('[data-slot="row"]') as HTMLElement;
+      expect(row.tagName).toBe("DIV");
+      expect([...row.children]).toEqual([link, action.parentElement]);
+    });
+
+    test("both: the chevron in the link, then the action next to it", () => {
+      render(<ListItem title="Shelf" href="/shelf" trailing={more} />);
+      const link = screen.getByRole("link", { name: /Shelf/ });
+      expect(link.querySelector('[data-slot="chevron"]')).not.toBeNull();
+      expect(link.contains(screen.getByRole("button", { name: "More" }))).toBe(false);
+    });
+
+    test("a click on the action does not follow the link or press the row button", async () => {
+      const user = userEvent.setup();
+      const onRow = vi.fn();
+      const onMore = vi.fn();
+      render(
+        <ListItem
+          title="Shelf"
+          onClick={onRow}
+          trailing={
+            <button type="button" onClick={onMore}>
+              More
+            </button>
+          }
+        />,
+      );
+      await user.click(screen.getByRole("button", { name: "More" }));
+      expect(onMore).toHaveBeenCalledTimes(1);
+      expect(onRow).not.toHaveBeenCalled();
+      const rowButton = screen.getByRole("button", { name: /Shelf/ });
+      expect(rowButton.contains(screen.getByRole("button", { name: "More" }))).toBe(false);
+    });
+
+    test("with trailing, className goes to the outer div, other props and ref to the link", () => {
+      const ref = createRef<HTMLAnchorElement>();
+      render(<ListItem title="Shelf" href="/shelf" trailing={more} className="border-b" data-testid="link" ref={ref} />);
+      const row = document.querySelector('[data-slot="row"]') as HTMLElement;
+      expect(row.className.split(" ")).toContain("border-b");
+      const link = screen.getByTestId("link");
+      expect(link.tagName).toBe("A");
+      expect(link.className.split(" ")).not.toContain("border-b");
+      expect(ref.current).toBe(link);
+    });
+
+    test("on a row that cannot be pressed, the trailing part is at the end inside the row", () => {
+      render(<ListItem title="Loved" trailing={<span data-testid="heart" />} data-testid="item" />);
+      const item = screen.getByTestId("item");
+      expect(item.tagName).toBe("DIV");
+      expect(item.lastElementChild?.getAttribute("data-slot")).toBe("trailing");
+      expect(item.contains(screen.getByTestId("heart"))).toBe(true);
+      expect(document.querySelector('[data-slot="row"]')).toBeNull();
     });
   });
 });

@@ -41,12 +41,24 @@ const sizeClass: Record<ListItemSize, string> = {
   sm: "min-h-12 py-2",
 };
 
+/** The trailing part inside the row: at the end, after the value and the chevron. */
+const trailingClass = "flex shrink-0 items-center";
+
+/** A link or a button with a trailing part: the outer <div> holds the two side by side. */
+const splitRowClass = "flex w-full items-center";
+
+/** The link or the button of such a row: it takes the width that the trailing part leaves, with 8 pixels after the chevron. */
+const splitMainClass = "min-w-0 flex-1 pr-2";
+
+/** The trailing part next to the link or the button: 8 pixels from the end of the row. */
+const splitTrailingClass = "flex shrink-0 items-center pr-2";
+
 const iconBoxClass = "flex shrink-0 items-center justify-center bg-primary-subtle";
 
 /** The box of the icon of each size: 40 pixels for "md", 32 for "sm". */
 const iconBoxSizeClass: Record<ListItemSize, string> = {
   md: "size-10 rounded-[10px]",
-  sm: "size-8 rounded-lg",
+  sm: "size-8 rounded-md",
 };
 
 /** The icon of each size: 20 pixels for "md", 16 for "sm". */
@@ -91,6 +103,14 @@ export type ListItemProps = Omit<HTMLAttributes<HTMLElement>, "title" | "onClick
    * missing: true.
    */
   chevron?: boolean;
+  /**
+   * What the row shows at its right end, after the value and the chevron: an
+   * action, for example a "more" button that opens an ActionMenu, or an icon.
+   * A row with the chevron, the trailing part, or both. On a link or a button
+   * the trailing part sits next to it, not inside it, so it can be a button:
+   * a press on it does not follow the link. When missing: nothing.
+   */
+  trailing?: ReactNode;
   /** The height: "md" (at least 64 pixels) or "sm" (at least 48 pixels). When missing: "md". */
   size?: ListItemSize;
   /** Points to the element of the item: the <a>, the <button> or the <div>. */
@@ -123,12 +143,17 @@ function ChevronIcon() {
  * - With "href" it is a link, with only "onClick" it is a <button>, and with
  *   neither it is a <div> that cannot be pressed. A link or a button shows an
  *   arrow on the right, unless "chevron" is false.
- * - "size" is "md" (at least 64 pixels high) or "sm" (48 pixels).
+ * - "size" is "md" (at least 64 pixels high) or "sm" (at least 48 pixels).
+ * - "trailing" is shown at the right end. On a link or a button, the row is a
+ *   <div> with two parts side by side: the link or the button, and the
+ *   trailing part, so an action in it is not inside the link.
  * - Keyboard: Tab moves the focus to a link or a button; Enter follows the
  *   link; Enter and Space press the button.
  * - Screen reader: the selected item has aria-current="true".
  * - Put each item inside an <li> of a list.
  * - "className", every other prop and "ref" go to the element of the item.
+ *   With "trailing" on a link or a button, "className" goes to the outer
+ *   <div>, and every other prop and "ref" go to the link or the button.
  */
 export function ListItem({
   title,
@@ -141,6 +166,7 @@ export function ListItem({
   onClick,
   linkComponent: LinkComponent = "a",
   chevron = true,
+  trailing,
   size = "md",
   className,
   ref,
@@ -149,12 +175,25 @@ export function ListItem({
   const isInteractive = href !== undefined || onClick !== undefined;
   const hasValue = value !== undefined && value !== null && value !== false;
   const hasStatus = status !== undefined && status !== null && status !== false;
+  const hasTrailing = trailing !== undefined && trailing !== null && trailing !== false;
+  // A link or a button with a trailing part: the two are siblings in an outer <div>.
+  const isSplit = isInteractive && hasTrailing;
   const sharedProps = {
     ...elementProps,
     "aria-current": selected ? ("true" as const) : elementProps["aria-current"],
-    className: classNames(baseClass, sizeClass[size], isInteractive && interactiveClass, className),
+    className: classNames(
+      baseClass,
+      sizeClass[size],
+      isInteractive && interactiveClass,
+      isSplit ? splitMainClass : className,
+    ),
     "data-size": size,
   };
+  const trailingPart = hasTrailing ? (
+    <span className={isSplit ? splitTrailingClass : trailingClass} data-slot="trailing">
+      {trailing}
+    </span>
+  ) : null;
   const content = (
     <>
       {Icon ? (
@@ -183,26 +222,37 @@ export function ListItem({
         </span>
       ) : null}
       {isInteractive && chevron ? <ChevronIcon /> : null}
+      {isSplit ? null : trailingPart}
     </>
   );
 
+  let item: ReactNode;
   if (href !== undefined) {
-    return (
+    item = (
       <LinkComponent {...sharedProps} ref={ref} href={href} onClick={onClick}>
         {content}
       </LinkComponent>
     );
-  }
-  if (onClick !== undefined) {
-    return (
+  } else if (onClick !== undefined) {
+    item = (
       <button {...sharedProps} ref={ref as Ref<HTMLButtonElement>} type="button" onClick={onClick}>
         {content}
       </button>
     );
+  } else {
+    return (
+      <div {...sharedProps} ref={ref as Ref<HTMLDivElement>}>
+        {content}
+      </div>
+    );
+  }
+  if (!isSplit) {
+    return item;
   }
   return (
-    <div {...sharedProps} ref={ref as Ref<HTMLDivElement>}>
-      {content}
+    <div className={classNames(splitRowClass, className)} data-slot="row" data-size={size}>
+      {item}
+      {trailingPart}
     </div>
   );
 }
