@@ -30,8 +30,8 @@ const pageClass = "truncate font-heading text-base/6 font-medium text-primary";
 /** The slot at the left. */
 const leadingClass = "flex shrink-0 items-center";
 
-/** The buttons at the right, in a row with 8 pixels between them: the space they had before this part existed. */
-const actionsClass = "flex shrink-0 items-center gap-2";
+/** The buttons at the right, in a row with 4 pixels between them, as the brief says. */
+const actionsClass = "flex shrink-0 items-center gap-1";
 
 /** The back arrow: the look of a ghost IconButton of the size "md", a square of 40 pixels. */
 const backClass = classNames(
@@ -44,14 +44,22 @@ const backClass = classNames(
 const backIconClass = "size-5 rtl:rotate-180";
 
 /** The back arrow of an inside page: a link or a button. */
-export type TopBarBack = {
-  /** The name of the arrow for a screen reader, for example "Back to Library". Required: the arrow has no visible text. */
-  label: string;
-  /** The address of the page before. With it, the arrow is a link. */
-  href?: string;
-  /** Called on a press. With it and no "href", the arrow is a <button>. */
-  onClick?: () => void;
-};
+export type TopBarBack =
+  | {
+      /** The name of the arrow for a screen reader, for example "Back to Library". Required: the arrow has no visible text. */
+      label: string;
+      /** The address of the page before. With it, the arrow is a link. */
+      href: string;
+      /** Called on a press, before the link is followed. */
+      onClick?: () => void;
+    }
+  | {
+      /** The name of the arrow for a screen reader, for example "Back to Library". Required: the arrow has no visible text. */
+      label: string;
+      href?: undefined;
+      /** Called on a press. With no "href", the arrow is a <button>. */
+      onClick: () => void;
+    };
 
 export type TopBarProps = Omit<ComponentProps<"header">, "children"> & {
   /** The name of the current module, in small capital letters above the name of the page. It is not shown when it is the same text as "pageLabel". */

@@ -2952,9 +2952,9 @@ import { IconButton, TopBar } from "@toraline.tech/ui";
 |---|---|---|
 | `moduleLabel` | Text | The name of the current module, in small capital letters above the name of the page. It is not shown when it is the same text as `pageLabel` |
 | `pageLabel` | Text | The name of the current page. A main page of a mobile-first app can leave it out: the buttons stay at their places |
-| `action` | Elements | What the app puts at the right, for example the bell of the notifications and the picture of the person. Several buttons are in a row, 8 pixels apart |
+| `action` | Elements | What the app puts at the right, for example the bell of the notifications and the picture of the person. Several buttons are in a row, 4 pixels apart |
 | `leading` | Elements | What the app puts at the left, for example a button that opens a panel. Not shown when `back` is given |
-| `back` | `{ label, href?, onClick? }` | The back arrow at the left of an inside page. With `href` it is a link, with only `onClick` a `<button>`. `label` is its name for a screen reader, for example `"Back to Library"`. It has the look of a ghost IconButton of 40 pixels, and its arrow turns in a right-to-left page |
+| `back` | `{ label, href }` or `{ label, onClick }` | The back arrow at the left of an inside page. With `href` it is a link, with only `onClick` a `<button>`. `label` is its name for a screen reader, for example `"Back to Library"`. It has the look of a ghost IconButton of 40 pixels, and its arrow turns in a right-to-left page |
 | `linkComponent` | A component. Default `"a"` | The component that renders the link of `back`. A Next.js app gives the `Link` of `next/link` |
 
 - It is a `<header>`, 56 pixels high, that stays at the top while the page scrolls. The texts are cut with three dots when the bar is too narrow.

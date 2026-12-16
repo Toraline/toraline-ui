@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
-import { Bell, CalendarDays, ChevronRight, Clock, Ellipsis, Headset, House, Menu, MessageSquarePlus, Plus, Store } from "lucide-react";
+import { Bell, CalendarDays, ChevronRight, Clock, Ellipsis, Headset, House, Menu, MessageSquarePlus, Plus, Store, User } from "lucide-react";
 import {
   AppShell,
   Button,
@@ -385,7 +385,7 @@ export function AppShellExamples() {
               action={
                 <>
                   <IconButton icon={Bell} aria-label="Notifications" />
-                  <IconButton icon={House} aria-label="Your picture" />
+                  <IconButton icon={User} aria-label="Your picture" />
                 </>
               }
             />

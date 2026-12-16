@@ -6,6 +6,7 @@ import type { ComponentProps } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { TopBar } from "./index";
+import type { TopBarBack } from "./index";
 
 afterEach(cleanup);
 
@@ -38,7 +39,7 @@ describe("TopBar", () => {
     expect(actions.firstElementChild).toBe(button);
   });
 
-  test('"action" holds several buttons in a row, 8 pixels apart', () => {
+  test('"action" holds several buttons in a row, 4 pixels apart', () => {
     render(
       <TopBar
         action={
@@ -51,7 +52,7 @@ describe("TopBar", () => {
     );
     const actions = screen.getByRole("banner").querySelector('[data-slot="actions"]') as HTMLElement;
     expect(actions.children).toHaveLength(2);
-    expect(actions.className.split(" ")).toEqual(expect.arrayContaining(["flex", "gap-2"]));
+    expect(actions.className.split(" ")).toEqual(expect.arrayContaining(["flex", "gap-1"]));
   });
 
   describe("a main page of a mobile-first app", () => {
@@ -110,6 +111,12 @@ describe("TopBar", () => {
         expect.arrayContaining(["size-10", "text-icon", "hover:bg-muted", "focus-visible:outline-focus"]),
       );
       expect(button.querySelector("svg")?.getAttribute("class")).toContain("rtl:rotate-180");
+    });
+
+    test('the types need "href" or "onClick" with "label"', () => {
+      // @ts-expect-error A back arrow with neither "href" nor "onClick" does nothing.
+      const back: TopBarBack = { label: "Back" };
+      expect(back.label).toBe("Back");
     });
 
     test('"back" takes the place of "leading"', () => {
