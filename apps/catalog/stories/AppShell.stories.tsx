@@ -1,10 +1,27 @@
 import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
-import { Bell, CalendarDays, Clock, Headset, House, Menu, MessageSquarePlus, Plus, Store } from "lucide-react";
 import {
+  Bell,
+  BookOpen,
+  CalendarDays,
+  Clock,
+  Headset,
+  House,
+  List,
+  Menu,
+  MessageSquarePlus,
+  NotebookPen,
+  Plus,
+  Store,
+  Users,
+} from "lucide-react";
+import {
+  ActionBar,
   AppShell,
+  BottomNav,
   Button,
+  FloatingActionButton,
   IconButton,
   ModuleShell,
   NavTree,
@@ -12,9 +29,11 @@ import {
   Panel,
   Sidebar,
   TopBar,
+  appShellLayouts,
   findActiveNavItem,
 } from "@toraline.tech/ui";
-import type { ModuleApp, NavSection } from "@toraline.tech/ui";
+import type { BottomNavItem, ModuleApp, NavSection } from "@toraline.tech/ui";
+import { optionList } from "./shared/option-list";
 
 /** The menu of an app with 3 sections, as in the stories of Sidebar. */
 const sections: NavSection[] = [
@@ -212,11 +231,14 @@ const meta = {
     children: page,
   },
   argTypes: {
+    layout: optionList(appShellLayouts, "inline-radio"),
     // Elements cannot be edited in the panel "Controls".
     sidebar: { control: false },
     topBar: { control: false },
     banner: { control: false },
     phoneNavigation: { control: false },
+    floatingAction: { control: false },
+    bottomBar: { control: false },
     children: { control: false },
     labels: { control: false },
   },
@@ -327,4 +349,84 @@ export const AfterAPressOnTheSkipLink: Story = {
     await userEvent.keyboard("{Enter}");
     await expect(canvas.getByRole("main")).toHaveFocus();
   },
+};
+
+/*
+ * The layout "mobile-first", with the library's BottomNav, FloatingActionButton
+ * and ActionBar in the slots.
+ */
+
+const bottomNavItems: BottomNavItem[] = [
+  { label: "Home", href: "/", icon: House },
+  { label: "Library", href: "/library", icon: BookOpen },
+  { label: "Lists", href: "/lists", icon: List },
+  { label: "Journal", href: "/journal", icon: NotebookPen },
+  { label: "Friends", href: "/friends", icon: Users },
+];
+
+const mobileFirstBottomNav = (
+  <BottomNav items={bottomNavItems} currentPath="/" aria-label="Main menu" linkComponent={StaticLink} />
+);
+
+const mobileFirstFloatingAction = <FloatingActionButton icon={Plus} aria-label="Add an item" />;
+
+const mobileFirstActionBar = (
+  <ActionBar aria-label="Actions of the list">
+    <Button icon={Plus}>Add items</Button>
+  </ActionBar>
+);
+
+const mobileFirstTopBar = <TopBar pageLabel="Home" action={<IconButton icon={Bell} aria-label="Notifications" />} />;
+
+const mobileFirstPage = (
+  <>
+    {Array.from({ length: 12 }, (_, index) => (
+      <Panel key={index} title={`Item ${index + 1}`}>
+        <p className="text-sm/5 text-body">An item of the list. The last one is never under the bars.</p>
+      </Panel>
+    ))}
+  </>
+);
+
+/**
+ * The layout "mobile-first" on a desktop: no side menu; the top bar, the
+ * content, the bottom menu and the round button in a centered column of 640
+ * pixels, with the color of the page around it.
+ */
+export const MobileFirst: Story = {
+  args: {
+    layout: "mobile-first",
+    sidebar: undefined,
+    topBar: mobileFirstTopBar,
+    phoneNavigation: mobileFirstBottomNav,
+    floatingAction: mobileFirstFloatingAction,
+    children: mobileFirstPage,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const menu = canvas.getByRole("navigation", { name: "Main menu" });
+    const button = canvas.getByRole("button", { name: "Add an item" });
+    await expect(menu).toBeVisible();
+    await expect(button).toBeVisible();
+    // AppShell gives the button "aboveBottomNav": it sits above the menu, not on it.
+    await expect(button.getBoundingClientRect().bottom).toBeLessThanOrEqual(menu.getBoundingClientRect().top);
+  },
+};
+
+/** The layout "mobile-first" on a phone: the same parts, as wide as the screen. */
+export const MobileFirstOnAPhone: Story = {
+  args: MobileFirst.args,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+};
+
+/** An inside page of the layout "mobile-first": no bottom menu and no round button; a bar of actions in "bottomBar". */
+export const MobileFirstInsidePage: Story = {
+  args: {
+    layout: "mobile-first",
+    sidebar: undefined,
+    topBar: <TopBar pageLabel="Books" />,
+    bottomBar: mobileFirstActionBar,
+    children: mobileFirstPage,
+  },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
 };

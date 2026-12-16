@@ -326,8 +326,8 @@ export type { CalendarItem, DayOfWeek, MonthCalendarLabels, MonthCalendarProps }
 export { LoginForm } from "./login-form/index.js";
 export type { LoginFormCredentials, LoginFormLabels, LoginFormProps } from "./login-form/index.js";
 // OPS-15: AppShell, ModuleShell, TopBar, SkipLink and OfflineBanner
-export { AppShell } from "./app-shell/index.js";
-export type { AppShellLabels, AppShellProps } from "./app-shell/index.js";
+export { AppShell, appShellLayouts } from "./app-shell/index.js";
+export type { AppShellLabels, AppShellLayout, AppShellProps } from "./app-shell/index.js";
 export { ModuleShell, defaultModuleShellLabels } from "./module-shell/index.js";
 export type { ModuleApp, ModuleShellLabels, ModuleShellProps } from "./module-shell/index.js";
 export { TopBar } from "./top-bar/index.js";

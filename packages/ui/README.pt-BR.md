@@ -2954,7 +2954,7 @@ import { ActionBar, Button } from "@toraline.tech/ui";
 
 - A barra fica fixa na parte de baixo da janela, na cor da superfície com uma linha em cima: 16 pixels nos lados, 12 pixels acima dos botões, e 12 pixels embaixo deles mais a área segura do celular (`env(safe-area-inset-bottom)`).
 - Um botão tem a largura da barra. Dois botões ficam lado a lado com a mesma largura, a 8 pixels um do outro.
-- A página deixa espaço embaixo do seu conteúdo para a barra, então o último item nunca fica escondido. A barra tem a largura da janela, e a página acrescenta o espaço.
+- A página deixa espaço embaixo do seu conteúdo para a barra, então o último item nunca fica escondido. Dentro do slot `bottomBar` do [`AppShell`](#appshell), o AppShell faz isso e mantém a barra na largura da coluna do conteúdo em um desktop. Fora do AppShell, a barra tem a largura da janela, e a página acrescenta o espaço.
 - Elemento nativo principal: um `<div>` com `role="group"`. `className`, todas as outras props e `ref` vão para ele.
 - O tipo `ActionBarProps` é exportado. Ele não tem `"use client"`.
 
@@ -3021,10 +3021,13 @@ const activeItem = findActiveNavItem(sections, pathname);
 
 | Prop | Valores | Significado |
 |---|---|---|
-| `sidebar` | Elementos | O menu lateral, por exemplo [`Sidebar`](#sidebar). Mostrado a partir de 1024 pixels, com a altura da janela, fixo no topo enquanto a página rola |
-| `topBar` | Elementos | A barra no topo de uma tela pequena, por exemplo [`TopBar`](#topbar). Escondida a partir de 1024 pixels |
+| `layout` | `"sidebar"`, `"mobile-first"` | `"sidebar"`: o layout acima, como na Intraweb. `"mobile-first"`: para um app feito primeiro para o celular que também funciona em um desktop (veja abaixo). Quando falta: `"sidebar"` |
+| `sidebar` | Elementos | O menu lateral, por exemplo [`Sidebar`](#sidebar). Mostrado a partir de 1024 pixels, com a altura da janela, fixo no topo enquanto a página rola. Ignorado em `"mobile-first"` |
+| `topBar` | Elementos | A barra no topo de uma tela pequena, por exemplo [`TopBar`](#topbar). Escondida a partir de 1024 pixels em `"sidebar"`; mostrada em toda largura em `"mobile-first"` |
 | `banner` | Elementos | Uma faixa entre a barra superior e o conteúdo, por exemplo [`OfflineBanner`](#offlinebanner). Mostrada em toda largura |
-| `phoneNavigation` | Elementos | A navegação de um celular, que o app dá: uma barra na parte de baixo da tela e uma gaveta com todos os apps. Escondida a partir de 1024 pixels. Com ela, o conteúdo deixa 88 pixels abaixo de si para a barra |
+| `phoneNavigation` | Elementos | A navegação de um celular, que o app dá: uma barra na parte de baixo da tela e uma gaveta com todos os apps. Escondida a partir de 1024 pixels em `"sidebar"`; mostrada em toda largura em `"mobile-first"`. Com ela, o conteúdo deixa 88 pixels abaixo de si para a barra |
+| `floatingAction` | Elementos | Só em `"mobile-first"`: um [`FloatingActionButton`](#floatingactionbutton). Mostrado só com `phoneNavigation`; o AppShell dá a ele `aboveBottomNav`. Dê o próprio `FloatingActionButton`, ou um componente que repasse `aboveBottomNav` a ele |
+| `bottomBar` | Elementos | Só em `"mobile-first"`: uma [`ActionBar`](#actionbar) de uma página interna, que a dá no lugar de `phoneNavigation`. Só é mostrada quando `phoneNavigation` falta, então nunca cobre o menu |
 | `mainId` | Texto | O id do elemento `<main>`, o alvo do link de pular. Quando falta: `"main-content"` |
 | `labels` | Um objeto | O texto: `skipToContent` ("Skip to content"). Quando falta: o padrão em inglês |
 | `children` | Elementos | O conteúdo da página, dentro do elemento `<main>` |
@@ -3033,8 +3036,26 @@ const activeItem = findActiveNavItem(sections, pathname);
 - O conteúdo tem 16 pixels nas laterais e no topo (24 a partir de 768 pixels), e 20 pixels abaixo de si. Com `phoneNavigation`, o espaço abaixo do conteúdo é 88 pixels mais a área segura do celular abaixo de 1024 pixels, para a barra de baixo não cobrir nada.
 - A raiz é `flex flex-1`: ela preenche o pai. O `<body>` da Intraweb é uma coluna flex com a altura da página (`min-h-full flex flex-col`).
 - O app guarda o estado do menu e o dá ao `Sidebar`. Como a Intraweb escreve isso: a escolha fica no `localStorage` com a chave `intraweb.sidebar.collapsed`; sem escolha salva, o menu começa aberto só a partir de 1280 pixels (`window.matchMedia("(min-width: 80rem)").matches`). Seus `BottomNav` e `NavDrawer` ficam no app e vão em `phoneNavigation`; a gaveta é renderizada só enquanto está aberta.
-- Elemento nativo principal: a `<div>` mais externa. `className`, todas as outras props e `ref` vão para ela. As partes internas têm `data-slot`: `skip-link`, `sidebar`, `content`, `top-bar`, `main`, `phone-navigation`. O invólucro da barra superior tem `display: contents`, então a barra fica no topo da coluna enquanto a página rola.
-- Os tipos `AppShellProps` e `AppShellLabels` são exportados. Não tem `"use client"`: um Server Component pode renderizá-lo, e dar a ele os elementos de cada parte.
+- O layout `"mobile-first"` não tem menu lateral. A barra superior e `phoneNavigation` aparecem em toda largura, e a barra superior, o conteúdo e as barras de baixo ficam em uma coluna centralizada de 640 pixels, com a cor da página (`bg-page`) em volta:
+
+```tsx
+import Link from "next/link";
+import { Plus } from "lucide-react";
+import { AppShell, BottomNav, FloatingActionButton, TopBar } from "@toraline.tech/ui";
+
+<AppShell
+  layout="mobile-first"
+  topBar={<TopBar pageLabel="Home" />}
+  phoneNavigation={<BottomNav items={items} currentPath={pathname} aria-label="Main menu" linkComponent={Link} />}
+  floatingAction={<FloatingActionButton icon={Plus} aria-label="Add an item" href="/new" linkComponent={Link} />}
+>
+  {children}
+</AppShell>
+```
+
+- Em `"mobile-first"`, cada barra de baixo (`phoneNavigation`, `floatingAction`, `bottomBar`) fica em um invólucro fixo na parte de baixo da janela, com a largura da coluna, com um `transform`: o filho fixo mantém a largura da coluna em um desktop. O espaço abaixo do conteúdo é 88 pixels mais a área segura com `phoneNavigation` ou `bottomBar`, 160 pixels mais a área segura com `phoneNavigation` e `floatingAction`, e 20 pixels sem barra, então o último item nunca fica embaixo de uma barra. Uma página principal dá `phoneNavigation` e `floatingAction`; uma página interna dá `bottomBar` e deixa as duas de fora. Em `"sidebar"`, `floatingAction` e `bottomBar` são ignorados.
+- Elemento nativo principal: a `<div>` mais externa. `className`, todas as outras props e `ref` vão para ela. As partes internas têm `data-slot`: `skip-link`, `sidebar`, `content`, `top-bar`, `main`, `phone-navigation`, e em `"mobile-first"` `floating-action` e `bottom-bar`; a raiz tem `data-layout="mobile-first"`. O invólucro da barra superior tem `display: contents`, então a barra fica no topo da coluna enquanto a página rola.
+- Os tipos `AppShellProps`, `AppShellLabels` e `AppShellLayout` e a lista `appShellLayouts` são exportados, por exemplo `const layout: AppShellLayout = appShellLayouts[1];` (`"mobile-first"`). Não tem `"use client"`: um Server Component pode renderizá-lo, e dar a ele os elementos de cada parte.
 
 ### `ModuleShell`
 
