@@ -2989,16 +2989,35 @@ import { TopBar } from "@toraline.tech/ui";
 <TopBar moduleLabel="Juno management" pageLabel="Catalog" action={<NotificationBell />} />
 ```
 
+Uma página interna de um app feito primeiro para o celular tem a seta de voltar, o nome da página e os três pontos:
+
+```tsx
+import { Ellipsis } from "lucide-react";
+import Link from "next/link";
+import { IconButton, TopBar } from "@toraline.tech/ui";
+
+<TopBar
+  back={{ label: "Back to Library", href: "/library" }}
+  linkComponent={Link}
+  pageLabel="Karma Police"
+  action={<IconButton icon={Ellipsis} aria-label="More actions" />}
+/>
+```
+
 | Prop | Valores | Significado |
 |---|---|---|
 | `moduleLabel` | Texto | O nome do módulo atual, em letras maiúsculas pequenas acima do nome da página. Não é mostrado quando é o mesmo texto de `pageLabel` |
-| `pageLabel` | Texto | O nome da página atual |
-| `action` | Elementos | O que o app põe à direita, por exemplo o sino das notificações |
+| `pageLabel` | Texto | O nome da página atual. Uma página principal de um app feito primeiro para o celular pode deixá-lo de fora: os botões ficam nos seus lugares |
+| `action` | Elementos | O que o app põe à direita, por exemplo o sino das notificações e a foto da pessoa. Vários botões ficam numa linha, a 4 pixels um do outro |
+| `leading` | Elementos | O que o app põe à esquerda, por exemplo um botão que abre um painel. Não é mostrado quando `back` é dado |
+| `back` | `{ label, href }` ou `{ label, onClick }` | A seta de voltar à esquerda de uma página interna. Com `href` é um link, só com `onClick` é um `<button>`. `label` é o nome dela para um leitor de tela, por exemplo `"Back to Library"`. Tem a aparência de um IconButton ghost de 40 pixels, e a seta vira numa página da direita para a esquerda |
+| `linkComponent` | Um componente. Padrão `"a"` | O componente que renderiza o link de `back`. Um app Next.js dá o `Link` de `next/link` |
 
 - É um `<header>`, com 56 pixels de altura, que fica no topo enquanto a página rola. Os textos são cortados com três pontos quando a barra é estreita demais.
 - Não tem classe de breakpoint: o [`AppShell`](#appshell) a esconde a partir de 1024 pixels, onde o menu lateral toma seu lugar. Sozinha, é mostrada em qualquer largura.
-- Elemento nativo principal: o `<header>`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `titles`, `module`, `page`.
-- O tipo `TopBarProps` é exportado. Não tem `"use client"`.
+- Elemento nativo principal: o `<header>`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `leading`, `back`, `titles`, `module`, `page`, `actions`.
+- Com `leading` ou `back` a barra tem 8 pixels à esquerda, os mesmos da direita. Sem eles ela mantém os seus 16 pixels.
+- Os tipos `TopBarProps` e `TopBarBack` são exportados. Não tem `"use client"`.
 
 ### `SkipLink`
 

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Bell, MessageSquarePlus } from "lucide-react";
+import { Bell, ChevronRight, Ellipsis, MessageSquarePlus, User } from "lucide-react";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { IconButton, TopBar } from "@toraline.tech/ui";
 
 /**
@@ -19,6 +20,9 @@ const meta = {
   argTypes: {
     // Elements cannot be edited in the panel "Controls".
     action: { control: false },
+    leading: { control: false },
+    back: { control: false },
+    linkComponent: { control: false },
   },
   decorators: [
     (Story) => (
@@ -72,4 +76,53 @@ export const LongNames: Story = {
       </div>
     ),
   ],
+};
+
+/**
+ * A main page of a mobile-first app: a button at the left ("leading") that
+ * opens a panel, no name, and the bell and the picture of the person at the right.
+ */
+export const MainPage: Story = {
+  args: {
+    moduleLabel: undefined,
+    pageLabel: undefined,
+    leading: <IconButton icon={ChevronRight} variant="secondary" size="sm" aria-label="Collections and favorites" />,
+    action: (
+      <>
+        <IconButton icon={Bell} aria-label="Notifications" />
+        <IconButton icon={User} variant="secondary" aria-label="Your picture" />
+      </>
+    ),
+  },
+};
+
+/**
+ * An inside page: the back arrow ("back", here a link), the name of the page,
+ * and the three dots of the actions at the right.
+ */
+export const InsidePage: Story = {
+  args: {
+    moduleLabel: undefined,
+    pageLabel: "Karma Police",
+    back: { label: "Back to Library", href: "#library" },
+    action: <IconButton icon={Ellipsis} aria-label="More actions" />,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: "Back to Library" })).toBeVisible();
+  },
+};
+
+/** The back arrow as a button ("onClick"), for an app that goes back in its history. */
+export const BackButton: Story = {
+  args: {
+    moduleLabel: undefined,
+    pageLabel: "Notifications",
+    back: { label: "Back", onClick: fn() },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(canvas.getByRole("button", { name: "Back" })).toHaveFocus();
+  },
 };

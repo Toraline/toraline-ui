@@ -323,7 +323,7 @@ export type { AppShellLabels, AppShellProps } from "./app-shell/index.js";
 export { ModuleShell, defaultModuleShellLabels } from "./module-shell/index.js";
 export type { ModuleApp, ModuleShellLabels, ModuleShellProps } from "./module-shell/index.js";
 export { TopBar } from "./top-bar/index.js";
-export type { TopBarProps } from "./top-bar/index.js";
+export type { TopBarBack, TopBarProps } from "./top-bar/index.js";
 export { SkipLink, defaultSkipLinkLabels, mainContentId } from "./skip-link/index.js";
 export type { SkipLinkLabels, SkipLinkProps } from "./skip-link/index.js";
 export { OfflineBanner, defaultOfflineBannerLabels } from "./offline-banner/index.js";
