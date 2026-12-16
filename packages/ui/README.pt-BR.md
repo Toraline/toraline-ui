@@ -209,6 +209,35 @@ import { IconButton } from "@toraline.tech/ui";
 - As listas `iconButtonVariants` e `iconButtonSizes` e os tipos `IconButtonProps`, `IconButtonVariant` e `IconButtonSize` são exportados.
 - Ele não tem `"use client"`: também renderiza em um Server Component.
 
+### `FloatingActionButton`
+
+O botão redondo da ação principal de uma página principal de um app feito primeiro para o celular, por exemplo "+" para adicionar algo. Ele flutua no canto de baixo à direita da janela, acima do `BottomNav` quando há um.
+
+```tsx
+import { Plus } from "lucide-react";
+import Link from "next/link";
+import { FloatingActionButton } from "@toraline.tech/ui";
+
+<FloatingActionButton icon={Plus} aria-label="Add an item" href="/items/new" linkComponent={Link} aboveBottomNav />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `icon` | Um componente de ícone. Obrigatório | O ícone, de 24 pixels. Veja [Ícones](#ícones). É decoração: um leitor de tela o pula |
+| `aria-label` | Texto. Obrigatório | O nome do botão para um leitor de tela. O botão não tem texto visível |
+| `href` | Um endereço | Com ele, o botão é um link |
+| `onClick` | Uma função | Chamada a cada toque |
+| `linkComponent` | Um componente. Padrão `"a"` | O componente que renderiza o link. Um app Next.js dá o `Link` de `next/link` |
+| `aboveBottomNav` | `true`, `false` (padrão) | `true`: o botão fica 72 pixels acima da área segura do celular, sobre os 56 pixels do BottomNav. `false`: 16 pixels acima dela |
+| `disabled` | O atributo HTML | Só para um botão: ele não pode receber o foco nem ser pressionado, e fica com metade da opacidade |
+
+- Um círculo de 56 pixels na cor da marca (`bg-primary`, `text-inverse`), com a sombra `shadow-lg`, e `shadow-sm` enquanto é pressionado. O anel de foco da biblioteca é redondo.
+- Ele é `fixed`, a 16 pixels da borda direita da janela (da borda esquerda numa página da direita para a esquerda), acima da área segura do celular (`env(safe-area-inset-bottom)`).
+- Elemento nativo principal: o `<button type="button">`, ou o link com `href`. `className`, todas as outras props e `ref` vão para ele. A parte interna tem `data-slot="icon"`.
+- O ponteiro do mouse é uma mão sobre o botão, e o ponteiro de proibido sobre um botão desativado.
+- Teclado: Tab move o foco para ele; Enter o pressiona, e Espaço também para um botão.
+- O tipo `FloatingActionButtonProps` é exportado. Não tem `"use client"`: um link renderiza num Server Component; um botão com `onClick` precisa de um Client Component em volta.
+
 ### Ícones
 
 A biblioteca não tem um conjunto de ícones e não depende de nenhum. Um componente com a prop `icon` recebe um componente React que desenha um ícone como um `<svg>`:

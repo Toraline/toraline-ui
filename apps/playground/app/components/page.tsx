@@ -6,6 +6,7 @@ import {
   Button,
   ButtonLink,
   Field,
+  FloatingActionButton,
   IconButton,
   Tabs,
   TextInput,
@@ -136,6 +137,21 @@ export default function ComponentsPage() {
             </ButtonLink>
           ))}
         </Row>
+      </Section>
+
+      <Section title="FloatingActionButton">
+        <p className="mt-2 text-sm/5 text-secondary">
+          Fixed at the bottom right of the window. Here each box has a transform, so the button stays inside it.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-4">
+          <div className="relative h-40 w-64 [transform:translateZ(0)] overflow-hidden rounded-lg border border-default bg-page">
+            <FloatingActionButton icon={Plus} aria-label="Add an item" href="#new-item" />
+          </div>
+          <div className="relative h-40 w-64 [transform:translateZ(0)] overflow-hidden rounded-lg border border-default bg-page">
+            <FloatingActionButton icon={Plus} aria-label="Add an item, above the bottom menu" href="#new-item" aboveBottomNav />
+            <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-14 border-t border-default bg-surface" />
+          </div>
+        </div>
       </Section>
 
       <Section title="IconButton">

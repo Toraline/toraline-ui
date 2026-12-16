@@ -15,6 +15,8 @@ export type { ButtonLinkProps, ButtonProps, ButtonSize, ButtonVariant } from "./
 export { Field } from "./field/index.js";
 export type { FieldControlProps, FieldProps } from "./field/index.js";
 
+export { FloatingActionButton } from "./floating-action-button/index.js";
+export type { FloatingActionButtonProps } from "./floating-action-button/index.js";
 export { IconButton, iconButtonSizes, iconButtonVariants } from "./icon-button/index.js";
 export type {
   IconButtonProps,
