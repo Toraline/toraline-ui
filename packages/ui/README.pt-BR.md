@@ -2024,6 +2024,7 @@ import { ListItem } from "@toraline.tech/ui";
 | `linkComponent` | Um componente. Padrão `"a"` | O componente que renderiza o link. Um app Next.js passa o `Link` de `next/link` |
 | `chevron` | `true` (padrão), `false` | A seta à direita de um link ou de um botão, que diz que o item abre outra página. `false` esconde a seta, por exemplo em um botão que faz algo no lugar. Um item que não pode ser pressionado nunca tem a seta |
 | `trailing` | Elementos | O que a linha mostra na ponta direita, depois do valor e da seta: uma ação, por exemplo um [`IconButton`](#iconbutton) "mais" que abre um ActionMenu, ou um ícone. Uma linha pode ter a seta, `trailing`, ou os dois. Em um link ou um botão, `trailing` fica ao lado dele, não dentro, então pode ser um botão: um toque nele não segue o link |
+| `disabled` | `true`, `false` (padrão) | `true`: um `<button>` que não pode ser tocado, para uma ação que não está disponível agora. Ele pode receber o foco, tem `aria-disabled="true"`, metade da opacidade e nenhuma seta; `href` e `onClick` são ignorados. Coloque o motivo em `meta`, para ele ser mostrado e lido |
 | `size` | `"md"` (padrão), `"sm"` | A altura. `md`: pelo menos 64 pixels, a linha de uma lista de registros. `sm`: pelo menos 48 pixels, com uma caixa de 32 pixels para o ícone, a linha de um menu ou de uma página de configurações |
 
 - As partes e as classes são as do ListItem do app Intraweb (`components/ui/list-item.tsx`). O item tem pelo menos 64 pixels de altura, ou 48 pixels com `size="sm"`.

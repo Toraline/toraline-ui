@@ -489,10 +489,15 @@ describe("UserMenu on a phone", () => {
     });
     await userEvent.setup().click(getTrigger());
     const sheet = screen.getByRole("dialog");
-    expect(within(sheet).queryByRole("button", { name: /Export/ })).toBeNull();
-    const row = within(sheet).getByText("Export").closest('[data-slot="sheet-item"]') as HTMLElement;
+    const row = within(sheet).getByRole("button", { name: /Export/ });
     expect(row.getAttribute("aria-disabled")).toBe("true");
     expect(within(row).getByText("Only on a computer")).toBeDefined();
+    const user = userEvent.setup();
+    row.focus();
+    expect(document.activeElement).toBe(row);
+    await user.click(row);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toBeDefined();
   });
 
   test("Escape closes the Sheet and gives the focus back to the button", async () => {
@@ -503,6 +508,14 @@ describe("UserMenu on a phone", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(getTrigger());
+  });
+
+  test('the button says aria-haspopup="dialog" on a phone, and "menu" on the server', () => {
+    setPhone();
+    renderMenu();
+    expect(getTrigger().getAttribute("aria-haspopup")).toBe("dialog");
+    const { items } = makeItems();
+    expect(renderToString(<UserMenu name="Ana Souza" items={items} />)).toContain('aria-haspopup="menu"');
   });
 
   test("the Down arrow on the button opens the Sheet too", async () => {

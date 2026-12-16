@@ -35,6 +35,9 @@ const baseClass = classNames(
  */
 const interactiveClass = classNames("hover:bg-subtle", focusRingClass, "focus-visible:-outline-offset-2");
 
+/** A disabled item: a button with half of its opacity and no background under the pointer. It keeps the focus ring. */
+const disabledClass = classNames("cursor-not-allowed opacity-50", focusRingClass, "focus-visible:-outline-offset-2");
+
 /** The height of the row of each size. */
 const sizeClass: Record<ListItemSize, string> = {
   md: "min-h-16 py-3",
@@ -119,6 +122,13 @@ export type ListItemProps = Omit<HTMLAttributes<HTMLElement>, "title" | "onClick
    * a press on it does not follow the link. When missing: nothing.
    */
   trailing?: ReactNode;
+  /**
+   * true: a button that cannot be pressed, for an action that is not
+   * available now. It can get the focus, has aria-disabled="true" and half of
+   * its opacity, and shows no chevron; "href" and "onClick" are ignored. Put
+   * the reason in "meta", so it is shown and read. When missing: false.
+   */
+  disabled?: boolean;
   /** The height: "md" (at least 64 pixels) or "sm" (at least 48 pixels). When missing: "md". */
   size?: ListItemSize;
   /** Points to the element of the item: the <a>, the <button> or the <div>. */
@@ -151,6 +161,8 @@ function ChevronIcon() {
  * - With "href" it is a link, with only "onClick" it is a <button>, and with
  *   neither it is a <div> that cannot be pressed. A link or a button shows an
  *   arrow on the right, unless "chevron" is false.
+ * - "disabled" makes it a <button> with aria-disabled="true" that does
+ *   nothing: it keeps the focus, so a screen reader says it and its "meta".
  * - "size" is "md" (at least 64 pixels high) or "sm" (at least 48 pixels).
  * - "trailing" is shown at the right end. On a link or a button, the row is a
  *   <div> with two parts side by side: the link or the button, and the
@@ -175,12 +187,13 @@ export function ListItem({
   linkComponent: LinkComponent = "a",
   chevron = true,
   trailing,
+  disabled = false,
   size = "md",
   className,
   ref,
   ...elementProps
 }: ListItemProps) {
-  const isInteractive = href !== undefined || onClick !== undefined;
+  const isInteractive = !disabled && (href !== undefined || onClick !== undefined);
   const hasValue = value !== undefined && value !== null && value !== false;
   const hasStatus = status !== undefined && status !== null && status !== false;
   const hasTrailing = trailing !== undefined && trailing !== null && trailing !== false;
@@ -193,6 +206,7 @@ export function ListItem({
       baseClass,
       sizeClass[size],
       isInteractive && interactiveClass,
+      disabled && disabledClass,
       isSplit ? splitMainClass : className,
     ),
     "data-size": size,
@@ -236,7 +250,13 @@ export function ListItem({
   );
 
   let item: ReactNode;
-  if (href !== undefined) {
+  if (disabled) {
+    return (
+      <button {...sharedProps} ref={ref as Ref<HTMLButtonElement>} type="button" aria-disabled="true">
+        {content}
+      </button>
+    );
+  } else if (href !== undefined) {
     item = (
       <LinkComponent {...sharedProps} ref={ref} href={href} onClick={onClick}>
         {content}

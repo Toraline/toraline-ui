@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Bell, CircleUserRound, LogOut, Palette } from "lucide-react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { page as browserPage } from "vitest/browser";
 import { UserMenu } from "@toraline.tech/ui";
 import type { UserMenuItem } from "@toraline.tech/ui";
 
@@ -189,34 +190,48 @@ export const NearTheEdge: Story = {
   },
 };
 
-/** True when the story runs in a window narrower than 768 pixels. */
-const isPhoneWindow = (canvasElement: HTMLElement) =>
-  canvasElement.ownerDocument.defaultView?.matchMedia("(max-width: 47.999rem)").matches === true;
+/**
+ * In the tests of the catalog the window is wider than 768 pixels: the phone
+ * stories make it a phone (390 by 844 pixels, an iPhone 13) before the press,
+ * and give it its size back at the end. In Storybook itself there is no test
+ * browser to resize; the viewport "mobile1" of the story is the phone.
+ */
+async function asAPhone(check: () => Promise<void>) {
+  // Outside a Vitest test the browser page is not there.
+  if ((browserPage as typeof browserPage | null) === null) {
+    await check();
+    return;
+  }
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  await browserPage.viewport(390, 844);
+  try {
+    await check();
+  } finally {
+    await browserPage.viewport(width, height);
+  }
+}
 
 /**
  * On a phone, a press opens a Sheet: the large avatar, the name and the
  * description, then one row per item. The links have a chevron, "Sign out"
- * has none. The story presses the button by itself. In a window of 768
- * pixels or more (the tests of the catalog), the same press opens the menu.
+ * has none. The story presses the button by itself.
  */
 export const OnAPhone: Story = {
   args: { src: picture, description: "@ana.souza" },
   globals: { viewport: { value: "mobile1", isRotated: false } },
-  play: async ({ canvasElement }) => {
-    const page = getPage(canvasElement);
-    await userEvent.click(page.getByRole("button", { name: /^Menu of Ana Souza/ }));
-    if (isPhoneWindow(canvasElement)) {
+  play: async ({ canvasElement }) =>
+    asAPhone(async () => {
+      const page = getPage(canvasElement);
+      await userEvent.click(page.getByRole("button", { name: /^Menu of Ana Souza/ }));
       const sheet = page.getByRole("dialog", { name: "Ana Souza" });
       await expect(sheet).toBeVisible();
       await expect(within(sheet).getByRole("link", { name: "My account" })).toBeVisible();
       await expect(within(sheet).getByRole("button", { name: "Sign out" })).toBeVisible();
-    } else {
-      await expect(page.getByRole("menu", { name: "Menu of Ana Souza" })).toBeVisible();
-    }
-  },
+    }),
 };
 
-/** On a phone, a disabled action is a row with half of its opacity and its hint as the second line. */
+/** On a phone, a disabled action is a row with half of its opacity and its hint as the second line. It can get the focus. */
 export const OnAPhoneDisabledAction: Story = {
   args: {
     items: [
@@ -226,13 +241,12 @@ export const OnAPhoneDisabledAction: Story = {
     ],
   },
   globals: { viewport: { value: "mobile1", isRotated: false } },
-  play: async ({ canvasElement }) => {
-    const page = getPage(canvasElement);
-    await userEvent.click(page.getByRole("button", { name: /^Menu of Ana Souza/ }));
-    if (isPhoneWindow(canvasElement)) {
+  play: async ({ canvasElement }) =>
+    asAPhone(async () => {
+      const page = getPage(canvasElement);
+      await userEvent.click(page.getByRole("button", { name: /^Menu of Ana Souza/ }));
+      const row = within(page.getByRole("dialog")).getByRole("button", { name: /Export my data/ });
+      await expect(row).toHaveAttribute("aria-disabled", "true");
       await expect(page.getByText("Only on a computer")).toBeVisible();
-    } else {
-      await expect(page.getByRole("menuitem", { name: "Export my data" })).toHaveAttribute("aria-disabled", "true");
-    }
-  },
+    }),
 };

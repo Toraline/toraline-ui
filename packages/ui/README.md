@@ -2024,6 +2024,7 @@ import { ListItem } from "@toraline.tech/ui";
 | `linkComponent` | A component. Default `"a"` | The component that renders the link. A Next.js app gives the `Link` of `next/link` |
 | `chevron` | `true` (default), `false` | The arrow on the right of a link or a button, which says that the item opens another page. `false` hides it, for example on a button that does something in place. An item that cannot be pressed never has it |
 | `trailing` | Elements | What the row shows at its right end, after the value and the chevron: an action, for example a "more" [`IconButton`](#iconbutton) that opens an ActionMenu, or an icon. A row can have the chevron, `trailing`, or both. On a link or a button, `trailing` sits next to it, not inside it, so it can be a button: a press on it does not follow the link |
+| `disabled` | `true`, `false` (default) | `true`: a `<button>` that cannot be pressed, for an action that is not available now. It can get the focus, has `aria-disabled="true"`, half of its opacity and no chevron; `href` and `onClick` are ignored. Put the reason in `meta`, so it is shown and read |
 | `size` | `"md"` (default), `"sm"` | The height. `md`: at least 64 pixels, the row of a list of records. `sm`: at least 48 pixels, with a box of 32 pixels for the icon, the row of a menu or a settings page |
 
 - The parts and the classes are the ones of the ListItem of the app Intraweb (`components/ui/list-item.tsx`). The item is at least 64 pixels high, or 48 pixels with `size="sm"`.
