@@ -5,6 +5,7 @@ import type { ComponentProps, ElementType, KeyboardEvent, ReactNode } from "reac
 import { createPortal } from "react-dom";
 import { useAnchoredPanel } from "../anchored-panel/use-anchored-panel.js";
 import { Avatar } from "../avatar/Avatar.js";
+import { ListItem } from "../list-item/ListItem.js";
 import { classNames } from "../shared/class-names.js";
 import { focusRingClass } from "../shared/focus-ring.js";
 import type { IconComponent } from "../shared/icon.js";
@@ -12,6 +13,8 @@ import { menuClass, menuFocusTargetOfKey } from "../shared/menu/Menu.js";
 import type { MenuFocusTarget } from "../shared/menu/Menu.js";
 import { mergeRefs } from "../shared/merge-refs.js";
 import { OVERLAY_PANEL_ATTRIBUTE } from "../shared/overlay/use-overlay-layer.js";
+import { isPhoneWidth } from "../shared/phone.js";
+import { Sheet } from "../sheet/Sheet.js";
 
 /*
  * The classes are the ones of the UserMenu of the app Intraweb
@@ -79,6 +82,17 @@ const groupClass = (index: number, count: number) => {
   }
   return index === count - 1 ? "border-t border-subtle pt-1" : "border-t border-subtle py-1";
 };
+
+/** The header of the Sheet on a phone: the large avatar, with the name and the description under it, centered. */
+const sheetHeaderClass = "flex flex-col items-center gap-1 pb-4 text-center";
+const sheetNameClass = "mt-2 font-heading text-base/6 font-medium text-primary";
+const sheetDescriptionClass = "text-sm text-secondary";
+
+/** A group of rows of the Sheet. A group after a line starts with the line. */
+const sheetGroupClass = (index: number) => (index === 0 ? "" : "mt-2 border-t border-subtle pt-2");
+
+/** A disabled action of the Sheet: shown with half of its opacity, with its hint as the second line. */
+const sheetDisabledRowClass = "opacity-50";
 
 type UserMenuItemBase = {
   /** A value that is different for each item of one menu. */
@@ -165,6 +179,13 @@ const triggerNameOf = (menuName: string, description: string | undefined) =>
  *   starts with it, Enter and Space choose the item, Escape closes the menu
  *   and gives the focus back to the button, Tab closes the menu.
  * - A press outside the menu closes it.
+ * - On a phone (narrower than 768 pixels at the moment of the press), the
+ *   items open in a Sheet instead: a header with the large avatar, the name
+ *   and the description, then one row per item (a ListItem of the size
+ *   "sm"). A link has a chevron, an action has none, a disabled action shows
+ *   its hint as its second line. A press on a row closes the Sheet. The
+ *   Sheet is a dialog: Tab stays inside, Escape and the dark layer close it,
+ *   and the focus goes back to the button.
  * - Screen reader: the name of the button is "labels.menu(name)" and the
  *   description after a comma ("Menu of Ana Souza, Level 3"), written in a
  *   hidden text inside the button. The avatar, the badge and the visible
@@ -193,6 +214,8 @@ export function UserMenu({
   const menuId = useId();
   // Which item gets the focus when the menu opens.
   const [focusOnOpen, setFocusOnOpen] = useState<MenuFocusTarget>("first");
+  // On a phone the items open in a Sheet. The width is read at the press.
+  const [sheetOpen, setSheetOpen] = useState(false);
   const labels = { ...defaultLabels, ...givenLabels };
 
   const getItems = () =>
@@ -225,10 +248,16 @@ export function UserMenu({
     const focusTarget = menuFocusTargetOfKey(event.key);
     if (focusTarget !== undefined) {
       event.preventDefault();
+      if (isPhoneWidth()) {
+        setSheetOpen(true);
+        return;
+      }
       setFocusOnOpen(focusTarget);
       show();
     }
   };
+
+  const closeSheet = () => setSheetOpen(false);
 
   const handleMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
@@ -325,6 +354,55 @@ export function UserMenu({
     );
   };
 
+  const renderSheetRow = (item: UserMenuItem) => {
+    if (item.href !== undefined) {
+      return (
+        <li key={item.key}>
+          <ListItem
+            size="sm"
+            title={item.label}
+            icon={item.icon}
+            href={item.href}
+            linkComponent={LinkComponent}
+            onClick={closeSheet}
+            data-slot="sheet-item"
+          />
+        </li>
+      );
+    }
+    if (item.disabled === true) {
+      return (
+        <li key={item.key}>
+          <ListItem
+            size="sm"
+            title={item.label}
+            meta={item.hint}
+            icon={item.icon}
+            aria-disabled="true"
+            className={sheetDisabledRowClass}
+            data-slot="sheet-item"
+          />
+        </li>
+      );
+    }
+    const action = item;
+    return (
+      <li key={item.key}>
+        <ListItem
+          size="sm"
+          title={item.label}
+          icon={item.icon}
+          chevron={false}
+          onClick={() => {
+            closeSheet();
+            action.onSelect();
+          }}
+          data-slot="sheet-item"
+        />
+      </li>
+    );
+  };
+
   return (
     <>
       <button
@@ -332,12 +410,17 @@ export function UserMenu({
         {...buttonProps}
         ref={mergeRefs(triggerRef, ref)}
         aria-haspopup="menu"
-        aria-expanded={open}
+        aria-expanded={open || sheetOpen}
         aria-controls={open ? menuId : undefined}
         className={classNames(showName ? triggerWithNameClass : triggerClass, className)}
         data-slot="trigger"
         onClick={(event) => {
           onClick?.(event);
+          if (isPhoneWidth()) {
+            close();
+            setSheetOpen(true);
+            return;
+          }
           setFocusOnOpen("first");
           toggle();
         }}
@@ -408,6 +491,26 @@ export function UserMenu({
             document.body,
           )
         : null}
+      {sheetOpen ? (
+        <Sheet title={name} hideTitle onClose={closeSheet} data-slot="sheet">
+          <div className={sheetHeaderClass} data-slot="sheet-header">
+            <Avatar name={name} src={src} size="lg" />
+            <span className={sheetNameClass} data-slot="sheet-name">
+              {name}
+            </span>
+            {description !== undefined && description !== "" ? (
+              <span className={sheetDescriptionClass} data-slot="sheet-description">
+                {description}
+              </span>
+            ) : null}
+          </div>
+          {groups.map((group, index) => (
+            <ul key={group[0]?.key} className={sheetGroupClass(index)} data-slot="sheet-group">
+              {group.map(renderSheetRow)}
+            </ul>
+          ))}
+        </Sheet>
+      ) : null}
     </>
   );
 }
