@@ -13,7 +13,7 @@ import { Menu, menuFocusTargetOfKey } from "../shared/menu/Menu.js";
 import type { MenuFocusTarget } from "../shared/menu/Menu.js";
 import { mergeRefs } from "../shared/merge-refs.js";
 import { OVERLAY_PANEL_ATTRIBUTE } from "../shared/overlay/use-overlay-layer.js";
-import { isPhoneWidth } from "../shared/phone.js";
+import { isPhoneWidth, useIsPhone } from "../shared/phone.js";
 import { Sheet } from "../sheet/Sheet.js";
 import type { ActionMenuTrigger } from "./action-menu-options.js";
 
@@ -30,8 +30,8 @@ const menuPlaceClass = "fixed z-50 min-w-48";
 /** The icon of an action: 16 pixels, in the color of an icon. */
 const itemIconClass = "size-4 shrink-0 text-icon";
 
-/** A disabled action of the Sheet: shown with half of its opacity, with its hint as the second line. */
-const sheetDisabledRowClass = "opacity-50";
+/** Without "sheetTitle" the title of the Sheet is hidden: the list starts 48 pixels lower, under its close button. */
+const sheetListWithoutTitleClass = "pt-12";
 
 /** The arrow of the trigger "button": the size of the icon of a small Button. */
 const arrowClass = "size-4";
@@ -127,6 +127,8 @@ export function ActionMenu({
   const [focusOnOpen, setFocusOnOpen] = useState<MenuFocusTarget>("first");
   // On a phone the actions open in a Sheet. The width is read at the press.
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Only for aria-haspopup: on a phone the button opens a dialog. The server says "menu".
+  const isPhone = useIsPhone();
 
   if (items.length === 0) {
     return null;
@@ -152,7 +154,7 @@ export function ActionMenu({
     ...buttonProps,
     ref: mergeRefs(triggerRef, ref),
     "aria-label": ariaLabel,
-    "aria-haspopup": "menu" as const,
+    "aria-haspopup": isPhone ? ("dialog" as const) : ("menu" as const),
     "aria-expanded": open || sheetOpen,
     "aria-controls": open ? menuId : undefined,
     "data-slot": "trigger",
@@ -227,7 +229,7 @@ export function ActionMenu({
           onClose={closeSheet}
           data-slot="sheet"
         >
-          <ul data-slot="sheet-list">
+          <ul className={sheetTitle === undefined ? sheetListWithoutTitleClass : undefined} data-slot="sheet-list">
             {items.map((item) => (
               <li key={item.key}>
                 {item.disabled === true ? (
@@ -236,8 +238,7 @@ export function ActionMenu({
                     title={item.label}
                     meta={item.hint}
                     icon={item.icon}
-                    aria-disabled="true"
-                    className={sheetDisabledRowClass}
+                    disabled
                     data-slot="sheet-item"
                   />
                 ) : (

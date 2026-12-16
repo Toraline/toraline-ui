@@ -393,10 +393,14 @@ describe("ActionMenu on a phone", () => {
     renderMenu({ items: [{ key: "delete", label: "Delete", onSelect, disabled: true, hint: "Only the owner can delete" }] });
     await userEvent.setup().click(getTrigger());
     const sheet = screen.getByRole("dialog");
-    expect(within(sheet).queryByRole("button", { name: /Delete/ })).toBeNull();
-    const row = within(sheet).getByText("Delete").closest('[data-slot="sheet-item"]') as HTMLElement;
+    const row = within(sheet).getByRole("button", { name: /Delete/ });
     expect(row.getAttribute("aria-disabled")).toBe("true");
     expect(within(row).getByText("Only the owner can delete")).toBeDefined();
+    row.focus();
+    expect(document.activeElement).toBe(row);
+    await userEvent.setup().click(row);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog")).toBeDefined();
   });
 
   test("Escape closes the Sheet and gives the focus back to the button", async () => {
@@ -407,6 +411,27 @@ describe("ActionMenu on a phone", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(getTrigger());
+  });
+
+  test('the button says aria-haspopup="dialog" on a phone, and "menu" on the server', () => {
+    setPhone();
+    renderMenu();
+    expect(getTrigger().getAttribute("aria-haspopup")).toBe("dialog");
+    expect(renderToString(<ActionMenu items={makeItems()} aria-label="Actions of Ana" />)).toContain(
+      'aria-haspopup="menu"',
+    );
+  });
+
+  test("without sheetTitle the list starts under the close button; with it, right under the title", async () => {
+    setPhone();
+    const user = userEvent.setup();
+    const { unmount } = renderMenu();
+    await user.click(getTrigger());
+    expect(screen.getByRole("dialog").querySelector('[data-slot="sheet-list"]')?.className).toContain("pt-12");
+    unmount();
+    renderMenu({ sheetTitle: "Collection options" });
+    await user.click(getTrigger());
+    expect(screen.getByRole("dialog").querySelector('[data-slot="sheet-list"]')?.className ?? "").not.toContain("pt-12");
   });
 
   test("the Down arrow on the button opens the Sheet too", async () => {
