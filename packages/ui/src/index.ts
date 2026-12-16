@@ -174,8 +174,8 @@ export type {
   DataGridState,
   DataGridSubRows,
 } from "./data-grid/index.js";
-export { ListItem } from "./list-item/index.js";
-export type { ListItemProps } from "./list-item/index.js";
+export { ListItem, listItemSizes } from "./list-item/index.js";
+export type { ListItemProps, ListItemSize } from "./list-item/index.js";
 export { DetailPanel } from "./detail-panel/index.js";
 export type { DetailField, DetailPanelProps } from "./detail-panel/index.js";
 // OPS-24: TagBadge

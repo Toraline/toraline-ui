@@ -5,7 +5,7 @@ import { createRef } from "react";
 import type { ComponentProps } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { ListItem } from "./index";
+import { ListItem, listItemSizes } from "./index";
 
 afterEach(cleanup);
 
@@ -152,5 +152,156 @@ describe("ListItem", () => {
     const html = renderToString(<ListItem title="Request" meta="12/10" href="/1" icon={ClockIcon} />);
     expect(html).toContain("<a");
     expect(html).toContain("Request");
+  });
+
+  describe("the chevron", () => {
+    test("a link and a button show it when the prop is missing", () => {
+      render(
+        <>
+          <ListItem title="Profile" href="/profile" />
+          <ListItem title="Friends" onClick={() => undefined} />
+        </>,
+      );
+      expect(screen.getByRole("link").querySelector('[data-slot="chevron"]')).not.toBeNull();
+      expect(screen.getByRole("button").querySelector('[data-slot="chevron"]')).not.toBeNull();
+    });
+
+    test("chevron={false} hides it on a link and on a button", () => {
+      render(
+        <>
+          <ListItem title="Profile" href="/profile" chevron={false} />
+          <ListItem title="Mark as read" onClick={() => undefined} chevron={false} />
+        </>,
+      );
+      expect(screen.getByRole("link").querySelector('[data-slot="chevron"]')).toBeNull();
+      expect(screen.getByRole("button").querySelector('[data-slot="chevron"]')).toBeNull();
+    });
+
+    test("an item that cannot be pressed never has it, even with chevron", () => {
+      render(<ListItem title="Profile" chevron data-testid="item" />);
+      expect(screen.getByTestId("item").querySelector('[data-slot="chevron"]')).toBeNull();
+    });
+
+    test("comes after the value, at the right", () => {
+      render(<ListItem title="Settings" value="3" href="/settings" />);
+      const link = screen.getByRole("link");
+      expect(link.lastElementChild?.getAttribute("data-slot")).toBe("chevron");
+    });
+  });
+
+  describe("the sizes", () => {
+    test("has the sizes md and sm, and md when the size is missing", () => {
+      expect(listItemSizes).toEqual(["md", "sm"]);
+      render(<ListItem title="Request" href="/1" icon={ClockIcon} />);
+      const link = screen.getByRole("link");
+      expect(link.getAttribute("data-size")).toBe("md");
+      expect(link.className.split(" ")).toEqual(expect.arrayContaining(["min-h-16", "py-3"]));
+      const box = link.querySelector('[data-slot="icon"]') as HTMLElement;
+      expect(box.className.split(" ")).toEqual(expect.arrayContaining(["size-10", "rounded-[10px]"]));
+      expect(screen.getByTestId("icon").getAttribute("class")).toContain("size-5");
+    });
+
+    test('size="sm": at least 48 pixels high, more than the 44 pixels of a target, with a box of 32 pixels', () => {
+      render(<ListItem title="Profile" href="/profile" icon={ClockIcon} size="sm" />);
+      const link = screen.getByRole("link");
+      expect(link.getAttribute("data-size")).toBe("sm");
+      const classes = link.className.split(" ");
+      expect(classes).toEqual(expect.arrayContaining(["min-h-12", "py-2"]));
+      expect(classes).not.toContain("min-h-16");
+      const box = link.querySelector('[data-slot="icon"]') as HTMLElement;
+      expect(box.className.split(" ")).toEqual(expect.arrayContaining(["size-8", "rounded-md"]));
+      expect(screen.getByTestId("icon").getAttribute("class")).toContain("size-4");
+    });
+  });
+
+  describe("trailing", () => {
+    const more = <button type="button">More</button>;
+
+    test("chevron only: no trailing part", () => {
+      render(<ListItem title="Shelf" href="/shelf" />);
+      const link = screen.getByRole("link", { name: /Shelf/ });
+      expect(link.querySelector('[data-slot="chevron"]')).not.toBeNull();
+      expect(document.querySelector('[data-slot="trailing"]')).toBeNull();
+      expect(document.querySelector('[data-slot="row"]')).toBeNull();
+    });
+
+    test("action only: the action is next to the link, not inside it, and the link has no chevron", () => {
+      render(<ListItem title="Shelf" href="/shelf" chevron={false} trailing={more} />);
+      const link = screen.getByRole("link", { name: /Shelf/ });
+      const action = screen.getByRole("button", { name: "More" });
+      expect(link.contains(action)).toBe(false);
+      expect(link.querySelector('[data-slot="chevron"]')).toBeNull();
+      const row = document.querySelector('[data-slot="row"]') as HTMLElement;
+      expect(row.tagName).toBe("DIV");
+      expect([...row.children]).toEqual([link, action.parentElement]);
+    });
+
+    test("both: the chevron in the link, then the action next to it", () => {
+      render(<ListItem title="Shelf" href="/shelf" trailing={more} />);
+      const link = screen.getByRole("link", { name: /Shelf/ });
+      expect(link.querySelector('[data-slot="chevron"]')).not.toBeNull();
+      expect(link.contains(screen.getByRole("button", { name: "More" }))).toBe(false);
+    });
+
+    test("a click on the action does not follow the link or press the row button", async () => {
+      const user = userEvent.setup();
+      const onRow = vi.fn();
+      const onMore = vi.fn();
+      render(
+        <ListItem
+          title="Shelf"
+          onClick={onRow}
+          trailing={
+            <button type="button" onClick={onMore}>
+              More
+            </button>
+          }
+        />,
+      );
+      await user.click(screen.getByRole("button", { name: "More" }));
+      expect(onMore).toHaveBeenCalledTimes(1);
+      expect(onRow).not.toHaveBeenCalled();
+      const rowButton = screen.getByRole("button", { name: /Shelf/ });
+      expect(rowButton.contains(screen.getByRole("button", { name: "More" }))).toBe(false);
+    });
+
+    test("with trailing, className goes to the outer div, other props and ref to the link", () => {
+      const ref = createRef<HTMLAnchorElement>();
+      render(<ListItem title="Shelf" href="/shelf" trailing={more} className="border-b" data-testid="link" ref={ref} />);
+      const row = document.querySelector('[data-slot="row"]') as HTMLElement;
+      expect(row.className.split(" ")).toContain("border-b");
+      const link = screen.getByTestId("link");
+      expect(link.tagName).toBe("A");
+      expect(link.className.split(" ")).not.toContain("border-b");
+      expect(ref.current).toBe(link);
+    });
+
+    test("the outer div takes the hover and the selected background of its link", () => {
+      render(<ListItem title="Shelf" href="/shelf" trailing={more} selected />);
+      const row = document.querySelector('[data-slot="row"]') as HTMLElement;
+      expect(row.className.split(" ")).toEqual(
+        expect.arrayContaining([
+          "has-[>[data-slot=main]:hover]:bg-subtle",
+          "has-[>[data-slot=main][aria-current=true]]:bg-selected",
+        ]),
+      );
+      const link = screen.getByRole("link", { name: /Shelf/ });
+      expect(link.getAttribute("data-slot")).toBe("main");
+      expect(link.getAttribute("aria-current")).toBe("true");
+    });
+
+    test("without trailing, the link has no data-slot", () => {
+      render(<ListItem title="Shelf" href="/shelf" />);
+      expect(screen.getByRole("link", { name: /Shelf/ }).hasAttribute("data-slot")).toBe(false);
+    });
+
+    test("on a row that cannot be pressed, the trailing part is at the end inside the row", () => {
+      render(<ListItem title="Loved" trailing={<span data-testid="heart" />} data-testid="item" />);
+      const item = screen.getByTestId("item");
+      expect(item.tagName).toBe("DIV");
+      expect(item.lastElementChild?.getAttribute("data-slot")).toBe("trailing");
+      expect(item.contains(screen.getByTestId("heart"))).toBe(true);
+      expect(document.querySelector('[data-slot="row"]')).toBeNull();
+    });
   });
 });
