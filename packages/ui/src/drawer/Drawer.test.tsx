@@ -5,7 +5,7 @@ import { createRef, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { Modal } from "../modal/index";
-import { Drawer } from "./index";
+import { Drawer, drawerSides } from "./index";
 import type { DrawerProps } from "./index";
 
 afterEach(cleanup);
@@ -40,6 +40,77 @@ async function openDrawer() {
   await user.click(getOpener());
   return user;
 }
+
+/** Makes the window a phone (narrower than 768 pixels) or a desktop for window.matchMedia. */
+function setPhone(isPhone: boolean) {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: isPhone,
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  })) as unknown as typeof window.matchMedia;
+}
+
+describe("Drawer on a phone", () => {
+  afterEach(() => {
+    // @ts-expect-error jsdom has no matchMedia: the tests of a desktop run without it.
+    delete window.matchMedia;
+  });
+
+  test("shows a dark layer that closes the panel on a tap, hidden from 768 pixels", async () => {
+    setPhone(true);
+    render(<Page />);
+    await openDrawer();
+    const backdrop = document.querySelector('[data-slot="backdrop"]') as HTMLElement;
+    expect(backdrop.getAttribute("aria-hidden")).toBe("true");
+    expect(backdrop.className.split(" ")).toEqual(expect.arrayContaining(["bg-overlay", "md:hidden"]));
+    await userEvent.setup().click(backdrop);
+    expect(queryDrawer()).toBeNull();
+  });
+
+  test("a tap on the layer asks first when something was typed and discardConfirmation is given", async () => {
+    setPhone(true);
+    const user = userEvent.setup();
+    render(
+      <Page
+        discardConfirmation={{ title: "Discard?", description: "Lost.", discardLabel: "Discard", keepEditingLabel: "Keep editing" }}
+      />,
+    );
+    await user.click(getOpener());
+    await user.type(screen.getByRole("textbox", { name: "Client" }), "Ana");
+    await user.click(document.querySelector('[data-slot="backdrop"]') as HTMLElement);
+    expect(screen.getByRole("alertdialog")).toBeDefined();
+    expect(getDrawer()).toBeDefined();
+  });
+
+  test("is modal: aria-modal is true and the focus stays inside", async () => {
+    setPhone(true);
+    const user = userEvent.setup();
+    render(<Page />);
+    await user.click(getOpener());
+    expect(getDrawer().getAttribute("aria-modal")).toBe("true");
+    screen.getByRole("button", { name: "Order 13" }).focus();
+    expect(getDrawer().contains(document.activeElement)).toBe(true);
+  });
+
+  test("leaves 56 pixels of the page visible, and is as wide as before from 768 pixels", async () => {
+    setPhone(true);
+    render(<Page />);
+    await openDrawer();
+    expect(getDrawer().className.split(" ")).toEqual(expect.arrayContaining(["w-[calc(100%-var(--spacing)*14)]", "md:w-full"]));
+  });
+
+  test("on a desktop the panel is not modal and the focus can leave it", async () => {
+    setPhone(false);
+    const user = userEvent.setup();
+    render(<Page />);
+    await user.click(getOpener());
+    expect(getDrawer().getAttribute("aria-modal")).toBe("false");
+    const other = screen.getByRole("button", { name: "Order 13" });
+    other.focus();
+    expect(document.activeElement).toBe(other);
+  });
+});
 
 describe("Drawer", () => {
   test("is a dialog that leaves the page usable, with its title as its name, rendered in <body>", async () => {
@@ -81,6 +152,53 @@ describe("Drawer", () => {
     expect(getDrawer().className.split(" ")).toContain("md:max-w-4xl");
     expect(getDrawer().className.split(" ")).not.toContain("md:max-w-lg");
     expect(getDrawer().getAttribute("data-wide")).toBe("true");
+  });
+
+  test("opens from the right when the side is missing, with the round corners on its left", async () => {
+    render(<Page />);
+    await openDrawer();
+    const classes = getDrawer().className.split(" ");
+    expect(getDrawer().getAttribute("data-side")).toBe("right");
+    expect(classes).toEqual(expect.arrayContaining(["right-0", "md:rounded-l-2xl"]));
+    expect(classes).not.toContain("left-0");
+  });
+
+  test('side="left": opens from the left, with the round corners on its right', async () => {
+    render(<Page side="left" />);
+    await openDrawer();
+    const classes = getDrawer().className.split(" ");
+    expect(getDrawer().getAttribute("data-side")).toBe("left");
+    expect(classes).toEqual(expect.arrayContaining(["left-0", "md:rounded-r-2xl", "md:w-full"]));
+    expect(classes).not.toContain("right-0");
+    expect(classes).not.toContain("md:rounded-l-2xl");
+  });
+
+  test("has the sides right and left", () => {
+    expect(drawerSides).toEqual(["right", "left"]);
+  });
+
+  test('side="left": the focus, Tab and Escape behave as on the right', async () => {
+    render(<Page side="left" />);
+    const user = await openDrawer();
+    expect(document.activeElement).toBe(getDrawer());
+    await user.tab();
+    expect(getDrawer().contains(document.activeElement)).toBe(true);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(getOpener());
+  });
+
+  test("while it is open, <body> says on which side", async () => {
+    const { unmount } = render(<Page side="left" />);
+    const user = await openDrawer();
+    expect(document.body.getAttribute("data-drawer-side")).toBe("left");
+    await user.keyboard("{Escape}");
+    expect(document.body.hasAttribute("data-drawer-side")).toBe(false);
+    unmount();
+
+    render(<Page />);
+    await openDrawer();
+    expect(document.body.getAttribute("data-drawer-side")).toBe("right");
   });
 
   test("while it is open, <body> says so, for the CSS of the app", async () => {

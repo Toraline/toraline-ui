@@ -1052,7 +1052,7 @@ import { Button, Drawer } from "@toraline.tech/ui";
 ) : null}
 ```
 
-A panel on the right side of the screen that leaves the page next to it visible and usable, for example the details of the row a person chose in a list. The app renders the Drawer while it is open, and stops rendering it in `onClose`.
+A panel on one side of the screen (the right by default, or the left) that leaves the page next to it visible and usable, for example the details of the row a person chose in a list. The app renders the Drawer while it is open, and stops rendering it in `onClose`.
 
 | Prop | Values | Meaning |
 |---|---|---|
@@ -1062,16 +1062,18 @@ A panel on the right side of the screen that leaves the page next to it visible 
 | `footer` | Elements | Stays at the bottom of the panel, outside the part that scrolls. Its content is lined up to the right |
 | `actions` | Elements | Buttons or links next to the title, before the button that closes |
 | `wide` | `true`, `false` (default) | `true`: the panel is 896 pixels wide at most, for a form with a table. `false`: 512 pixels |
+| `side` | `"right"` (default), `"left"` | The side of the window the panel opens from. From 768 pixels the round corners are on the side that faces the page. The side is the same in a right-to-left page |
 | `closeLabel` | Text. When missing: `"Close"` | The name of the button that closes, for a screen reader |
 | `discardConfirmation` | `{ title, description, discardLabel, keepEditingLabel }` | The 4 texts of the question before unsaved changes are lost. When missing: the panel never asks. See [`DiscardConfirmation`](#discardconfirmation) |
 
 - Focus: when the panel opens, the focus goes to the element inside it that has the attribute `data-overlay-autofocus`, or to the panel itself. When it closes, the focus goes back to the element that had it before.
 - Keyboard: Tab and Shift+Tab stay inside the panel while the focus is in it; after the last element (in the footer) comes the first. Escape closes the panel. With several overlays open, Escape closes only the newest one.
 - Pointer: the panel has no dark layer. A person can still click the page next to it, and the focus then stays where they clicked.
-- Screen reader: the panel has `role="dialog"`, `aria-modal="false"` and `aria-labelledby` with the id of its title.
+- Screen reader: the panel has `role="dialog"`, `aria-modal="false"` (`"true"` on a phone) and `aria-labelledby` with the id of its title.
 - Content with nothing to stop at (only text) is in the Tab order itself, so a person who uses the keyboard can scroll it.
-- While the panel is open, `<body>` has the attribute `data-drawer-open` with the value `narrow` or `wide`. The library adds no style for it. An app that wants the page to make room writes its own rule, as Intraweb does: `body[data-drawer-open="narrow"] main { padding-right: 34rem; }`.
-- On a screen less than 768 pixels wide the panel covers the screen.
+- While the panel is open, `<body>` has the attribute `data-drawer-open` with the value `narrow` or `wide`, and the attribute `data-drawer-side` with the value `right` or `left`. The library adds no style for it. An app that wants the page to make room writes its own rule, as Intraweb does: `body[data-drawer-open="narrow"] main { padding-right: 34rem; }`.
+- On a screen less than 768 pixels wide the panel is 56 pixels narrower than the screen, on both sides: the page stays visible on the other side, behind a dark layer (`bg-overlay`). A tap on the layer closes the panel, and asks first with `discardConfirmation`. There the page behind cannot be used, so the panel behaves as a [`Modal`](#modal): `aria-modal="true"`, and the focus stays inside. From 768 pixels it is as before: no layer, and the page next to it stays usable.
+- The list `drawerSides` and the types `DrawerProps` and `DrawerSide` are exported.
 - Main element: the `<div role="dialog">`, which is also the outermost element. `className`, every other prop and `ref` go to it. The parts have `data-slot`: `header`, `title`, `actions`, `body`, `footer`.
 - The panel is rendered in `<body>` (a portal), so it renders nothing on the server.
 - It is a Client Component. `onClose` is a function, so the file of the app that renders a Drawer is a Client Component too.

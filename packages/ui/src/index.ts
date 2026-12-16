@@ -115,8 +115,8 @@ export type { ModalProps, ModalSize } from "./modal/index.js";
 export { Sheet } from "./sheet/index.js";
 export type { SheetProps } from "./sheet/index.js";
 
-export { Drawer } from "./drawer/index.js";
-export type { DrawerProps } from "./drawer/index.js";
+export { Drawer, drawerSides } from "./drawer/index.js";
+export type { DrawerProps, DrawerSide } from "./drawer/index.js";
 
 export { DiscardConfirmation } from "./discard-confirmation/index.js";
 export type {

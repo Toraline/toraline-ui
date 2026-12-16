@@ -1052,7 +1052,7 @@ import { Button, Drawer } from "@toraline.tech/ui";
 ) : null}
 ```
 
-Um painel no lado direito da tela que deixa a página ao lado dele visível e utilizável, por exemplo os detalhes da linha que a pessoa escolheu em uma lista. O app renderiza o Drawer enquanto ele está aberto, e para de renderizá-lo em `onClose`.
+Um painel em um lado da tela (o direito por padrão, ou o esquerdo) que deixa a página ao lado dele visível e utilizável, por exemplo os detalhes da linha que a pessoa escolheu em uma lista. O app renderiza o Drawer enquanto ele está aberto, e para de renderizá-lo em `onClose`.
 
 | Prop | Valores | Significado |
 |---|---|---|
@@ -1062,16 +1062,18 @@ Um painel no lado direito da tela que deixa a página ao lado dele visível e ut
 | `footer` | Elementos | Fica na parte de baixo do painel, fora da parte que rola. O conteúdo dele é alinhado à direita |
 | `actions` | Elementos | Botões ou links ao lado do título, antes do botão que fecha |
 | `wide` | `true`, `false` (padrão) | `true`: o painel tem no máximo 896 pixels de largura, para um formulário com uma tabela. `false`: 512 pixels |
+| `side` | `"right"` (padrão), `"left"` | O lado da janela de onde o painel abre. A partir de 768 pixels os cantos arredondados ficam no lado voltado para a página. O lado é o mesmo em uma página da direita para a esquerda |
 | `closeLabel` | Texto. Quando falta: `"Close"` | O nome do botão que fecha, para um leitor de tela |
 | `discardConfirmation` | `{ title, description, discardLabel, keepEditingLabel }` | Os 4 textos da pergunta antes de as alterações não salvas serem perdidas. Quando falta: o painel nunca pergunta. Veja [`DiscardConfirmation`](#discardconfirmation) |
 
 - Foco: quando o painel abre, o foco vai para o elemento dentro dele que tem o atributo `data-overlay-autofocus`, ou para o próprio painel. Quando ele fecha, o foco volta para o elemento que o tinha antes.
 - Teclado: Tab e Shift+Tab ficam dentro do painel enquanto o foco está nele; depois do último elemento (no rodapé) vem o primeiro. Escape fecha o painel. Com vários overlays abertos, Escape fecha só o mais novo.
 - Ponteiro: o painel não tem camada escura. A pessoa ainda pode clicar na página ao lado dele, e o foco então fica onde ela clicou.
-- Leitor de tela: o painel tem `role="dialog"`, `aria-modal="false"` e `aria-labelledby` com o id do título dele.
+- Leitor de tela: o painel tem `role="dialog"`, `aria-modal="false"` (`"true"` no celular) e `aria-labelledby` com o id do título dele.
 - Um conteúdo sem nenhum ponto de parada (só texto) entra ele mesmo na ordem do Tab, para que uma pessoa que usa o teclado possa rolá-lo.
-- Enquanto o painel está aberto, `<body>` tem o atributo `data-drawer-open` com o valor `narrow` ou `wide`. A biblioteca não adiciona nenhum estilo para ele. Um app que quer que a página abra espaço escreve a sua própria regra, como o Intraweb faz: `body[data-drawer-open="narrow"] main { padding-right: 34rem; }`.
-- Em uma tela com menos de 768 pixels de largura o painel cobre a tela.
+- Enquanto o painel está aberto, `<body>` tem o atributo `data-drawer-open` com o valor `narrow` ou `wide`, e o atributo `data-drawer-side` com o valor `right` ou `left`. A biblioteca não adiciona nenhum estilo para ele. Um app que quer que a página abra espaço escreve a sua própria regra, como o Intraweb faz: `body[data-drawer-open="narrow"] main { padding-right: 34rem; }`.
+- Em uma tela com menos de 768 pixels de largura o painel é 56 pixels mais estreito que a tela, dos dois lados: a página continua visível do outro lado, atrás de uma camada escura (`bg-overlay`). Um toque na camada fecha o painel, e pergunta antes com `discardConfirmation`. Ali a página de trás não pode ser usada, então o painel se comporta como um [`Modal`](#modal): `aria-modal="true"`, e o foco fica dentro. A partir de 768 pixels é como antes: sem camada, e a página ao lado continua utilizável.
+- A lista `drawerSides` e os tipos `DrawerProps` e `DrawerSide` são exportados.
 - Elemento principal: o `<div role="dialog">`, que também é o elemento mais externo. `className`, todas as outras props e `ref` vão para ele. As partes têm `data-slot`: `header`, `title`, `actions`, `body`, `footer`.
 - O painel é renderizado em `<body>` (um portal), então ele não renderiza nada no servidor.
 - É um Client Component. `onClose` é uma função, então o arquivo do app que renderiza um Drawer também é um Client Component.
