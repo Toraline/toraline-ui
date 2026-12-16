@@ -36,6 +36,7 @@ describe("FloatingActionButton", () => {
       expect.arrayContaining([
         "size-14",
         "rounded-full",
+        "cursor-pointer",
         "bg-primary",
         "text-inverse",
         "hover:bg-primary-hover",
@@ -43,6 +44,20 @@ describe("FloatingActionButton", () => {
         "active:shadow-sm",
         "focus-visible:outline-focus",
       ]),
+    );
+  });
+
+  test("the icon is inside a part with data-slot icon that adds no box", () => {
+    render(<FloatingActionButton icon={PlusIcon} aria-label="Add an item" />);
+    const slot = screen.getByRole("button").querySelector('[data-slot="icon"]') as HTMLElement;
+    expect(slot.className).toBe("contents");
+    expect(slot.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  test("a disabled button shows the not-allowed pointer, which wins over the hand", () => {
+    render(<FloatingActionButton icon={PlusIcon} aria-label="Add an item" disabled />);
+    expect(classesOf(screen.getByRole("button"))).toEqual(
+      expect.arrayContaining(["cursor-pointer", "disabled:cursor-not-allowed"]),
     );
   });
 

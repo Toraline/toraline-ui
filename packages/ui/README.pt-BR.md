@@ -231,7 +231,8 @@ import { FloatingActionButton } from "@toraline.tech/ui";
 
 - Um círculo de 56 pixels na cor da marca (`bg-primary`, `text-inverse`), com a sombra `shadow-lg`, e `shadow-sm` enquanto é pressionado. O anel de foco da biblioteca é redondo.
 - Ele é `fixed`, a 16 pixels da borda direita da janela (da borda esquerda numa página da direita para a esquerda), acima da área segura do celular (`env(safe-area-inset-bottom)`).
-- Elemento nativo principal: o `<button type="button">`, ou o link com `href`. `className`, todas as outras props e `ref` vão para ele.
+- Elemento nativo principal: o `<button type="button">`, ou o link com `href`. `className`, todas as outras props e `ref` vão para ele. A parte interna tem `data-slot="icon"`.
+- O ponteiro do mouse é uma mão sobre o botão, e o ponteiro de proibido sobre um botão desativado.
 - Teclado: Tab move o foco para ele; Enter o pressiona, e Espaço também para um botão.
 - O tipo `FloatingActionButtonProps` é exportado. Não tem `"use client"`: um link renderiza num Server Component; um botão com `onClick` precisa de um Client Component em volta.
 

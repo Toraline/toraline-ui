@@ -6,8 +6,8 @@ import type { IconComponent } from "../shared/icon.js";
 /*
  * The round button for the main action of a main page of a mobile-first app,
  * for example "+" to add something. It floats at the bottom right of the
- * window, above BottomNav. The look is the one of the Curiodeca design: a
- * circle in the brand color with one icon.
+ * window, above BottomNav. The look is a circle in the brand color with one
+ * icon.
  */
 
 /**
@@ -17,7 +17,7 @@ import type { IconComponent } from "../shared/icon.js";
  * opacity. The focus ring is round, because the button is round.
  */
 const baseClass = classNames(
-  "fixed end-4 z-30 inline-flex size-14 items-center justify-center rounded-full",
+  "fixed end-4 z-30 inline-flex size-14 cursor-pointer items-center justify-center rounded-full",
   "bg-primary text-inverse shadow-lg hover:bg-primary-hover active:shadow-sm",
   "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary",
   "motion-safe:transition-[background-color,box-shadow]",
@@ -33,7 +33,7 @@ const bottomClass = {
   aboveBottomNav: "bottom-[calc(var(--spacing)*18+env(safe-area-inset-bottom))]",
 } as const;
 
-/** The icon: 24 pixels. */
+/** The icon: 24 pixels. Its wrapper has "contents", so it adds no box of its own. */
 const iconClass = "size-6";
 
 type FloatingActionButtonElement = HTMLButtonElement | HTMLAnchorElement;
@@ -86,7 +86,11 @@ export function FloatingActionButton({
   ...elementProps
 }: FloatingActionButtonProps) {
   const classes = classNames(baseClass, bottomClass[aboveBottomNav ? "aboveBottomNav" : "alone"], className);
-  const icon = <Icon aria-hidden="true" className={iconClass} />;
+  const icon = (
+    <span className="contents" data-slot="icon">
+      <Icon aria-hidden="true" className={iconClass} />
+    </span>
+  );
 
   if (href !== undefined) {
     return (

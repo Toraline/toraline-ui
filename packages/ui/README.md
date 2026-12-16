@@ -231,7 +231,8 @@ import { FloatingActionButton } from "@toraline.tech/ui";
 
 - A circle of 56 pixels in the brand color (`bg-primary`, `text-inverse`), with the shadow `shadow-lg`, and `shadow-sm` while it is pressed. The focus ring of the library is round.
 - It is `fixed`, 16 pixels from the right edge of the window (from the left edge in a right-to-left page), above the safe area of the phone (`env(safe-area-inset-bottom)`).
-- Main native element: the `<button type="button">`, or the link with `href`. `className`, every other prop and `ref` go to it.
+- Main native element: the `<button type="button">`, or the link with `href`. `className`, every other prop and `ref` go to it. The inner part has `data-slot="icon"`.
+- The mouse pointer is a hand over the button, and the not-allowed pointer over a disabled one.
 - Keyboard: Tab moves the focus to it; Enter presses it, and Space too for a button.
 - The type `FloatingActionButtonProps` is exported. It has no `"use client"`: a link renders in a Server Component; a button with `onClick` needs a Client Component around it.
 
