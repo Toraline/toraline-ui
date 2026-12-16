@@ -49,6 +49,32 @@ const iconClass: Record<IconButtonSize, string> = {
   lg: "size-6",
 };
 
+/**
+ * The dot that marks something new: 8 pixels, in the brand color, with a ring
+ * of 2 pixels in the color of the surface so it stands out, as the badge of
+ * UserMenu. It sits at the top right corner of the icon of each size.
+ */
+const dotClass = "pointer-events-none absolute size-2 rounded-full ring-2 ring-(color:--bg-surface)";
+
+/**
+ * The color of the dot on each variant: the brand color, except on a
+ * "primary" button, which is in the brand color itself. There the dot has the
+ * color of the surface, light in the light theme and dark in the dark theme.
+ */
+const dotColorClass: Record<IconButtonVariant, string> = {
+  ghost: "bg-primary",
+  secondary: "bg-primary",
+  soft: "bg-primary",
+  primary: "bg-surface",
+};
+
+/** Where the dot sits for each size: at the top right corner of the icon. */
+const dotPlaceClass: Record<IconButtonSize, string> = {
+  sm: "top-1 right-1",
+  md: "top-1.5 right-1.5",
+  lg: "top-2 right-2",
+};
+
 export type IconButtonProps = Omit<ComponentProps<"button">, "children" | "aria-label"> & {
   /**
    * The icon: a component that draws an <svg>, for example an icon of
@@ -64,6 +90,13 @@ export type IconButtonProps = Omit<ComponentProps<"button">, "children" | "aria-
   variant?: IconButtonVariant;
   /** The size. When missing: "md". */
   size?: IconButtonSize;
+  /**
+   * Shows a dot at the top right corner that says something is new, for
+   * example dot="3 unread" on a bell. The text is added to the name for a
+   * screen reader: "Notifications, 3 unread". The dot itself is decoration.
+   * When missing: no dot, and the name is "aria-label" alone.
+   */
+  dot?: string;
 };
 
 /**
@@ -73,6 +106,7 @@ export type IconButtonProps = Omit<ComponentProps<"button">, "children" | "aria-
  * - "aria-label" is required, because the button has no text.
  * - "type" is "button" when missing.
  * - "disabled" is the HTML attribute: the button cannot get focus and cannot be pressed.
+ * - "dot" shows a dot that marks something new, and adds its text to the name.
  * - Every other prop goes to the <button>, and "ref" points to it.
  */
 export function IconButton({
@@ -80,18 +114,23 @@ export function IconButton({
   variant = "ghost",
   size = "md",
   type = "button",
+  dot,
+  "aria-label": ariaLabel,
   className,
   ...buttonProps
 }: IconButtonProps) {
+  const hasDot = dot !== undefined && dot !== "";
   return (
     <button
       {...buttonProps}
       type={type}
-      className={classNames(baseClass, sizeClass[size], variantClass[variant], className)}
+      aria-label={hasDot ? `${ariaLabel}, ${dot}` : ariaLabel}
+      className={classNames(baseClass, hasDot && "relative", sizeClass[size], variantClass[variant], className)}
       data-variant={variant}
       data-size={size}
     >
       <Icon aria-hidden="true" className={iconClass[size]} />
+      {hasDot ? <span aria-hidden="true" className={classNames(dotClass, dotColorClass[variant], dotPlaceClass[size])} data-slot="dot" /> : null}
     </button>
   );
 }

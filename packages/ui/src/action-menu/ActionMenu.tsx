@@ -6,12 +6,15 @@ import { createPortal } from "react-dom";
 import { useAnchoredPanel } from "../anchored-panel/use-anchored-panel.js";
 import { Button } from "../button/Button.js";
 import { IconButton } from "../icon-button/IconButton.js";
+import { ListItem } from "../list-item/ListItem.js";
 import { classNames } from "../shared/class-names.js";
 import type { IconComponent } from "../shared/icon.js";
 import { Menu, menuFocusTargetOfKey } from "../shared/menu/Menu.js";
 import type { MenuFocusTarget } from "../shared/menu/Menu.js";
 import { mergeRefs } from "../shared/merge-refs.js";
 import { OVERLAY_PANEL_ATTRIBUTE } from "../shared/overlay/use-overlay-layer.js";
+import { isPhoneWidth, useIsPhone } from "../shared/phone.js";
+import { Sheet } from "../sheet/Sheet.js";
 import type { ActionMenuTrigger } from "./action-menu-options.js";
 
 /*
@@ -26,6 +29,9 @@ const menuPlaceClass = "fixed z-50 min-w-48";
 
 /** The icon of an action: 16 pixels, in the color of an icon. */
 const itemIconClass = "size-4 shrink-0 text-icon";
+
+/** Without "sheetTitle" the title of the Sheet is hidden: the list starts 48 pixels lower, under its close button. */
+const sheetListWithoutTitleClass = "pt-12";
 
 /** The arrow of the trigger "button": the size of the icon of a small Button. */
 const arrowClass = "size-4";
@@ -76,6 +82,12 @@ export type ActionMenuProps = Omit<ComponentProps<"button">, "aria-label" | "chi
   trigger?: ActionMenuTrigger;
   /** The text of the button, for the trigger "button", for example "Actions". */
   children?: ReactNode;
+  /**
+   * The visible title of the Sheet on a phone, for example "Collection
+   * options". When missing, the title of the Sheet is "aria-label", read by a
+   * screen reader and not shown.
+   */
+  sheetTitle?: string;
 };
 
 /**
@@ -90,6 +102,12 @@ export type ActionMenuProps = Omit<ComponentProps<"button">, "aria-label" | "chi
  *   that starts with it, Enter and Space choose the action, Escape closes the
  *   menu and gives the focus back to the button, Tab closes the menu.
  * - A press outside the menu closes it.
+ * - On a phone (narrower than 768 pixels at the moment of the press), the
+ *   actions open in a Sheet instead, one row per action (a ListItem of the
+ *   size "sm", with its icon in a box of 32 pixels). A disabled action shows
+ *   its hint as its second line. A press on a row closes the Sheet and runs
+ *   the action. The Sheet is a dialog: Tab stays inside, Escape and the dark
+ *   layer close it, and the focus goes back to the button.
  * - "disabled" disables the button. "className", every other prop and "ref" go to the button.
  */
 export function ActionMenu({
@@ -97,6 +115,7 @@ export function ActionMenu({
   "aria-label": ariaLabel,
   trigger = "icon",
   children,
+  sheetTitle,
   onClick,
   onKeyDown,
   ref,
@@ -106,6 +125,10 @@ export function ActionMenu({
   const menuId = useId();
   // Which action gets the focus when the menu opens.
   const [focusOnOpen, setFocusOnOpen] = useState<MenuFocusTarget>("first");
+  // On a phone the actions open in a Sheet. The width is read at the press.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  // Only for aria-haspopup: on a phone the button opens a dialog. The server says "menu".
+  const isPhone = useIsPhone();
 
   if (items.length === 0) {
     return null;
@@ -116,21 +139,32 @@ export function ActionMenu({
     const focusTarget = menuFocusTargetOfKey(event.key);
     if (focusTarget !== undefined) {
       event.preventDefault();
+      if (isPhoneWidth()) {
+        setSheetOpen(true);
+        return;
+      }
       setFocusOnOpen(focusTarget);
       show();
     }
   };
 
+  const closeSheet = () => setSheetOpen(false);
+
   const triggerProps = {
     ...buttonProps,
     ref: mergeRefs(triggerRef, ref),
     "aria-label": ariaLabel,
-    "aria-haspopup": "menu" as const,
-    "aria-expanded": open,
+    "aria-haspopup": isPhone ? ("dialog" as const) : ("menu" as const),
+    "aria-expanded": open || sheetOpen,
     "aria-controls": open ? menuId : undefined,
     "data-slot": "trigger",
     onClick: (event: Parameters<NonNullable<typeof onClick>>[0]) => {
       onClick?.(event);
+      if (isPhoneWidth()) {
+        close();
+        setSheetOpen(true);
+        return;
+      }
       setFocusOnOpen("first");
       toggle();
     },
@@ -188,6 +222,43 @@ export function ActionMenu({
             document.body,
           )
         : null}
+      {sheetOpen ? (
+        <Sheet
+          title={sheetTitle ?? ariaLabel}
+          hideTitle={sheetTitle === undefined}
+          onClose={closeSheet}
+          data-slot="sheet"
+        >
+          <ul className={sheetTitle === undefined ? sheetListWithoutTitleClass : undefined} data-slot="sheet-list">
+            {items.map((item) => (
+              <li key={item.key}>
+                {item.disabled === true ? (
+                  <ListItem
+                    size="sm"
+                    title={item.label}
+                    meta={item.hint}
+                    icon={item.icon}
+                    disabled
+                    data-slot="sheet-item"
+                  />
+                ) : (
+                  <ListItem
+                    size="sm"
+                    title={item.label}
+                    icon={item.icon}
+                    chevron={false}
+                    onClick={() => {
+                      closeSheet();
+                      item.onSelect();
+                    }}
+                    data-slot="sheet-item"
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+        </Sheet>
+      ) : null}
     </>
   );
 }

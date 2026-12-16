@@ -64,6 +64,7 @@ const meta = {
   argTypes: {
     size: optionList(modalSizes, "inline-radio"),
     actions: { control: false },
+    fallbackFocus: { control: false },
   },
   render: (args) => <ModalExample {...args} />,
 } satisfies Meta<typeof Modal>;
@@ -102,6 +103,51 @@ export const Keyboard: Story = {
     await expect(opener).toHaveFocus();
   },
 };
+
+/**
+ * The prop `open`: the Modal stays in the tree, and a button sets `open` to
+ * true. With `open={false}` nothing is on the page. The story presses the
+ * button, closes with Escape (the focus returns to the button), and presses
+ * the button again, so the story ends with the dialog open.
+ */
+export const WithOpenProp: Story = {
+  render: (args) => <OpenPropExample {...args} />,
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    const opener = page.getByRole("button", { name: "Open with the prop open" });
+    await expect(page.queryByRole("dialog")).toBeNull();
+    await userEvent.click(opener);
+    const dialog = page.getByRole("dialog", { name: "New client" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+    await expect(opener).toHaveFocus();
+    await userEvent.click(opener);
+    await expect(page.getByRole("dialog", { name: "New client" })).toBeVisible();
+  },
+};
+
+/** A Modal that is always rendered: the button changes the prop `open`. */
+function OpenPropExample({ children, onClose, ...modalProps }: Partial<ModalProps>) {
+  const [isOpen, setIsOpen] = useState(false);
+  const close = () => {
+    setIsOpen(false);
+    onClose?.();
+  };
+  return (
+    <>
+      <Button onClick={() => setIsOpen(true)}>Open with the prop open</Button>
+      <Modal title="New client" {...modalProps} open={isOpen} onClose={close}>
+        {children ?? (
+          <p className="text-sm/5 text-body">
+            This Modal is always in the tree of the page. The prop open shows it or hides it.
+          </p>
+        )}
+      </Modal>
+    </>
+  );
+}
 
 /** Every size, from the list modalSizes: the widest the dialog gets. The story opens the size "md". */
 export const Sizes: Story = {

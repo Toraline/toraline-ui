@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, within } from "storybook/test";
 import { Field, Select, controlSizes } from "@toraline.tech/ui";
+import type { SelectOption } from "@toraline.tech/ui";
 import { optionList } from "./shared/option-list";
 
 const contractKinds = (
@@ -10,6 +11,15 @@ const contractKinds = (
     <option value="fixed">Fixed price</option>
   </>
 );
+
+/** The same choices as a list, for the prop "options", with one choice a person cannot pick. */
+const contractKindOptions: readonly SelectOption[] = [
+  { value: "", label: "Choose a kind" },
+  { value: "monthly", label: "Monthly" },
+  { value: "hourly", label: "By the hour" },
+  { value: "fixed", label: "Fixed price" },
+  { value: "retainer", label: "Retainer (not offered)", disabled: true },
+];
 
 /**
  * A select: a control where a person chooses one value of a list. It is a
@@ -29,6 +39,7 @@ const meta = {
     size: optionList(controlSizes, "inline-radio"),
     // Elements cannot be edited in the panel "Controls".
     children: { control: false },
+    options: { control: false },
   },
   decorators: [
     (Story) => (
@@ -67,6 +78,26 @@ export const Empty: Story = {
         {contractKinds}
       </>
     ),
+  },
+};
+
+/**
+ * The choices as a list, with the prop "options" in the place of <option>
+ * children: one item is "{ value, label, disabled? }". A first item with the
+ * value "" is the text shown before a person chooses, and an item with
+ * "disabled" is shown but cannot be picked. "children" wins when both are given.
+ * The story checks that the <option> elements come from the list.
+ */
+export const WithOptions: Story = {
+  args: { children: undefined, options: contractKindOptions, defaultValue: "" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const rendered = canvas.getAllByRole("option") as HTMLOptionElement[];
+    await expect(rendered.map((option) => option.textContent)).toEqual(
+      contractKindOptions.map((option) => option.label),
+    );
+    await expect(canvas.getByRole("option", { name: "Retainer (not offered)" })).toBeDisabled();
+    await expect(canvas.getByRole("combobox")).toHaveValue("");
   },
 };
 

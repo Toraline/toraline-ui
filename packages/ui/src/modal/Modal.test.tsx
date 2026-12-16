@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createRef, useState } from "react";
+import { createRef, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -310,5 +310,110 @@ describe("Modal", () => {
         </Modal>,
       ),
     ).toBe("");
+  });
+
+  describe("the prop open", () => {
+    /**
+     * A page that keeps the Modal in its tree and opens it with the prop open,
+     * as the apps that had Dialog do it. "Delete" closes the dialog; with
+     * removeOpener it also takes the button that opened the dialog off the page.
+     */
+    function PageWithOpen({ removeOpener = false }: { removeOpener?: boolean }) {
+      const [isOpen, setIsOpen] = useState(false);
+      const [hasOpener, setHasOpener] = useState(true);
+      const fallback = useRef<HTMLButtonElement>(null);
+      return (
+        <>
+          <button ref={fallback}>Fallback</button>
+          {hasOpener ? <button onClick={() => setIsOpen(true)}>New client</button> : null}
+          <Modal open={isOpen} title="New client" onClose={() => setIsOpen(false)} fallbackFocus={fallback}>
+            <button data-overlay-autofocus="">Cancel</button>
+            <button
+              onClick={() => {
+                setHasOpener(!removeOpener);
+                setIsOpen(false);
+              }}
+            >
+              Delete
+            </button>
+          </Modal>
+        </>
+      );
+    }
+
+    test("open={false}: renders nothing, moves no focus and does not lock the scroll of the page", () => {
+      document.body.style.overflow = "auto";
+      render(
+        <>
+          <button>A button of the page</button>
+          <Modal open={false} title="New client" onClose={() => undefined}>
+            The form
+          </Modal>
+        </>,
+      );
+      const button = screen.getByRole("button", { name: "A button of the page" });
+      button.focus();
+      expect(queryDialog()).toBeNull();
+      expect(document.body.querySelector('[data-slot="backdrop"]')).toBeNull();
+      expect(document.activeElement).toBe(button);
+      expect(document.body.style.overflow).toBe("auto");
+      document.body.style.overflow = "";
+    });
+
+    test("open={true} shows the dialog, as when the prop is missing", () => {
+      render(
+        <Modal open title="New client" onClose={() => undefined}>
+          The form
+        </Modal>,
+      );
+      expect(getDialog().textContent).toContain("The form");
+    });
+
+    test("open from false to true: the focus moves inside and the page stops scrolling; back to false: the focus returns to the button that opened it", async () => {
+      document.body.style.overflow = "auto";
+      render(<PageWithOpen />);
+      const user = userEvent.setup();
+      expect(queryDialog()).toBeNull();
+
+      await user.click(getOpener());
+      expect(getDialog()).toBeDefined();
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancel" }));
+      expect(document.body.style.overflow).toBe("hidden");
+
+      await user.keyboard("{Escape}");
+      expect(queryDialog()).toBeNull();
+      expect(document.activeElement).toBe(getOpener());
+      expect(document.body.style.overflow).toBe("auto");
+      document.body.style.overflow = "";
+    });
+
+    test("fallbackFocus gets the focus when the button that opened the dialog left the page", async () => {
+      render(<PageWithOpen removeOpener />);
+      const user = userEvent.setup();
+      await user.click(getOpener());
+      await user.click(screen.getByRole("button", { name: "Delete" }));
+      expect(queryDialog()).toBeNull();
+      expect(screen.queryByRole("button", { name: "New client" })).toBeNull();
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Fallback" }));
+    });
+
+    test("fallbackFocus is not used while the button that opened the dialog is on the page", async () => {
+      render(<PageWithOpen />);
+      const user = userEvent.setup();
+      await user.click(getOpener());
+      await user.click(screen.getByRole("button", { name: "Delete" }));
+      expect(queryDialog()).toBeNull();
+      expect(document.activeElement).toBe(getOpener());
+    });
+
+    test("renders nothing on the server with open={false}", () => {
+      expect(
+        renderToString(
+          <Modal open={false} title="New client" onClose={() => undefined}>
+            The form
+          </Modal>,
+        ),
+      ).toBe("");
+    });
   });
 });

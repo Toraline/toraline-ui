@@ -24,6 +24,7 @@ import {
   statCardTones,
   statusBadgeVariants,
 } from "@toraline.tech/ui";
+import type { SelectOption } from "@toraline.tech/ui";
 import { ThemeToggle } from "@toraline.tech/ui/theme";
 
 /**
@@ -58,6 +59,15 @@ const contractKinds = (
   </>
 );
 
+/** The same choices as a list, for the prop "options" of Select. */
+const contractKindOptions: readonly SelectOption[] = [
+  { value: "", label: "Choose a kind" },
+  { value: "monthly", label: "Monthly" },
+  { value: "hourly", label: "By the hour" },
+  { value: "fixed", label: "Fixed price" },
+  { value: "retainer", label: "Retainer (not offered)", disabled: true },
+];
+
 export default function FormsFeedbackPage() {
   return (
     <main className="mx-auto max-w-3xl p-8">
@@ -91,6 +101,9 @@ export default function FormsFeedbackPage() {
           <Select aria-label="As wide as its content" className="w-auto">
             {contractKinds}
           </Select>
+        </Row>
+        <Row label="The choices as a list (options), with a disabled choice">
+          <Select aria-label="Kind of contract, from a list" options={contractKindOptions} defaultValue="" />
         </Row>
         <div className="mt-4 grid max-w-sm gap-4">
           <Field label="Kind of contract" hint="It decides how the hours are counted.">

@@ -75,6 +75,45 @@ import {
   tableCellAlignments,
 } from "./index";
 import type { DataGridColumn } from "./index";
+// OPS-7: the components moved from the apps.
+import {
+  Avatar,
+  BackToListLink,
+  Card,
+  DragHandle,
+  FilterBuilder,
+  ListSelect,
+  ListWithDetail,
+  LoginForm,
+  Markdown,
+  MarkdownEditor,
+  MonthCalendar,
+  MoveButtons,
+  MultiSelectList,
+  NavLink,
+  NavTree,
+  Pagination,
+  RecordDetail,
+  RecordDetailActions,
+  Sidebar,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonValue,
+  StateMessage,
+  TagBadge,
+  UserMenu,
+  avatarSizes,
+  cardElements,
+  cardVariants,
+  countConditions,
+  dragRowClass,
+  stateMessageKinds,
+  useDragReorder,
+} from "./index";
+import type { CalendarItem, FilterField, FilterGroup, ListSelectOption, NavSection, UserMenuItem } from "./index";
+// OPS-15: AppShell, ModuleShell, TopBar, SkipLink and OfflineBanner
+import { AppShell, ModuleShell, OfflineBanner, SkipLink, TopBar } from "./index";
+import type { ModuleApp } from "./index";
 import { Example, exampleSizes, exampleVariants } from "./template/index";
 import { ThemeProvider, ThemeToggle } from "./theme/index";
 
@@ -317,6 +356,12 @@ function OverlayExamples() {
           The content
         </Modal>
       ))}
+      {/* OPS-7: the prop "open". Closed, it renders nothing. */}
+      {[false, true].map((open) => (
+        <Modal key={String(open)} open={open} title={`A dialog, open: ${open}`} onClose={() => undefined}>
+          The content
+        </Modal>
+      ))}
       {[false, true].map((wide) => (
         <Drawer
           key={String(wide)}
@@ -348,6 +393,277 @@ function OverlayExamples() {
         onDiscard={() => undefined}
         onKeepEditing={() => undefined}
       />
+    </>
+  );
+}
+
+// OPS-7: the components moved from the apps.
+/** OPS-14: two sections; an app with pages (open, with the current page and a badge), an app without pages, an app with pages closed with pending items. */
+const navSections: NavSection[] = [
+  {
+    id: "sales",
+    label: "Sales",
+    items: [
+      {
+        id: "orders",
+        href: "/orders",
+        label: "Orders",
+        icon: PlusIcon,
+        children: [
+          { href: "/orders/open", label: "Open", badge: 3 },
+          { href: "/orders/closed", label: "Closed" },
+        ],
+      },
+      { id: "clients", href: "/clients", label: "Clients", icon: PlusIcon },
+    ],
+  },
+  {
+    id: "people",
+    label: "People",
+    items: [
+      {
+        id: "hours",
+        href: "/hours",
+        label: "Hours",
+        icon: PlusIcon,
+        children: [{ href: "/hours/pending", label: "Pending", badge: 2 }],
+      },
+    ],
+  },
+];
+
+/** OPS-9: an item of one day with a time, a link and details; an item across several days and two weeks; an item that is not a link. */
+const calendarItems: CalendarItem[] = [
+  { key: 1, title: "Dentist", start: "2026-11-15", time: "18:00", href: "/events/1", details: <span>Paid</span> },
+  { key: 2, title: "Trip", start: "2026-11-10", end: "2026-11-18", href: "/events/2" },
+  { key: 3, title: "Holiday", start: "2026-11-20" },
+];
+
+/** OPS-8: one field of each kind. */
+type Product = { name: string; price: number; category: string; listed: boolean; tags: string[] };
+const filterFields: FilterField<Product>[] = [
+  { id: "name", label: "Name", type: "text", value: (row) => row.name },
+  { id: "price", label: "Price", type: "number", value: (row) => row.price },
+  { id: "category", label: "Category", type: "enum", options: [{ value: "drink", label: "Drink" }], value: (row) => row.category },
+  { id: "listed", label: "Listed", type: "boolean", value: (row) => row.listed },
+  { id: "tags", label: "Tags", type: "list", value: (row) => row.tags },
+];
+
+/** OPS-8: a condition of each kind, one negated, one with the operator "empty", one on an unknown field, and a group inside the filter. */
+const filterValue: FilterGroup = {
+  kind: "group",
+  join: "and",
+  not: false,
+  children: [
+    { kind: "condition", field: "name", op: "contains", value: "Co", not: false },
+    { kind: "condition", field: "price", op: "gt", value: "5", not: true },
+    { kind: "condition", field: "category", op: "is", value: "drink", not: false },
+    { kind: "condition", field: "listed", op: "is", value: "true", not: false },
+    { kind: "condition", field: "tags", op: "empty", value: "", not: false },
+    { kind: "condition", field: "gone", op: "eq", value: "", not: false },
+    {
+      kind: "group",
+      join: "or",
+      not: true,
+      children: [{ kind: "condition", field: "name", op: "starts", value: "C", not: false }],
+    },
+  ],
+};
+const filterButtonName = `Advanced filters, ${countConditions(filterValue)} conditions`;
+
+/** OPS-11: the choices of the lists. */
+const listOptions: ListSelectOption[] = [
+  { value: "react", label: "React" },
+  { value: "css", label: "CSS" },
+  { value: "a11y", label: "Accessibility" },
+];
+
+/** OPS-16: a link with an icon, a link without, a disabled action, and two items that start a group. */
+const userMenuItems: UserMenuItem[] = [
+  { key: "profile", label: "My profile", href: "/me", icon: PlusIcon },
+  { key: "settings", label: "Settings", href: "/settings" },
+  { key: "switch", label: "Switch account", onSelect: () => undefined, disabled: true, hint: "Only one account" },
+  { key: "help", label: "Help", href: "/help", dividerBefore: true },
+  { key: "sign-out", label: "Sign out", onSelect: () => undefined, icon: PlusIcon, dividerBefore: true },
+];
+
+/** OPS-13: a heading of each level, a list of each kind, a link, code and a table. */
+const markdownText = [
+  "# Title",
+  "## Subtitle",
+  "### Small title",
+  "A [link](https://example.com) and `code`.",
+  "- An item",
+  "1. A step",
+  "| Product | Price |",
+  "| --- | --- |",
+  "| Coffee | 7 |",
+].join("\n\n");
+
+/** OPS-15: the apps of a module; the first one has a description, shown while it is the current one. */
+const moduleApps: ModuleApp[] = [
+  { href: "/orders", label: "Orders", description: "The orders of the month." },
+  { href: "/clients", label: "Clients" },
+];
+
+/** OPS-12: a list whose rows are reordered by a drag, and a row that cannot be dragged. */
+function DragReorderExample() {
+  const reorder = useDragReorder<number>(() => undefined);
+  const keys = gridRows.map((row) => row.id);
+  return (
+    <ul>
+      {gridRows.map((row) => (
+        <li key={row.id} className={dragRowClass} {...reorder.rowProps("products", row.id, keys)}>
+          <DragHandle label={row.name} {...reorder.handleProps("products", row.id)} />
+          {row.name}
+        </li>
+      ))}
+      <li className={dragRowClass}>
+        <DragHandle label="Fixed" disabled />
+        Fixed
+      </li>
+    </ul>
+  );
+}
+
+/** OPS-7: the components moved from the apps. The ones that open, open with a press after the render. */
+function AppComponentsExamples() {
+  return (
+    <>
+      {/* OPS-16: Avatar */}
+      {avatarSizes.map((size) => (
+        <Avatar key={size} size={size} name="Ana Souza" />
+      ))}
+      <Avatar name="Ana Souza" src="/ana.png" />
+      {/* OPS-17: Card */}
+      {cardVariants.map((variant) =>
+        cardElements.map((as) => (
+          <Card key={`${variant}-${as}`} variant={variant} as={as}>
+            A card, {variant}, {as}
+          </Card>
+        )),
+      )}
+      {/* OPS-12: DragHandle, useDragReorder and MoveButtons */}
+      <DragReorderExample />
+      <MoveButtons label="Coffee" next={2} onMove={() => undefined} />
+      <MoveButtons label="Cheese bread" previous={1} onMove={() => undefined} />
+      <MoveButtons label="Milk" previous={1} next={3} disabled onMove={() => undefined} />
+      {/* OPS-8: FilterBuilder, closed. Its panel opens with a press. */}
+      <FilterBuilder fields={filterFields} value={filterValue} onChange={() => undefined} />
+      {/* OPS-11: ListSelect and MultiSelectList */}
+      <ListSelect label="Topic" options={listOptions} value="react" onChange={() => undefined} />
+      <ListSelect label="Topics" multiple options={listOptions} value={["react", "css", "a11y"]} onChange={() => undefined} />
+      <MultiSelectList label="Tags" options={listOptions} selected={["react"]} onChange={() => undefined} />
+      <MultiSelectList label="No tags" options={[]} selected={[]} onChange={() => undefined} />
+      {/* OPS-19: LoginForm */}
+      <LoginForm onSubmit={() => undefined} />
+      <LoginForm pending onSubmit={() => undefined} />
+      <LoginForm error="The email or the password is not correct." onSubmit={() => undefined} />
+      {/* OPS-13: Markdown and MarkdownEditor */}
+      <Markdown content={markdownText} />
+      <MarkdownEditor aria-label="Notes" value={markdownText} onChange={() => undefined} />
+      {/* OPS-9: MonthCalendar */}
+      <MonthCalendar
+        label="Events"
+        items={calendarItems}
+        month="2026-11"
+        today="2026-11-15"
+        onMonthChange={() => undefined}
+      />
+      <MonthCalendar label="Nothing" items={[]} month="2026-12" today="2026-11-15" onMonthChange={() => undefined} />
+      {/* OPS-20: Pagination */}
+      {[1, 2, 3].map((page) => (
+        <Pagination key={page} page={page} pageCount={3} onPageChange={() => undefined} />
+      ))}
+      {/* OPS-10: RecordDetail, RecordDetailActions, ListWithDetail and BackToListLink */}
+      <ListWithDetail
+        detail={
+          <RecordDetail
+            title="Order #12"
+            status={<span>Open</span>}
+            actions={<Button size="sm">Edit</Button>}
+            fullPageHref="/orders/12"
+            onClose={() => undefined}
+          >
+            <RecordDetailActions>
+              <Button size="sm">Save</Button>
+            </RecordDetailActions>
+            The order.
+          </RecordDetail>
+        }
+      >
+        The table.
+      </ListWithDetail>
+      <BackToListLink href="/orders" />
+      <RecordDetail mode="page" title="Order #12" actions={<Button size="sm">Edit</Button>}>
+        The order.
+      </RecordDetail>
+      <RecordDetailActions>
+        <Button size="sm">Save</Button>
+      </RecordDetailActions>
+      {/* OPS-14: Sidebar, NavTree and NavLink */}
+      <Sidebar
+        sections={navSections}
+        currentPath="/orders/open"
+        logo={PlusIcon}
+        footer={(open) => (open ? "The footer" : "F")}
+        labels={{ navigation: "Main, open" }}
+      />
+      <Sidebar
+        sections={navSections}
+        currentPath="/"
+        defaultOpen={false}
+        logo={PlusIcon}
+        footer="The footer"
+        labels={{ navigation: "Main, closed" }}
+      />
+      <NavTree sections={navSections} currentPath="/orders/open" aria-label="Tree" />
+      <NavLink href="/clients" label="Clients" icon={PlusIcon} current />
+      <NavLink href="/orders" label="Orders" icon={PlusIcon} badge={3} />
+      {/* OPS-22: Skeleton */}
+      <Skeleton className="h-4 w-40" />
+      <SkeletonValue />
+      <SkeletonGroup label="Loading the orders." className="flex flex-col gap-2">
+        <Skeleton className="h-4 w-full" />
+      </SkeletonGroup>
+      {/* OPS-23: StateMessage */}
+      {stateMessageKinds.map((kind) => (
+        <StateMessage key={kind} kind={kind} action={<Button size="sm">Try again</Button>}>
+          The orders, {kind}.
+        </StateMessage>
+      ))}
+      {/* OPS-24: TagBadge */}
+      <TagBadge name="Urgent" color="#1565C0" />
+      <TagBadge name="No color" color="blue" />
+      {/* OPS-16: UserMenu, with the name next to the avatar (closed), and with a badge (opened with a press). */}
+      <UserMenu name="Ana Souza" description="Level 3" showName items={userMenuItems} />
+      <UserMenu name="Bruno Lima" badge="3" items={userMenuItems} />
+      {/* OPS-15: AppShell with every part, and with the content only (another main id: one id per page). */}
+      <AppShell
+        sidebar={<nav aria-label="Menu">The menu</nav>}
+        topBar={<TopBar moduleLabel="Sales" pageLabel="Orders" action={<Button size="sm">Bell</Button>} />}
+        banner={<OfflineBanner offline />}
+        phoneNavigation={<nav aria-label="Bottom bar">The bottom bar</nav>}
+      >
+        <ModuleShell
+          moduleLabel="Sales"
+          apps={moduleApps}
+          currentPath="/orders/12"
+          actions={<Button size="sm">New order</Button>}
+        >
+          The orders.
+        </ModuleShell>
+      </AppShell>
+      <AppShell mainId="main-content-2">The content only.</AppShell>
+      {/* OPS-15: ModuleShell with no current app, and with no app (the no-access box). */}
+      <ModuleShell moduleLabel="People" apps={moduleApps} currentPath="/settings">
+        The people.
+      </ModuleShell>
+      <ModuleShell moduleLabel="Finance" apps={[]} currentPath="/finance" />
+      {/* OPS-15: TopBar without an action and without a module; SkipLink alone; OfflineBanner online renders nothing. */}
+      <TopBar pageLabel="Orders" />
+      <SkipLink href="#main-content-2" />
+      <OfflineBanner offline={false} />
     </>
   );
 }
@@ -433,6 +749,15 @@ async function renderEveryComponent(): Promise<string[]> {
           <option>Monthly</option>
         </Select>
       ))}
+      {/* OPS-21: the choices as a list. */}
+      <Select
+        aria-label="Kind of contract, options"
+        options={[
+          { value: "", label: "Choose" },
+          { value: "monthly", label: "Monthly" },
+          { value: "yearly", label: "Yearly", disabled: true },
+        ]}
+      />
       <Textarea aria-label="Notes" />
       {controlSizes.map((size) => (
         <DecimalInput key={size} size={size} icon={PlusIcon} aria-label={`Price, ${size}`} />
@@ -621,6 +946,26 @@ async function renderEveryComponent(): Promise<string[]> {
   collect();
   await user.keyboard("{Enter}");
   await screen.findByRole("alert");
+  collect();
+  // OPS-7: the components moved from the apps. They come after the alerts above, because
+  // StateMessage "error" and LoginForm with an error are alerts too.
+  render(<AppComponentsExamples />);
+  collect();
+  // OPS-8: the panel of FilterBuilder is on the page only while it is open.
+  await user.click(screen.getByRole("button", { name: filterButtonName }));
+  collect();
+  // OPS-11: each ListSelect open; the row of MultiSelectList that says the search found nothing.
+  for (const name of ["Topic", "Topics"]) {
+    await user.click(screen.getByRole("combobox", { name }));
+    collect();
+  }
+  await user.type(screen.getByRole("searchbox", { name: "Search in Tags" }), "zzz");
+  collect();
+  // OPS-13: the tab "Preview" of MarkdownEditor.
+  await user.click(screen.getByRole("tab", { name: "Preview" }));
+  collect();
+  // OPS-16: the menu of UserMenu, open.
+  await user.click(screen.getByRole("button", { name: "Menu of Bruno Lima" }));
   collect();
   // Phase 9: the overlays come last. An open Modal keeps the focus, so nothing behind it could be opened.
   render(<OverlayExamples />);

@@ -3,9 +3,9 @@ name: Check
 
 on:
   pull_request:
-    branches: [main]
+    branches: [staging, main]
   push:
-    branches: [main]
+    branches: [staging, main]
 
 # What the token of the run may do: read the files of the repository. Nothing is written.
 permissions:
