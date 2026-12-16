@@ -2671,6 +2671,39 @@ import { NavLink } from "@toraline.tech/ui";
 - Main native element: the link, the element that `linkComponent` renders. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `label`, `badge`.
 - The types `NavLinkProps` and `NavLinkLabels` are exported. It has no `"use client"`.
 
+### `BottomNav`
+
+The menu fixed at the bottom of a phone, with the 3 to 5 main pages of a mobile-first app. Every item shows its icon; the current item shows its icon and its name in a dark pill.
+
+```tsx
+import Link from "next/link";
+import { BookOpen, House, List, NotebookPen } from "lucide-react";
+import { BottomNav } from "@toraline.tech/ui";
+
+const items = [
+  { label: "Home", href: "/", icon: House },
+  { label: "Library", href: "/library", icon: BookOpen },
+  { label: "Lists", href: "/lists", icon: List },
+  { label: "Journal", href: "/journal", icon: NotebookPen },
+];
+
+<BottomNav items={items} currentPath={pathname} aria-label="Main menu" linkComponent={Link} className="md:hidden" />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `items` | A list of `BottomNavItem` (`label`, `href`, `icon`, `exact`) | The 3 to 5 items, in their order. `href` is unique in the menu: it is also the key of the item for React. `exact: true` makes an item current only on its own route |
+| `currentPath` | Text | The path of the page the person is on, for example the result of `usePathname()`. The item of that route is current, and also the item of a route above it (`/library` on `/library/shelf/3`), as in TabNav |
+| `aria-label` | Text | The name of the `<nav>` for a screen reader, for example "Main menu". Required |
+| `linkComponent` | A component | Renders each link. It receives `href`, `className`, `aria-current`, `data-slot` and `children`. When missing: `"a"` |
+
+- The bar is fixed at the bottom of the window, 56 pixels high, with the safe area of the phone (`env(safe-area-inset-bottom)`) under it, on the surface color with a line at the top. Each item is at least 44 by 44 pixels.
+- The current item has `aria-current="page"` and a dark pill (`bg-inverse`, `text-inverse`) with the icon and the name; a name longer than 120 pixels ends with three dots. The other items show only the icon, in `text-icon` (stronger under the pointer); their name is hidden on the screen and read by a screen reader.
+- Keyboard: Tab goes through the links; Enter follows one. The component does not move the focus.
+- There is no button item: every item is a link. A page that opens a menu does it from the top bar.
+- Main native element: the `<nav>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `list`, `item`, `pill`, `icon`, `label`.
+- The types `BottomNavProps` and `BottomNavItem` are exported. The names of the props are the ones of TabNav and Sidebar: `currentPath`, `aria-label`. It has no `"use client"`.
+
 ### `Avatar`
 
 The picture of a person, or the initials of their name, in a circle.

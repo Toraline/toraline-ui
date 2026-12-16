@@ -308,6 +308,9 @@ export type {
   SidebarLabels,
   SidebarProps,
 } from "./sidebar/index.js";
+// TOR-1370: BottomNav
+export { BottomNav } from "./bottom-nav/index.js";
+export type { BottomNavItem, BottomNavProps } from "./bottom-nav/index.js";
 // OPS-23: StateMessage
 export { StateMessage, stateMessageKinds } from "./state-message/index.js";
 export type { StateMessageKind, StateMessageProps } from "./state-message/index.js";

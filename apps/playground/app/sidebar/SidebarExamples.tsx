@@ -2,9 +2,23 @@
 
 import { useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
-import { Bell, CalendarDays, Clock, Download, Headset, MessageSquarePlus, Store, UserRound } from "lucide-react";
-import { Button, IconButton, NavLink, NavTree, Sidebar } from "@toraline.tech/ui";
-import type { NavSection, SidebarLabels } from "@toraline.tech/ui";
+import {
+  Bell,
+  BookOpen,
+  CalendarDays,
+  Clock,
+  Download,
+  Headset,
+  House,
+  List,
+  MessageSquarePlus,
+  NotebookPen,
+  Store,
+  UserRound,
+  Users,
+} from "lucide-react";
+import { BottomNav, Button, IconButton, NavLink, NavTree, Sidebar } from "@toraline.tech/ui";
+import type { BottomNavItem, NavSection, SidebarLabels } from "@toraline.tech/ui";
 
 /*
  * The examples of /sidebar. This file is a Client Component: the menu holds
@@ -283,6 +297,44 @@ export function SidebarExamples() {
           </ul>
         </Row>
       </Section>
+
+      <Section title="BottomNav">
+        <Row label="The bottom menu of a phone with 5 items. Press an item: it becomes the current one, in the pill.">
+          <BottomNavExample items={bottomNavItems} firstPath="/" />
+        </Row>
+        <Row label="3 items, and a long name in the pill, cut at 120 pixels.">
+          <BottomNavExample items={shortBottomNavItems} firstPath="/library-and-wish-lists" />
+        </Row>
+      </Section>
     </>
+  );
+}
+
+/** The 5 main pages of a mobile-first app. */
+const bottomNavItems: BottomNavItem[] = [
+  { label: "Home", href: "/", icon: House },
+  { label: "Library", href: "/library", icon: BookOpen },
+  { label: "Lists", href: "/lists", icon: List },
+  { label: "Journal", href: "/journal", icon: NotebookPen },
+  { label: "Friends", href: "/friends", icon: Users },
+];
+
+const shortBottomNavItems: BottomNavItem[] = [
+  { label: "Home", href: "/", icon: House },
+  { label: "Library and wish lists", href: "/library-and-wish-lists", icon: BookOpen },
+  { label: "Friends", href: "/friends", icon: Users },
+];
+
+/**
+ * The bar in a box of the width of a phone. The box has a "transform", so the
+ * fixed bar stays inside it, as it stays inside the screen of a phone.
+ */
+function BottomNavExample({ items, firstPath }: { items: BottomNavItem[]; firstPath: string }) {
+  const { currentPath, RouteLink } = useRoutes(firstPath);
+  return (
+    <div className="relative h-48 max-w-sm [transform:translateZ(0)] overflow-hidden rounded-lg border border-default bg-page">
+      <p className="p-4 text-sm/5 text-secondary">The current path: {currentPath}</p>
+      <BottomNav items={items} currentPath={currentPath} aria-label="Main menu" linkComponent={RouteLink} />
+    </div>
   );
 }
