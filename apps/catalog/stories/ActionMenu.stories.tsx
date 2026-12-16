@@ -127,3 +127,52 @@ export const NearTheEdge: Story = {
     await expect(menuBox.top).toBeGreaterThanOrEqual(0);
   },
 };
+
+/** True when the story runs in a window narrower than 768 pixels. */
+const isPhoneWindow = (canvasElement: HTMLElement) =>
+  canvasElement.ownerDocument.defaultView?.matchMedia("(max-width: 47.999rem)").matches === true;
+
+/**
+ * On a phone, a press opens a Sheet with one row per action, its icon in a
+ * box of 32 pixels, and the visible title of "sheetTitle". The story presses
+ * the button by itself. In a window of 768 pixels or more (the tests of the
+ * catalog), the same press opens the menu.
+ */
+export const OnAPhone: Story = {
+  args: {
+    "aria-label": "Options of the collection Records",
+    sheetTitle: "Collection options",
+    items: [
+      items[0]!,
+      items[1]!,
+      { key: "archive", label: "Archive", icon: Trash2, onSelect: fn(), disabled: true, hint: "Only the owner can archive" },
+    ],
+  },
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    await userEvent.click(page.getByRole("button", { name: "Options of the collection Records" }));
+    if (isPhoneWindow(canvasElement)) {
+      const sheet = page.getByRole("dialog", { name: "Collection options" });
+      await expect(sheet).toBeVisible();
+      await expect(within(sheet).getByRole("button", { name: "Edit" })).toBeVisible();
+      await expect(within(sheet).getByText("Only the owner can archive")).toBeVisible();
+    } else {
+      await expect(page.getByRole("menu", { name: "Options of the collection Records" })).toBeVisible();
+    }
+  },
+};
+
+/** On a phone, with no "sheetTitle": the title of the Sheet is "aria-label", read by a screen reader and not shown. */
+export const OnAPhoneWithoutTitle: Story = {
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    await userEvent.click(page.getByRole("button", { name: "Actions of Ana" }));
+    if (isPhoneWindow(canvasElement)) {
+      await expect(page.getByRole("dialog", { name: "Actions of Ana" })).toBeVisible();
+    } else {
+      await expect(page.getByRole("menu", { name: "Actions of Ana" })).toBeVisible();
+    }
+  },
+};

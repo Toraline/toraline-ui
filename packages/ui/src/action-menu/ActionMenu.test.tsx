@@ -329,3 +329,91 @@ describe("ActionMenu inside a Modal or a Drawer", () => {
     expect(screen.queryByRole("alertdialog")).toBeNull();
   });
 });
+
+/** Makes the window a phone (narrower than 768 pixels) for window.matchMedia. */
+function setPhone() {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: true,
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  })) as unknown as typeof window.matchMedia;
+}
+
+describe("ActionMenu on a phone", () => {
+  afterEach(() => {
+    // @ts-expect-error jsdom has no matchMedia: the other tests run without it, as a desktop.
+    delete window.matchMedia;
+  });
+
+  test("a press opens a Sheet named by aria-label, with the title hidden", async () => {
+    setPhone();
+    renderMenu();
+    await userEvent.setup().click(getTrigger());
+    expect(queryMenu()).toBeNull();
+    const sheet = screen.getByRole("dialog", { name: "Actions of Ana" });
+    expect(sheet.getAttribute("aria-modal")).toBe("true");
+    expect(getTrigger().getAttribute("aria-expanded")).toBe("true");
+    expect(within(sheet).getByText("Actions of Ana").className).toContain("sr-only");
+  });
+
+  test("sheetTitle is the visible title of the Sheet", async () => {
+    setPhone();
+    renderMenu({ sheetTitle: "Collection options" });
+    await userEvent.setup().click(getTrigger());
+    const sheet = screen.getByRole("dialog", { name: "Collection options" });
+    expect(within(sheet).getByText("Collection options").className).not.toContain("sr-only");
+  });
+
+  test("each action is a row of 48 pixels with no chevron, and its icon in a box of 32 pixels", async () => {
+    setPhone();
+    renderMenu();
+    await userEvent.setup().click(getTrigger());
+    const row = within(screen.getByRole("dialog")).getByRole("button", { name: "Edit" });
+    expect(row.getAttribute("data-size")).toBe("sm");
+    expect(row.className).toContain("min-h-12");
+    expect(row.querySelector('[data-slot="chevron"]')).toBeNull();
+    expect(row.querySelector('[data-slot="icon"]')?.className).toContain("size-8");
+  });
+
+  test("a press on a row closes the Sheet, gives the focus back to the button and runs the action", async () => {
+    setPhone();
+    const { items } = renderMenu();
+    const user = userEvent.setup();
+    await user.click(getTrigger());
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Copy" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(items[1]?.onSelect).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(getTrigger());
+  });
+
+  test("a disabled action cannot be pressed and shows its hint as the second line", async () => {
+    setPhone();
+    const onSelect = vi.fn();
+    renderMenu({ items: [{ key: "delete", label: "Delete", onSelect, disabled: true, hint: "Only the owner can delete" }] });
+    await userEvent.setup().click(getTrigger());
+    const sheet = screen.getByRole("dialog");
+    expect(within(sheet).queryByRole("button", { name: /Delete/ })).toBeNull();
+    const row = within(sheet).getByText("Delete").closest('[data-slot="sheet-item"]') as HTMLElement;
+    expect(row.getAttribute("aria-disabled")).toBe("true");
+    expect(within(row).getByText("Only the owner can delete")).toBeDefined();
+  });
+
+  test("Escape closes the Sheet and gives the focus back to the button", async () => {
+    setPhone();
+    renderMenu();
+    const user = userEvent.setup();
+    await user.click(getTrigger());
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(getTrigger());
+  });
+
+  test("the Down arrow on the button opens the Sheet too", async () => {
+    setPhone();
+    renderMenu();
+    getTrigger().focus();
+    await userEvent.setup().keyboard("{ArrowDown}");
+    expect(screen.getByRole("dialog", { name: "Actions of Ana" })).toBeDefined();
+  });
+});

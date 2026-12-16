@@ -1222,16 +1222,18 @@ Um botão que abre um menu de ações, por exemplo as ações de uma linha de um
 | `trigger` | `"icon"` (padrão), `"button"` | O botão que abre o menu. `icon`: um botão pequeno com 3 pontos. `button`: um botão secundário pequeno com um texto e uma seta |
 | `children` | Texto ou elementos | O texto do botão, para o trigger `button`. Comece `aria-label` com esse texto, para que uma pessoa que controla o dispositivo com a voz possa dizer o que ela vê |
 | `disabled` | O atributo HTML | Desabilita o botão |
+| `sheetTitle` | Texto | O título visível da Sheet em um celular, por exemplo `"Collection options"`. Quando falta, o título da Sheet é `aria-label`, lido por um leitor de tela e não mostrado |
 
 - O menu abre abaixo do botão, com as bordas direitas alinhadas. Ele abre acima quando não há espaço abaixo, e mantém 8 pixels até as bordas esquerda e direita da janela. Ele segue o botão quando a página rola. Ele é renderizado em `<body>` (um portal), então uma tabela ou um Drawer que rola não o corta.
 - Teclado, no botão: Enter, Espaço e Seta para baixo abrem o menu com o foco na primeira ação. Seta para cima abre o menu com o foco na última ação.
 - Teclado, no menu: as setas para cima e para baixo movem entre as ações, e dão a volta. Home vai para a primeira ação, End para a última. Uma letra vai para a próxima ação que começa com ela. Enter e Espaço escolhem a ação, fecham o menu e devolvem o foco ao botão. Escape fecha o menu e devolve o foco. Tab fecha o menu e move o foco para o elemento depois do botão.
 - Um clique fora do menu fecha o menu.
+- Em um celular, um toque no botão (ou a seta para baixo ou para cima) abre uma [`Sheet`](#sheet) no lugar do menu. A largura é lida no toque: abaixo de 768 pixels, a Sheet; a partir de 768 pixels, o menu. A página é a mesma no servidor e no navegador. A Sheet tem uma linha por ação, um [`ListItem`](#listitem) do tamanho `"sm"` (48 pixels de altura) sem seta, com o ícone em uma caixa de 32 pixels. Uma ação desabilitada tem metade da opacidade, não pode ser tocada e mostra seu `hint` como segunda linha. Um toque em uma linha fecha a Sheet, devolve o foco ao botão e chama `onSelect`. A Sheet é um diálogo: Tab fica dentro dela, Escape e um toque na camada escura fecham ela. As linhas são botões simples, não um `role="menu"`.
 - Uma ação com `disabled: true` tem `aria-disabled="true"` e metade da sua opacidade. Ela pode receber o foco com as teclas de seta, então um leitor de tela diz a ação e o `hint` dela. Escolher essa ação não faz nada.
 - Dentro de um Modal ou de um Drawer: Escape fecha só o menu, e um clique em uma ação não é um clique "atrás" do overlay.
 - Leitor de tela: o botão tem `aria-haspopup="menu"` e `aria-expanded`. O menu tem o role `menu` e o nome de `aria-label`, e cada ação o role `menuitem`.
 - Sem nenhuma ação em `items`, o componente não renderiza nada.
-- Elemento nativo principal: o `<button>` que abre o menu. `className`, todas as outras props e `ref` vão para ele. As partes têm `data-slot`: `trigger`, `arrow`, `menu`, `item`.
+- Elemento nativo principal: o `<button>` que abre o menu. `className`, todas as outras props e `ref` vão para ele. As partes têm `data-slot`: `trigger`, `arrow`, `menu`, `item`, e na Sheet `sheet`, `sheet-list`, `sheet-item`.
 - O menu é o mesmo código do menu do SplitButton (`src/shared/menu/Menu.tsx`): a mesma aparência e as mesmas teclas.
 - A lista `actionMenuTriggers` e os tipos `ActionMenuProps`, `ActionMenuItem` e `ActionMenuTrigger` são exportados.
 - É um Client Component. As ações são funções e os ícones são componentes, então o arquivo do app que dá `items` também é um Client Component.

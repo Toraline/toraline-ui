@@ -1222,16 +1222,18 @@ A button that opens a menu of actions, for example the actions of one row of a t
 | `trigger` | `"icon"` (default), `"button"` | The button that opens the menu. `icon`: a small button with 3 dots. `button`: a small secondary button with a text and an arrow |
 | `children` | Text or elements | The text of the button, for the trigger `button`. Start `aria-label` with this text, so a person who controls the device with the voice can say what they see |
 | `disabled` | The HTML attribute | Disables the button |
+| `sheetTitle` | Text | The visible title of the Sheet on a phone, for example `"Collection options"`. When missing, the title of the Sheet is `aria-label`, read by a screen reader and not shown |
 
 - The menu opens under the button, with the right edges lined up. It opens above when there is no room below, and keeps 8 pixels to the left and right edges of the window. It follows the button when the page scrolls. It is rendered in `<body>` (a portal), so a table or a Drawer that scrolls does not cut it.
 - Keyboard, on the button: Enter, Space and Down arrow open the menu with the focus on the first action. Up arrow opens it with the focus on the last action.
 - Keyboard, in the menu: the Up and Down arrows move between actions, and go around. Home goes to the first action, End to the last. A letter goes to the next action that starts with it. Enter and Space choose the action, close the menu and give the focus back to the button. Escape closes the menu and gives the focus back. Tab closes the menu and moves the focus to the element after the button.
 - A press outside the menu closes it.
+- On a phone, a press on the button (or the Down or Up arrow) opens a [`Sheet`](#sheet) instead of the menu. The width is read at the press: under 768 pixels, the Sheet; from 768 pixels, the menu. The page is the same on the server and in the browser. The Sheet has one row per action, a [`ListItem`](#listitem) of the size `"sm"` (48 pixels high) with no chevron, its icon in a box of 32 pixels. A disabled action has half of its opacity, cannot be pressed and shows its `hint` as its second line. A press on a row closes the Sheet, gives the focus back to the button and calls `onSelect`. The Sheet is a dialog: Tab stays inside it, Escape and a press on the dark layer close it. The rows are plain buttons, not a `role="menu"`.
 - An action with `disabled: true` has `aria-disabled="true"` and half of its opacity. It can get the focus with the arrow keys, so a screen reader says it and its `hint`. Choosing it does nothing.
 - Inside a Modal or a Drawer: Escape closes only the menu, and a click on an action is not a click "behind" the overlay.
 - Screen reader: the button has `aria-haspopup="menu"` and `aria-expanded`. The menu has the role `menu` and the name of `aria-label`, and each action the role `menuitem`.
 - With no action in `items`, the component renders nothing.
-- Main native element: the `<button>` that opens the menu. `className`, every other prop and `ref` go to it. The parts have `data-slot`: `trigger`, `arrow`, `menu`, `item`.
+- Main native element: the `<button>` that opens the menu. `className`, every other prop and `ref` go to it. The parts have `data-slot`: `trigger`, `arrow`, `menu`, `item`, and in the Sheet `sheet`, `sheet-list`, `sheet-item`.
 - The menu is the same code as the menu of SplitButton (`src/shared/menu/Menu.tsx`): the same look and the same keys.
 - The list `actionMenuTriggers` and the types `ActionMenuProps`, `ActionMenuItem` and `ActionMenuTrigger` are exported.
 - It is a Client Component. The actions are functions and the icons are components, so the file of the app that gives `items` is a Client Component too.
