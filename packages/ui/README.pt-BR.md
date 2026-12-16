@@ -199,11 +199,13 @@ import { IconButton } from "@toraline.tech/ui";
 | `size` | `"sm"`, `"md"` (padrão), `"lg"` | Um quadrado de 32, 40 ou 48 pixels, com um ícone de 16, 20 ou 24 pixels |
 | `disabled` | O atributo HTML | O botão não pode receber o foco e não pode ser pressionado. Ele fica com metade da opacidade |
 | `type` | `"button"` (padrão), `"submit"`, `"reset"` | O atributo HTML |
+| `dot` | Texto | Mostra um ponto de 8 pixels no canto de cima à direita do ícone que diz que há algo novo, por exemplo `dot="3 unread"` em um sino. O texto é somado ao nome para um leitor de tela: `Notifications, 3 unread`. O ponto tem a cor da marca com um anel na cor da superfície; em um botão `primary` ele tem a cor da superfície, para aparecer sobre a cor da marca. Quando falta: nenhum ponto |
 
 - As variantes, os tamanhos e as cores são os do IconButton do app Intraweb.
 - Elemento nativo principal: o `<button>`. `className`, todas as outras props e `ref` vão para ele. Ele não tem `children`.
 - Teclado: Tab move o foco para ele, Enter e Espaço pressionam o botão.
 - Leitor de tela: ele diz o texto de `aria-label`. O ícone tem `aria-hidden="true"`.
+- O ponto (`data-slot="dot"`) tem `aria-hidden="true"`: um leitor de tela diz o nome com o texto de `dot` no lugar dele. Ele funciona com todas as variantes e tamanhos, e tem metade da opacidade em um botão desabilitado.
 - As listas `iconButtonVariants` e `iconButtonSizes` e os tipos `IconButtonProps`, `IconButtonVariant` e `IconButtonSize` são exportados.
 - Ele não tem `"use client"`: também renderiza em um Server Component.
 

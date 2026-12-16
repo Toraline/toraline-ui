@@ -128,4 +128,63 @@ describe("IconButton", () => {
     expect(html).toMatch(/^<button [^>]*aria-label="Delete"/);
     expect(html).toContain('data-testid="icon"');
   });
+
+  describe("the dot", () => {
+    test("adds its text to the name for a screen reader; the dot itself is decoration", () => {
+      render(<IconButton icon={TrashIcon} aria-label="Notifications" dot="3 unread" />);
+      const button = screen.getByRole("button", { name: "Notifications, 3 unread" });
+      const dot = button.querySelector('[data-slot="dot"]') as HTMLElement;
+      expect(dot.getAttribute("aria-hidden")).toBe("true");
+      expect(dot.className.split(" ")).toEqual(
+        expect.arrayContaining(["absolute", "size-2", "rounded-full", "bg-primary", "ring-2", "ring-(color:--bg-surface)"]),
+      );
+      expect(button.className.split(" ")).toContain("relative");
+    });
+
+    test("without the prop: no dot, the name is aria-label alone, and the classes are the same as before", () => {
+      render(<IconButton icon={TrashIcon} aria-label="Notifications" />);
+      const button = screen.getByRole("button", { name: "Notifications" });
+      expect(button.querySelector('[data-slot="dot"]')).toBeNull();
+      expect(button.className.split(" ")).not.toContain("relative");
+    });
+
+    test("on a primary button the dot has the color of the surface; on the other variants the brand color", () => {
+      const { rerender } = render(<IconButton icon={TrashIcon} aria-label="Notifications" dot="new" variant="primary" />);
+      const classesOf = () => (document.querySelector('[data-slot="dot"]') as HTMLElement).className.split(" ");
+      expect(classesOf()).toContain("bg-surface");
+      expect(classesOf()).not.toContain("bg-primary");
+      for (const variant of ["ghost", "secondary", "soft"] as const) {
+        rerender(<IconButton icon={TrashIcon} aria-label="Notifications" dot="new" variant={variant} />);
+        expect(classesOf()).toContain("bg-primary");
+        expect(classesOf()).not.toContain("bg-surface");
+      }
+    });
+
+    test("an empty text shows no dot", () => {
+      render(<IconButton icon={TrashIcon} aria-label="Notifications" dot="" />);
+      const button = screen.getByRole("button", { name: "Notifications" });
+      expect(button.querySelector('[data-slot="dot"]')).toBeNull();
+    });
+
+    test.each([
+      ["sm", ["top-1", "right-1"]],
+      ["md", ["top-1.5", "right-1.5"]],
+      ["lg", ["top-2", "right-2"]],
+    ] as const)('sits at the top right corner of the icon of the size "%s"', (size, place) => {
+      render(<IconButton icon={TrashIcon} aria-label="Notifications" dot="new" size={size} />);
+      const dot = screen.getByRole("button").querySelector('[data-slot="dot"]') as HTMLElement;
+      expect(dot.className.split(" ")).toEqual(expect.arrayContaining([...place]));
+    });
+
+    test.each(iconButtonVariants)('works with the variant "%s"', (variant) => {
+      render(<IconButton icon={TrashIcon} aria-label="Notifications" dot="new" variant={variant} />);
+      expect(screen.getByRole("button", { name: "Notifications, new" }).querySelector('[data-slot="dot"]')).not.toBeNull();
+    });
+
+    test("renders on the server", () => {
+      const html = renderToString(<IconButton icon={TrashIcon} aria-label="Notifications" dot="3 unread" />);
+      expect(html).toContain('aria-label="Notifications, 3 unread"');
+      expect(html).toContain('data-slot="dot"');
+    });
+  });
 });

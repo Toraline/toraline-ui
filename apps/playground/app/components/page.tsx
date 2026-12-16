@@ -1,4 +1,4 @@
-import { ArrowRight, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowRight, Bell, Plus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -163,6 +163,17 @@ export default function ComponentsPage() {
               icon={Trash2}
               aria-label={`Delete, ${variant}, disabled`}
               disabled
+            />
+          ))}
+        </Row>
+        <Row label="With a dot: something new">
+          {iconButtonVariants.map((variant) => (
+            <IconButton
+              key={variant}
+              variant={variant}
+              icon={Bell}
+              aria-label={`Notifications, ${variant}`}
+              dot="3 unread"
             />
           ))}
         </Row>

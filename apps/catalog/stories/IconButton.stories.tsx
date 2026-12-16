@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Trash2 } from "lucide-react";
-import { fn } from "storybook/test";
+import { Bell, Trash2 } from "lucide-react";
+import { expect, fn, within } from "storybook/test";
 import { IconButton, iconButtonSizes, iconButtonVariants } from "@toraline.tech/ui";
 import { optionList } from "./shared/option-list";
 import { Row } from "./shared/Row";
@@ -81,4 +81,38 @@ export const EveryVariantAndSize: Story = {
 export const Disabled: Story = {
   args: { disabled: true },
   render: Variants.render,
+};
+
+/**
+ * The dot that marks something new, in every variant and size. Its text is
+ * added to the name: a screen reader says "Notifications, 3 unread".
+ */
+export const WithDot: Story = {
+  args: { icon: Bell, "aria-label": "Notifications", dot: "3 unread" },
+  render: (args) => (
+    <div className="grid gap-4">
+      {iconButtonSizes.map((size) => (
+        <Row key={size}>
+          {iconButtonVariants.map((variant) => (
+            <IconButton
+              {...args}
+              key={variant}
+              variant={variant}
+              size={size}
+              aria-label={`Notifications, ${variant}, size ${size}`}
+            />
+          ))}
+        </Row>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Notifications, ghost, size md, 3 unread" })).toBeVisible();
+  },
+};
+
+/** The dot on a disabled button: it has half of its opacity with the button. */
+export const WithDotDisabled: Story = {
+  args: { icon: Bell, "aria-label": "Notifications", dot: "3 unread", disabled: true },
 };
