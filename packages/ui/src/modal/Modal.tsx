@@ -128,26 +128,6 @@ function ModalDialog({
   /** The click closes only when the press started on the dark layer: selecting text and letting go outside does not close. */
   const pressedBackdrop = useRef(false);
 
-  // The fallback the app gave last, read when the dialog closes.
-  const fallbackFocusRef = useRef(fallbackFocus);
-  useEffect(() => {
-    fallbackFocusRef.current = fallbackFocus;
-  }, [fallbackFocus]);
-
-  // This effect is before useOverlayLayer on purpose: it runs first, while
-  // the focus is still on the element that opened the dialog. When the dialog
-  // closes, useOverlayLayer gives the focus back to that element; that does
-  // nothing when the element left the page, so the fallback gets it.
-  useEffect(() => {
-    const opener = document.activeElement;
-    return () => {
-      if (opener instanceof HTMLElement && opener.isConnected) {
-        return;
-      }
-      fallbackFocusRef.current?.current?.focus();
-    };
-  }, []);
-
   const token = useOverlayToken();
   const { requestClose, isAsking, discard, keepEditing } = useUnsavedChanges({
     enabled: discardConfirmation !== undefined,
@@ -155,7 +135,9 @@ function ModalDialog({
     token,
     onClose,
   });
-  useOverlayLayer({ token, panelRef, onEscape: requestClose, containFocus: true });
+  // useOverlayLayer gives the focus to fallbackFocus after the page behind is
+  // usable again: while the page is inert, the fallback cannot get the focus.
+  useOverlayLayer({ token, panelRef, onEscape: requestClose, containFocus: true, fallbackFocus });
 
   // The page behind does not scroll while the dialog is open.
   useEffect(() => {
