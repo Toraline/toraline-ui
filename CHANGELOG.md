@@ -12,6 +12,8 @@ The date of a version is the date in the local time of the person who started th
 
 - RadioCard: one option of a list where only one can be chosen, a radio button that looks like a card, with a title and a short text (OPS-74).
 - FieldGroup: the group around a list of radio buttons or checkboxes, with its name, a hint and an error message (OPS-74).
+- ChoiceChip: one option of a short list as a chip, for example to filter a list, a radio button (only one) or a checkbox (any number) (OPS-75).
+- FieldGroup: the prop `layout` places the options one under the other, side by side on more lines, or on one line that scrolls sideways (OPS-75).
 
 ## 0.4.1 (2026-12-22)
 

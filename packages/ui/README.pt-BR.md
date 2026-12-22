@@ -748,6 +748,37 @@ import { FieldGroup, RadioCard } from "@toraline.tech/ui";
 - Elemento nativo principal: o `<input>`. Todas as outras props e `ref` vão para ele. `className` vai para o elemento mais externo, o `<label>`. As partes internas têm o atributo `data-slot` com os valores `input`, `label` e `hint`.
 - O tipo `RadioCardProps` é exportado. Ele não tem `"use client"`.
 
+### `ChoiceChip`
+
+Uma opção de uma lista curta, como um chip, por exemplo uma opção que filtra uma lista. Coloque os chips dentro de [`FieldGroup`](#fieldgroup).
+
+```tsx
+import { ChoiceChip, FieldGroup } from "@toraline.tech/ui";
+
+<FieldGroup legend="Kind" layout="wrap">
+  <ChoiceChip type="checkbox" name="kind" value="plants" label="Plants" />
+  <ChoiceChip type="checkbox" name="kind" value="flowers" label="Flowers" />
+</FieldGroup>
+
+<FieldGroup legend="Items in stock" layout="wrap">
+  <ChoiceChip type="radio" name="stock" value="all" label="All" defaultChecked />
+  <ChoiceChip type="radio" name="stock" value="in" label="In stock" />
+</FieldGroup>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `type` | `"radio"`, `"checkbox"`. Obrigatória | `"radio"`: só um chip do grupo pode ser escolhido. `"checkbox"`: qualquer quantidade pode |
+| `label` | Texto ou elementos. Obrigatória | O texto do chip, e o nome dele para um leitor de tela |
+| `name`, `value` | Os atributos HTML | Com `"radio"`, dê o mesmo `name` a todos os chips do grupo |
+| `checked`, `defaultChecked`, `onChange` | Os atributos HTML, como o React os usa | `checked` com `onChange` controla o chip a partir do app. `defaultChecked` define só como ele começa |
+| `disabled` | O atributo HTML | O chip não pode receber o foco e não pode ser alterado. Ele tem metade da sua opacidade |
+
+- É um `<input>` de verdade que cobre o chip e não pode ser visto, dentro de um `<label>`. O teclado funciona como no controle nativo: Espaço muda um checkbox, e as setas escolhem outro radio.
+- O chip tem 44 pixels de altura, com o texto em uma linha. Um texto que não cabe é cortado com "...".
+- Elemento nativo principal: o `<input>`. Todas as outras props e `ref` vão para ele. `className` vai para o elemento mais externo, o `<label>`. As partes internas têm o atributo `data-slot` com os valores `input` e `label`.
+- A lista `choiceChipTypes` e os tipos `ChoiceChipProps` e `ChoiceChipType` são exportados. Ele não tem `"use client"`.
+
 ### `FieldGroup`
 
 Um grupo de opções que respondem a uma pergunta: o nome dele, as opções e, abaixo delas, uma dica ou uma mensagem de erro. [`Field`](#field) é para um controle; FieldGroup é para uma lista de radios ou de caixas de seleção.
@@ -767,12 +798,13 @@ import { FieldGroup, RadioCard } from "@toraline.tech/ui";
 | `hideLegend` | `true`, `false` (padrão) | `true` quando o nome já está visível em outro lugar, por exemplo o título de um [`Sheet`](#sheet): só um leitor de tela recebe o nome |
 | `hint` | Texto ou elementos | Um texto curto de ajuda, mostrado abaixo das opções enquanto o grupo não tem erro |
 | `error` | Texto ou elementos | A mensagem de erro, mostrada abaixo das opções com um ícone, no lugar da dica |
+| `layout` | `"stack"` (padrão), `"wrap"`, `"scroll"` | `"stack"`: uma opção abaixo da outra. `"wrap"`: lado a lado, e na próxima linha quando não cabem. `"scroll"`: em uma linha que rola para o lado, e a página não rola |
 | `children` | Elementos. Obrigatória | As opções, com 8 pixels entre elas |
 
 - Elemento nativo principal: um `<fieldset>`. `className`, todas as outras props e `ref` vão para ele. `disabled` desabilita todas as opções. As partes internas têm o atributo `data-slot` com os valores `legend`, `options`, `hint`, `error` e `error-icon`.
 - A dica tem a cor da dica do [`Field`](#field), com o mesmo contraste.
 - Leitor de tela: o nome é um `<legend>`, e a dica ou a mensagem de erro que está sendo mostrada é lida junto com ele (`aria-describedby`).
-- O tipo `FieldGroupProps` é exportado. Ele não tem `"use client"`.
+- A lista `fieldGroupLayouts` e os tipos `FieldGroupProps` e `FieldGroupLayout` são exportados. Ele não tem `"use client"`.
 
 ### `StatusBadge`
 

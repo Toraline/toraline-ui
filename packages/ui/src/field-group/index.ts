@@ -1,2 +1,2 @@
-export { FieldGroup } from "./FieldGroup.js";
-export type { FieldGroupProps } from "./FieldGroup.js";
+export { FieldGroup, fieldGroupLayouts } from "./FieldGroup.js";
+export type { FieldGroupLayout, FieldGroupProps } from "./FieldGroup.js";

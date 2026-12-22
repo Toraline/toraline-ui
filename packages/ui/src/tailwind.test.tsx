@@ -114,8 +114,8 @@ import type { CalendarItem, FilterField, FilterGroup, ListSelectOption, NavSecti
 // OPS-15: AppShell, ModuleShell, TopBar, SkipLink and OfflineBanner
 import { AppShell, ModuleShell, OfflineBanner, SkipLink, TopBar } from "./index";
 import type { ModuleApp } from "./index";
-// OPS-74: RadioCard and FieldGroup
-import { FieldGroup, RadioCard } from "./index";
+// OPS-74: RadioCard and FieldGroup. OPS-75: ChoiceChip
+import { ChoiceChip, FieldGroup, RadioCard, fieldGroupLayouts } from "./index";
 // OPS-70: IconWithCount
 import { BottomNav, IconWithCount, iconWithCountBackgrounds } from "./index";
 import { Example, exampleSizes, exampleVariants } from "./template/index";
@@ -769,6 +769,11 @@ async function renderEveryComponent(): Promise<string[]> {
       <Checkbox label="Send the invoice by e-mail" />
       <CheckboxControl aria-label="Paid" />
       <CheckboxControl aria-label="Paid, changed" changed />
+      {fieldGroupLayouts.map((layout) => (
+        <FieldGroup key={layout} legend="Kind" layout={layout}>
+          <ChoiceChip type="checkbox" label="Flowers" />
+        </FieldGroup>
+      ))}
       <FieldGroup legend="Delivery" hint="You can change it later.">
         <RadioCard name="delivery" label="Pick up" hint="At the shop" />
       </FieldGroup>
@@ -1138,6 +1143,11 @@ describe("the class of the state that must win comes later in the built CSS", ()
     ["border-default", "has-checked:border-brand"],
     ["bg-surface", "has-checked:bg-subtle"],
     ["border-[1.5px]", "checked:border-[6px]"],
+    // ChoiceChip: chosen wins over the look at rest, and the pointer over a chosen chip wins over chosen.
+    ["bg-surface", "has-checked:bg-primary"],
+    ["text-primary", "has-checked:text-inverse"],
+    ["border-default", "has-checked:border-transparent"],
+    ["has-checked:bg-primary", "has-checked:not-has-disabled:hover:bg-primary-hover"],
     // Panel: the classes of a wide screen win over the classes of a narrow one.
     ["rounded-lg", "md:rounded-xl"],
     ["p-4", "md:p-6"],
