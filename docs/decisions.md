@@ -12,6 +12,16 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-22 - A number on the corner of an icon: IconWithCount, and `count` in BottomNav (OPS-70)
+- Decision: the new component `IconWithCount` draws an icon with a number at its top right corner. An item of `BottomNav` has the props `count` and `countLabel`, and uses it. `countLabel` is required with `count`, so the number always has a text for a screen reader.
+- Decision: the number takes no space in the layout. It is placed from its right side, so a longer number grows over the icon and never over the text next to it or out of the screen. There is no limit such as "99+".
+- Decision: the background of the number is the token `text-accent`, written as `bg-current` on an element with that text color. The digits are `text-inverse`. `tokens.test.ts` checks the contrast of the pair in both themes.
+- Decision: the app says what is behind the icon (`behind`), because the ring around the number has that color and CSS cannot read it.
+- Decision: the name with the count is one hidden text ("Cart, 3 items"). With the count in its own hidden element next to the visible name, Chromium gives the name "Cart , 3 items".
+- Why: an app needs the number of items of a cart almost inside the icon. `CountBadge` is next to a text and takes its own space, and the `dot` of `IconButton` has no number.
+- Alternatives: a new variant of `CountBadge` (it has another size, another place and its own text for a screen reader); `count` in `IconButton` (a button, and the items of a menu are links); a new background token for the accent color (one more token for one component).
+- Decided by: Juliana, 2026-12-22.
+
 ## 2026-12-01 - The pull request template, with the same headings in every repository (OPS-31)
 - Decision: `.github/pull_request_template.md` has four headings: Tickets (one line per ticket, `- OPS-6, for #39: <title>`, never a closing keyword), Changes, How to test, Notes (only when needed). A comment at the top says the title format: the ticket the branch belongs to, in the ticket's own format. The skill `/open-pr` reads the template when it exists, so a pull request it opens has these headings.
 - Decision: the same file goes to the boilerplate repository `monorepo-boilerplate`, in a pull request of its own, replacing its five headings ("What a person sees that is different", "What changed in the code", "How to check it", "The checks that were run", "Ticket"). The next repository made from it, and the next update of the other repositories, get the same file.

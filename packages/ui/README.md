@@ -766,6 +766,34 @@ import { CountBadge } from "@toraline.tech/ui";
 - Main native element: the outermost `<span>`. `className`, every other prop and `ref` go to it. It has `data-variant`. The inner parts have `data-slot="count"` and `data-slot="label"`.
 - The list `countBadgeVariants` and the types `CountBadgeProps` and `CountBadgeVariant` are exported. It has no `"use client"`.
 
+### `IconWithCount`
+
+An icon with a number at its top right corner, for example the items in a cart. An item of [`BottomNav`](#bottomnav) has it already, with `count`.
+
+```tsx
+import { ShoppingCart } from "lucide-react";
+import { IconWithCount } from "@toraline.tech/ui";
+
+<a href="/cart" className="flex items-center gap-3">
+  <IconWithCount icon={ShoppingCart} count={3} behind="page" />
+  <span aria-hidden="true">Cart</span>
+  <span className="sr-only">Cart, 3 items</span>
+</a>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `icon` | A component, required | The icon: a component that draws an `<svg>` with the color of the text, for example an icon of `lucide-react` |
+| `count` | A number, required | The number at the corner of the icon. With `0`, only the icon shows |
+| `behind` | `"surface"` (default), `"page"`, `"inverse"` | What is behind the icon: the ring around the number has this color. `surface`: a card or a bar. `page`: the page. `inverse`: a dark pill |
+
+- The icon is 24 pixels. The number is a pill 16 pixels high and at least 16 pixels wide, in the accent color, with a ring of 2 pixels. It starts 4 pixels above the icon and ends 7 pixels after it. A longer number grows to the left, over the icon.
+- The number takes no space in the layout. Leave 12 pixels between the icon and the text next to it (`gap-3`).
+- Screen reader: it is decoration, with `aria-hidden="true"`. The app writes the count in the name of the link, as in the example: "Cart, 3 items" in one hidden text, and the visible word with `aria-hidden="true"`.
+- The library does not format or limit the number: `count={128}` shows `128`.
+- Main native element: the outermost `<span>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot="count"` and `data-slot="digits"`.
+- The list `iconWithCountBackgrounds` and the types `IconWithCountProps` and `IconWithCountBackground` are exported. It has no `"use client"`.
+
 ### `Panel`
 
 A card that groups content: the box with a shadow that holds one part of a page.
@@ -2695,7 +2723,7 @@ const items = [
 
 | Prop | Values | Meaning |
 |---|---|---|
-| `items` | A list of `BottomNavItem` (`label`, `href`, `icon`, `exact`) | The 3 to 5 items, in their order. `href` is unique in the menu: it is also the key of the item for React. `exact: true` makes an item current only on its own route |
+| `items` | A list of `BottomNavItem` (`label`, `href`, `icon`, `exact`, `count`, `countLabel`) | The 3 to 5 items, in their order. `href` is unique in the menu: it is also the key of the item for React. `exact: true` makes an item current only on its own route. `count` is a number at the corner of the icon, and `countLabel` is what it means, with the number in it ("3 items") |
 | `currentPath` | Text | The path of the page the person is on, for example the result of `usePathname()`. The item of that route is current, and also the item of a route above it (`/library` on `/library/shelf/3`), as in TabNav |
 | `aria-label` | Text | The name of the `<nav>` for a screen reader, for example "Main menu". Required |
 | `linkComponent` | A component | Renders each link. It receives `href`, `className`, `aria-current`, `data-slot` and `children`. When missing: `"a"` |
@@ -2703,6 +2731,7 @@ const items = [
 - The bar is fixed at the bottom of the window, 56 pixels high, with the safe area of the phone (`env(safe-area-inset-bottom)`) under it, on the surface color with a line at the top. Each item is at least 44 by 44 pixels.
 - The current item has `aria-current="page"` and a dark pill (`bg-inverse`, `text-inverse`) with the icon and the name; a name longer than 120 pixels ends with three dots. The other items show only the icon, in `text-icon` (stronger under the pointer); their name is hidden on the screen and read by a screen reader.
 - Keyboard: Tab goes through the links; Enter follows one. The component does not move the focus.
+- An item with `count` shows the number at the corner of its icon, as [`IconWithCount`](#iconwithcount), also when it is the current item (the pill then has 12 pixels between the icon and the name). `countLabel` is required with `count`. It is not shown: a screen reader says it after the name ("Cart, 3 items"). With `count: 0` no number shows, and the name is `label` alone.
 - There is no button item: every item is a link. A page that opens a menu does it from the top bar.
 - Main native element: the `<nav>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `list`, `item`, `pill`, `icon`, `label`.
 - The types `BottomNavProps` and `BottomNavItem` are exported. The names of the props are the ones of TabNav and Sidebar: `currentPath`, `aria-label`. It has no `"use client"`.

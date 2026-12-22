@@ -766,6 +766,34 @@ import { CountBadge } from "@toraline.tech/ui";
 - Elemento nativo principal: o `<span>` mais externo. `className`, todas as outras props e `ref` vão para ele. Ele tem `data-variant`. As partes internas têm `data-slot="count"` e `data-slot="label"`.
 - A lista `countBadgeVariants` e os tipos `CountBadgeProps` e `CountBadgeVariant` são exportados. Ele não tem `"use client"`.
 
+### `IconWithCount`
+
+Um ícone com um número no canto superior direito, por exemplo os itens de um carrinho. Um item do [`BottomNav`](#bottomnav) já tem isso, com `count`.
+
+```tsx
+import { ShoppingCart } from "lucide-react";
+import { IconWithCount } from "@toraline.tech/ui";
+
+<a href="/cart" className="flex items-center gap-3">
+  <IconWithCount icon={ShoppingCart} count={3} behind="page" />
+  <span aria-hidden="true">Cart</span>
+  <span className="sr-only">Cart, 3 items</span>
+</a>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `icon` | Um componente, obrigatório | O ícone: um componente que desenha um `<svg>` com a cor do texto, por exemplo um ícone do `lucide-react` |
+| `count` | Um número, obrigatório | O número no canto do ícone. Com `0`, só o ícone aparece |
+| `behind` | `"surface"` (padrão), `"page"`, `"inverse"` | O que está atrás do ícone: o anel em volta do número tem essa cor. `surface`: um card ou uma barra. `page`: a página. `inverse`: uma pílula escura |
+
+- O ícone tem 24 pixels. O número é uma pílula com 16 pixels de altura e pelo menos 16 pixels de largura, na cor de destaque, com um anel de 2 pixels. Ele começa 4 pixels acima do ícone e termina 7 pixels depois dele. Um número mais longo cresce para a esquerda, sobre o ícone.
+- O número não ocupa espaço no layout. Deixe 12 pixels entre o ícone e o texto ao lado dele (`gap-3`).
+- Leitor de tela: ele é decoração, com `aria-hidden="true"`. O app escreve a contagem no nome do link, como no exemplo: "Cart, 3 items" em um só texto escondido, e a palavra visível com `aria-hidden="true"`.
+- A biblioteca não formata nem limita o número: `count={128}` mostra `128`.
+- Elemento nativo principal: o `<span>` mais externo. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot="count"` e `data-slot="digits"`.
+- A lista `iconWithCountBackgrounds` e os tipos `IconWithCountProps` e `IconWithCountBackground` são exportados. Ele não tem `"use client"`.
+
 ### `Panel`
 
 Um card que agrupa conteúdo: a caixa com sombra que contém uma parte de uma página.
@@ -2695,7 +2723,7 @@ const items = [
 
 | Prop | Valores | Significado |
 |---|---|---|
-| `items` | Uma lista de `BottomNavItem` (`label`, `href`, `icon`, `exact`) | Os 3 a 5 itens, na ordem deles. `href` é único no menu: ele também é a chave do item para o React. `exact: true` faz um item ser o atual só na sua própria rota |
+| `items` | Uma lista de `BottomNavItem` (`label`, `href`, `icon`, `exact`, `count`, `countLabel`) | Os 3 a 5 itens, na ordem deles. `href` é único no menu: ele também é a chave do item para o React. `exact: true` faz um item ser o atual só na sua própria rota. `count` é um número no canto do ícone, e `countLabel` é o que ele significa, com o número dentro ("3 itens") |
 | `currentPath` | Texto | O caminho da página em que a pessoa está, por exemplo o resultado de `usePathname()`. O item dessa rota é o atual, e também o item de uma rota acima dela (`/library` em `/library/shelf/3`), como no TabNav |
 | `aria-label` | Texto | O nome do `<nav>` para um leitor de tela, por exemplo "Menu principal". Obrigatório |
 | `linkComponent` | Um componente | Renderiza cada link. Ele recebe `href`, `className`, `aria-current`, `data-slot` e `children`. Quando falta: `"a"` |
@@ -2703,6 +2731,7 @@ const items = [
 - A barra fica fixa na parte de baixo da janela, com 56 pixels de altura, com a área segura do celular (`env(safe-area-inset-bottom)`) embaixo dela, na cor da superfície com uma linha em cima. Cada item tem pelo menos 44 por 44 pixels.
 - O item atual tem `aria-current="page"` e uma pílula escura (`bg-inverse`, `text-inverse`) com o ícone e o nome; um nome com mais de 120 pixels termina com três pontos. Os outros itens mostram só o ícone, em `text-icon` (mais forte sob o ponteiro); o nome deles fica escondido na tela e é lido por um leitor de tela.
 - Teclado: Tab passa pelos links; Enter segue um deles. O componente não move o foco.
+- Um item com `count` mostra o número no canto do seu ícone, como o [`IconWithCount`](#iconwithcount), também quando ele é o item atual (a pílula então tem 12 pixels entre o ícone e o nome). `countLabel` é obrigatório com `count`. Ele não é mostrado: um leitor de tela o lê depois do nome ("Carrinho, 3 itens"). Com `count: 0` nenhum número aparece, e o nome é só `label`.
 - Não há item botão: cada item é um link. Uma página que abre um menu faz isso pela barra de cima.
 - Elemento nativo principal: o `<nav>`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `list`, `item`, `pill`, `icon`, `label`.
 - Os tipos `BottomNavProps` e `BottomNavItem` são exportados. Os nomes das props são os do TabNav e do Sidebar: `currentPath`, `aria-label`. Ele não tem `"use client"`.
