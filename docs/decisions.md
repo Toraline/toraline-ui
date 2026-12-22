@@ -32,9 +32,10 @@ Format of one entry:
 - Decision: `ChoiceChip` is one component with a required `type`, `"radio"` or `"checkbox"`. The look is the same, and the type says how many can be chosen.
 - Decision: the `<input>` covers the chip with an opacity of 0. It keeps the keyboard, the focus and the form value of the native control.
 - Decision: `FieldGroup` has `layout`, with `"wrap"` and `"scroll"` for the chips.
+- Decision: the row of `"scroll"` opens at the first chosen option. Only this row runs in the browser (`OptionsRow`), so `FieldGroup` still renders in a Server Component.
 - Why: a filter with buttons does not tell a screen reader how many options can be chosen, or which ones are.
 - Alternatives: two components, one for each type (the same look and the same props twice); a look `"chip"` in `Checkbox` (it has no radio button).
-- Decided by: Juliana, 2026-12-22 (radio buttons or checkboxes, not buttons); the names, agent, to be confirmed in review.
+- Decided by: Juliana, 2026-12-22 (radio buttons or checkboxes, not buttons; the row opens at the chosen option); the names, agent, to be confirmed in review.
 
 ## 2026-12-22 - One choice from a list, as cards: RadioCard and FieldGroup (OPS-74)
 - Decision: `RadioCard` is a native `<input type="radio">` inside a `<label>` that looks like a card. The app gives the same `name` to the cards of a list, as in HTML; the library keeps no state.

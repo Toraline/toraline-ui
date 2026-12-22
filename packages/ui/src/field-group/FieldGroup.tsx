@@ -2,6 +2,7 @@ import { useId } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { classNames } from "../shared/class-names.js";
 import { FieldError, FieldHint, hasContent } from "../shared/field-messages.js";
+import { OptionsRow } from "./OptionsRow.js";
 
 /** "min-w-0": a browser never makes a <fieldset> narrower than its content without it. */
 const rootClass = "m-0 min-w-0 space-y-1.5 border-0 p-0 font-body";
@@ -35,7 +36,7 @@ export type FieldGroupProps = Omit<ComponentProps<"fieldset">, "children"> & {
   /**
    * How the options are placed. "stack": one under the other. "wrap": side by
    * side, and on the next line when they do not fit. "scroll": on one line that
-   * scrolls sideways. When missing: "stack".
+   * scrolls sideways and opens at the chosen option. When missing: "stack".
    */
   layout?: FieldGroupLayout;
   /** A short help text, shown under the options while the group has no error. */
@@ -76,6 +77,7 @@ export function FieldGroup({
   const describedByIds = [describedBy, hasHint ? hintId : undefined, hasError ? errorId : undefined]
     .filter(Boolean)
     .join(" ");
+  const Options = layout === "scroll" ? OptionsRow : "div";
 
   return (
     <fieldset
@@ -86,9 +88,9 @@ export function FieldGroup({
       <legend className={hideLegend ? "sr-only" : legendClass} data-slot="legend">
         {legend}
       </legend>
-      <div className={layoutClass[layout]} data-slot="options">
+      <Options className={layoutClass[layout]} data-slot="options">
         {children}
-      </div>
+      </Options>
       {hasHint ? <FieldHint id={hintId}>{hint}</FieldHint> : null}
       {hasError ? <FieldError id={errorId}>{error}</FieldError> : null}
     </fieldset>

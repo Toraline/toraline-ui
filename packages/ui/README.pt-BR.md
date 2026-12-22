@@ -798,13 +798,13 @@ import { FieldGroup, RadioCard } from "@toraline.tech/ui";
 | `hideLegend` | `true`, `false` (padrão) | `true` quando o nome já está visível em outro lugar, por exemplo o título de um [`Sheet`](#sheet): só um leitor de tela recebe o nome |
 | `hint` | Texto ou elementos | Um texto curto de ajuda, mostrado abaixo das opções enquanto o grupo não tem erro |
 | `error` | Texto ou elementos | A mensagem de erro, mostrada abaixo das opções com um ícone, no lugar da dica |
-| `layout` | `"stack"` (padrão), `"wrap"`, `"scroll"` | `"stack"`: uma opção abaixo da outra. `"wrap"`: lado a lado, e na próxima linha quando não cabem. `"scroll"`: em uma linha que rola para o lado, e a página não rola |
+| `layout` | `"stack"` (padrão), `"wrap"`, `"scroll"` | `"stack"`: uma opção abaixo da outra. `"wrap"`: lado a lado, e na próxima linha quando não cabem. `"scroll"`: em uma linha que rola para o lado, e a página não rola. A linha abre na primeira opção escolhida |
 | `children` | Elementos. Obrigatória | As opções, com 8 pixels entre elas |
 
 - Elemento nativo principal: um `<fieldset>`. `className`, todas as outras props e `ref` vão para ele. `disabled` desabilita todas as opções. As partes internas têm o atributo `data-slot` com os valores `legend`, `options`, `hint`, `error` e `error-icon`.
 - A dica tem a cor da dica do [`Field`](#field), com o mesmo contraste.
 - Leitor de tela: o nome é um `<legend>`, e a dica ou a mensagem de erro que está sendo mostrada é lida junto com ele (`aria-describedby`).
-- A lista `fieldGroupLayouts` e os tipos `FieldGroupProps` e `FieldGroupLayout` são exportados. Ele não tem `"use client"`.
+- A lista `fieldGroupLayouts` e os tipos `FieldGroupProps` e `FieldGroupLayout` são exportados. Ele não tem `"use client"`: só a linha de `layout="scroll"` roda no navegador.
 
 ### `StatusBadge`
 
