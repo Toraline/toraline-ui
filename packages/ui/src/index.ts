@@ -311,6 +311,9 @@ export type {
 // TOR-1370: BottomNav
 export { BottomNav } from "./bottom-nav/index.js";
 export type { BottomNavItem, BottomNavProps } from "./bottom-nav/index.js";
+// OPS-70: IconWithCount
+export { IconWithCount, iconWithCountBackgrounds } from "./icon-with-count/index.js";
+export type { IconWithCountBackground, IconWithCountProps } from "./icon-with-count/index.js";
 // OPS-23: StateMessage
 export { StateMessage, stateMessageKinds } from "./state-message/index.js";
 export type { StateMessageKind, StateMessageProps } from "./state-message/index.js";

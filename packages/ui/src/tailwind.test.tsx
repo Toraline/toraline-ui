@@ -114,6 +114,8 @@ import type { CalendarItem, FilterField, FilterGroup, ListSelectOption, NavSecti
 // OPS-15: AppShell, ModuleShell, TopBar, SkipLink and OfflineBanner
 import { AppShell, ModuleShell, OfflineBanner, SkipLink, TopBar } from "./index";
 import type { ModuleApp } from "./index";
+// OPS-70: IconWithCount
+import { BottomNav, IconWithCount, iconWithCountBackgrounds } from "./index";
 import { Example, exampleSizes, exampleVariants } from "./template/index";
 import { ThemeProvider, ThemeToggle } from "./theme/index";
 
@@ -771,6 +773,17 @@ async function renderEveryComponent(): Promise<string[]> {
       {countBadgeVariants.map((variant) => (
         <CountBadge key={variant} variant={variant} count={3} label="3 pending orders" />
       ))}
+      {iconWithCountBackgrounds.map((background) => (
+        <IconWithCount key={background} icon={PlusIcon} count={3} behind={background} />
+      ))}
+      <BottomNav
+        aria-label="Bottom menu"
+        currentPath="/"
+        items={[
+          { label: "Home", href: "/", icon: PlusIcon },
+          { label: "Cart", href: "/cart", icon: PlusIcon, count: 3, countLabel: "3 items" },
+        ]}
+      />
       <Panel title="Contract" subtitle="Signed in March" actions={<Button size="sm">Edit</Button>}>
         Content
       </Panel>

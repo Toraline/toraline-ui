@@ -13,6 +13,7 @@ import {
   List,
   MessageSquarePlus,
   NotebookPen,
+  ShoppingCart,
   Store,
   UserRound,
   Users,
@@ -305,6 +306,9 @@ export function SidebarExamples() {
         <Row label="3 items, and a long name in the pill, cut at 120 pixels.">
           <BottomNavExample items={shortBottomNavItems} firstPath="/library-and-wish-lists" />
         </Row>
+        <Row label="A number at the corner of the icon of the cart. Press the cart: the number stays, in the pill.">
+          <BottomNavExample items={cartBottomNavItems} firstPath="/" />
+        </Row>
       </Section>
     </>
   );
@@ -323,6 +327,13 @@ const shortBottomNavItems: BottomNavItem[] = [
   { label: "Home", href: "/", icon: House },
   { label: "Library and wish lists", href: "/library-and-wish-lists", icon: BookOpen },
   { label: "Friends", href: "/friends", icon: Users },
+];
+
+/** The item "Cart" has a number. */
+const cartBottomNavItems: BottomNavItem[] = [
+  { label: "Home", href: "/", icon: House },
+  { label: "Lists", href: "/lists", icon: List },
+  { label: "Cart", href: "/cart", icon: ShoppingCart, count: 3, countLabel: "3 items" },
 ];
 
 /**
