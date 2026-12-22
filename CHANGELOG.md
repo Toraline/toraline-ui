@@ -10,20 +10,20 @@ The date of a version is the date in the local time of the person who started th
 
 ### New
 
-- RadioCard: one option of a list where only one can be chosen, a radio button that looks like a card, with a title and a short text (OPS-74).
-- FieldGroup: the group around a list of radio buttons or checkboxes, with its name, a hint and an error message (OPS-74).
 - ChoiceChip: one option of a short list as a chip, for example to filter a list, a radio button (only one) or a checkbox (any number) (OPS-75).
 - FieldGroup: the prop `layout` places the options one under the other, side by side on more lines, or on one line that scrolls sideways (OPS-75).
 - ItemTag: a small label that says one thing about an item, for example its price or "Main" on a photo, with a pointed or a straight right end (OPS-78).
 
 ## 0.4.1 (2026-12-22)
 
-An icon can show a number at its corner, for example the items in a cart. Nothing breaks: an app written for 0.4.0 builds unchanged. Only `@toraline.tech/ui` has something new; `@toraline.tech/tokens` has the same content as 0.4.0.
+An icon can show a number at its corner, for example the items in a cart, and a choice between a few options can be shown as cards. Nothing breaks: an app written for 0.4.0 builds unchanged. Only `@toraline.tech/ui` has something new; `@toraline.tech/tokens` has the same content as 0.4.0.
 
 ### New
 
 - IconWithCount: an icon with a number at its top right corner, for example the items in a cart, with the prop `behind` for the color of the ring around the number (OPS-70).
 - BottomNav: an item can have `count`, a number at the corner of its icon, and `countLabel`, its text for a screen reader ("Cart, 3 items"). Without them nothing changes (OPS-70).
+- RadioCard: one option of a list where only one can be chosen, a radio button that looks like a card, with a title and a short text (OPS-74).
+- FieldGroup: the group around a list of radio buttons or checkboxes, with its name, a hint and an error message (OPS-74).
 
 ## 0.4.0 (2026-12-16)
 
