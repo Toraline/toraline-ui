@@ -14,6 +14,7 @@ The date of a version is the date in the local time of the person who started th
 - FieldGroup: the group around a list of radio buttons or checkboxes, with its name, a hint and an error message (OPS-74).
 - ChoiceChip: one option of a short list as a chip, for example to filter a list, a radio button (only one) or a checkbox (any number) (OPS-75).
 - FieldGroup: the prop `layout` places the options one under the other, side by side on more lines, or on one line that scrolls sideways (OPS-75).
+- ItemTag: a small label that says one thing about an item, for example its price or "Main" on a photo, with a pointed or a straight right end (OPS-78).
 
 ## 0.4.1 (2026-12-22)
 

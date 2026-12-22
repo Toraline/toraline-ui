@@ -322,6 +322,9 @@ export type { FieldGroupLayout, FieldGroupProps } from "./field-group/index.js";
 // OPS-75: ChoiceChip
 export { ChoiceChip, choiceChipTypes } from "./choice-chip/index.js";
 export type { ChoiceChipProps, ChoiceChipType } from "./choice-chip/index.js";
+// OPS-78: ItemTag
+export { ItemTag, itemTagVariants } from "./item-tag/index.js";
+export type { ItemTagProps, ItemTagVariant } from "./item-tag/index.js";
 // OPS-23: StateMessage
 export { StateMessage, stateMessageKinds } from "./state-message/index.js";
 export type { StateMessageKind, StateMessageProps } from "./state-message/index.js";

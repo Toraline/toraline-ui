@@ -12,6 +12,13 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-22 - A small label with a pointed end: ItemTag (OPS-78)
+- Decision: `ItemTag` is a new component, with three variants and a pointed right end by default.
+- Decision: the point is cut from the background with `clip-path`, so it always has the color of the label and no picture is needed.
+- Why: `StatusBadge` says a state and `TagBadge` has a color the app chooses. Both are round pills with a smaller text, and a variant with another shape, height and text would share nothing with them.
+- Alternatives: a variant of `StatusBadge` (above); an SVG for the point (a second element that must have the same color).
+- Decided by: Juliana, 2026-12-22 (the component); the name and the props, agent, to be confirmed in review.
+
 ## 2026-12-22 - Options that filter a list, as chips: ChoiceChip (OPS-75)
 - Decision: `ChoiceChip` is one component with a required `type`, `"radio"` or `"checkbox"`. The look is the same, and the type says how many can be chosen.
 - Decision: the `<input>` covers the chip with an opacity of 0. It keeps the keyboard, the focus and the form value of the native control.

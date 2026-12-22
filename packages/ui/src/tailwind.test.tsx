@@ -114,6 +114,8 @@ import type { CalendarItem, FilterField, FilterGroup, ListSelectOption, NavSecti
 // OPS-15: AppShell, ModuleShell, TopBar, SkipLink and OfflineBanner
 import { AppShell, ModuleShell, OfflineBanner, SkipLink, TopBar } from "./index";
 import type { ModuleApp } from "./index";
+// OPS-78: ItemTag
+import { ItemTag, itemTagVariants } from "./index";
 // OPS-74: RadioCard and FieldGroup. OPS-75: ChoiceChip
 import { ChoiceChip, FieldGroup, RadioCard, fieldGroupLayouts } from "./index";
 // OPS-70: IconWithCount
@@ -636,6 +638,13 @@ function AppComponentsExamples() {
           The orders, {kind}.
         </StateMessage>
       ))}
+      {/* OPS-78: ItemTag */}
+      {itemTagVariants.map((variant) => (
+        <ItemTag key={variant} variant={variant}>
+          Main
+        </ItemTag>
+      ))}
+      <ItemTag pointed={false}>Main</ItemTag>
       {/* OPS-24: TagBadge */}
       <TagBadge name="Urgent" color="#1565C0" />
       <TagBadge name="No color" color="blue" />

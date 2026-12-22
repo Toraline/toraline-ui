@@ -11,6 +11,7 @@ import {
   EmptyState,
   Field,
   FieldGroup,
+  ItemTag,
   Panel,
   ProgressBar,
   ProgressRing,
@@ -22,6 +23,7 @@ import {
   controlSizes,
   countBadgeVariants,
   parseDecimalInput,
+  itemTagVariants,
   progressRingSizes,
   progressTones,
   statCardTones,
@@ -221,6 +223,23 @@ export default function FormsFeedbackPage() {
             <ChoiceChip type="radio" name="stock" value="in" label="In stock" />
             <ChoiceChip type="radio" name="stock" value="out" label="Out of stock" />
           </FieldGroup>
+        </Row>
+      </Section>
+
+      <Section title="ItemTag">
+        <Row label="Pointed">
+          {itemTagVariants.map((variant) => (
+            <ItemTag key={variant} variant={variant}>
+              R$ 89
+            </ItemTag>
+          ))}
+        </Row>
+        <Row label="Straight">
+          {itemTagVariants.map((variant) => (
+            <ItemTag key={variant} variant={variant} pointed={false}>
+              R$ 89
+            </ItemTag>
+          ))}
         </Row>
       </Section>
 

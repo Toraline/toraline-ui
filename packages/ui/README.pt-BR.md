@@ -878,6 +878,33 @@ import { IconWithCount } from "@toraline.tech/ui";
 - Elemento nativo principal: o `<span>` mais externo. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot="count"` e `data-slot="digits"`.
 - A lista `iconWithCountBackgrounds` e os tipos `IconWithCountProps` e `IconWithCountBackground` são exportados. Ele não tem `"use client"`.
 
+### `ItemTag`
+
+Uma etiqueta pequena que diz uma coisa sobre um item, por exemplo o preço, ou "Main" em uma foto. A ponta direita dela é em bico, como uma etiqueta de papel.
+
+```tsx
+import { ItemTag } from "@toraline.tech/ui";
+
+<ItemTag variant="accent">Made to order</ItemTag>
+
+<div className="relative">
+  <img src={photo} alt="A plant in a clay pot" />
+  <ItemTag className="absolute bottom-2 left-0">Main</ItemTag>
+</div>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `children` | Texto ou elementos. Obrigatória | O texto da etiqueta |
+| `variant` | `"surface"` (padrão), `"accent"`, `"primary"` | As cores: `bg-surface`, `bg-accent-subtle`, ou `bg-primary` com o texto `text-inverse` |
+| `pointed` | `true` (padrão), `false` | `false`: a ponta direita é reta |
+
+- Ela tem 32 pixels de altura, com o texto de 14 pixels em uma linha. Um texto que não cabe é cortado com "...", e o bico continua.
+- Ela não tem uma posição própria: o app a coloca no lugar. Com `variant="surface"` ela é para uma foto ou um fundo colorido: em um card ela tem a cor do card.
+- É só texto, não um botão ou um link. Para o estado de um item use `StatusBadge`, e para uma tag com cor própria use `TagBadge`.
+- Elemento nativo principal: o `<span>`. `className`, todas as outras props e `ref` vão para ele. Ele tem `data-slot="item-tag"`, e o texto tem `data-slot="text"`.
+- A lista `itemTagVariants` e os tipos `ItemTagProps` e `ItemTagVariant` são exportados. Ele não tem `"use client"`.
+
 ### `Panel`
 
 Um card que agrupa conteúdo: a caixa com sombra que contém uma parte de uma página.
