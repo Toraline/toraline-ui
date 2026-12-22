@@ -114,6 +114,8 @@ import type { CalendarItem, FilterField, FilterGroup, ListSelectOption, NavSecti
 // OPS-15: AppShell, ModuleShell, TopBar, SkipLink and OfflineBanner
 import { AppShell, ModuleShell, OfflineBanner, SkipLink, TopBar } from "./index";
 import type { ModuleApp } from "./index";
+// OPS-79: PhotoPicker
+import { PhotoPicker, photoPickerOrientations } from "./index";
 // OPS-78: ItemTag
 import { ItemTag, itemTagVariants } from "./index";
 // OPS-74: RadioCard and FieldGroup. OPS-75: ChoiceChip
@@ -638,6 +640,17 @@ function AppComponentsExamples() {
           The orders, {kind}.
         </StateMessage>
       ))}
+      {/* OPS-79: PhotoPicker */}
+      {photoPickerOrientations.map((orientation) => (
+        <PhotoPicker
+          key={orientation}
+          aria-label="Photos"
+          photos={[{ id: "1", src: "/photo.jpg", label: "The whole plant" }]}
+          selectedId="1"
+          onSelect={() => {}}
+          orientation={orientation}
+        />
+      ))}
       {/* OPS-78: ItemTag */}
       {itemTagVariants.map((variant) => (
         <ItemTag key={variant} variant={variant}>
@@ -1152,6 +1165,12 @@ describe("the class of the state that must win comes later in the built CSS", ()
     ["border-default", "has-checked:border-brand"],
     ["bg-surface", "has-checked:bg-subtle"],
     ["border-[1.5px]", "checked:border-[6px]"],
+    // PhotoPicker, "responsive": the classes of a wide screen win over the classes of a narrow one.
+    ["h-17", "md:h-26"],
+    ["w-15", "md:w-22"],
+    ["gap-2", "md:gap-3"],
+    ["overflow-x-auto", "md:overflow-x-visible"],
+    ["not-has-checked:after:border-(color:--bg-surface)", "md:not-has-checked:after:border-transparent"],
     // ChoiceChip: chosen wins over the look at rest, and the pointer over a chosen chip wins over chosen.
     ["bg-surface", "has-checked:bg-primary"],
     ["text-primary", "has-checked:text-inverse"],

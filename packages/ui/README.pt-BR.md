@@ -3102,6 +3102,40 @@ import { ActionBar, Button } from "@toraline.tech/ui";
 - Elemento nativo principal: um `<div>` com `role="group"`. `className`, todas as outras props e `ref` vão para ele.
 - O tipo `ActionBarProps` é exportado. Ele não tem `"use client"`.
 
+### `PhotoPicker`
+
+Uma lista de fotos pequenas. A pessoa escolhe uma, e o app mostra essa foto grande. A foto principal é do app.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { PhotoPicker } from "@toraline.tech/ui";
+
+const photos = [
+  { id: "whole", src: "/whole-small.jpg", label: "The whole plant" },
+  { id: "leaf", src: "/leaf-small.jpg", label: "A leaf" },
+];
+
+const [selectedId, setSelectedId] = useState("whole");
+
+<PhotoPicker aria-label="Photos of the plant" photos={photos} selectedId={selectedId} onSelect={setSelectedId} />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `aria-label` | Texto. Obrigatória | O nome da lista para um leitor de tela |
+| `photos` | Uma lista de `{ id, src, label }`. Obrigatória | `id`: um nome que nenhuma outra foto da lista tem. `src`: o endereço da imagem, uma versão pequena é suficiente. `label`: o que a foto mostra, para um leitor de tela |
+| `selectedId` | Texto. Obrigatória | O `id` da foto escolhida |
+| `onSelect` | `(id) => void`. Obrigatória | Chamada com o `id` da foto que a pessoa escolhe |
+| `orientation` | `"row"` (padrão), `"column"`, `"responsive"` | `"row"`: lado a lado, 60 por 68 pixels. `"column"`: uma abaixo da outra, 88 por 104 pixels. `"responsive"`: uma linha, e uma coluna a partir de 768 pixels |
+
+- A foto escolhida tem uma borda `border-brand`. As outras têm uma borda com a cor `--bg-surface` em uma linha, e nenhuma borda em uma coluna.
+- Cada foto é um radio, porque só uma pode ser escolhida: Tab vai para a escolhida, e as setas escolhem a próxima ou a anterior.
+- Quando as fotos não cabem, a lista rola e a página não. A lista rola sozinha até a foto escolhida. Uma coluna precisa de uma altura dada pelo app para rolar, por exemplo `className="max-h-96"`.
+- Elemento nativo principal: o `<div>` mais externo, com `role="radiogroup"`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm o atributo `data-slot` com os valores `photo`, `picture` e `input`.
+- A lista `photoPickerOrientations` e os tipos `PhotoPickerProps`, `PhotoPickerPhoto` e `PhotoPickerOrientation` são exportados. Ele tem `"use client"`.
+
 ### `TagBadge`
 
 Uma tag: um ponto na cor que o app escolhe, e o nome da tag.

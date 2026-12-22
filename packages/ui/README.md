@@ -3102,6 +3102,40 @@ import { ActionBar, Button } from "@toraline.tech/ui";
 - Main native element: a `<div>` with `role="group"`. `className`, every other prop and `ref` go to it.
 - The type `ActionBarProps` is exported. It has no `"use client"`.
 
+### `PhotoPicker`
+
+A list of small photos. The person chooses one, and the app shows it large. The main photo is of the app.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { PhotoPicker } from "@toraline.tech/ui";
+
+const photos = [
+  { id: "whole", src: "/whole-small.jpg", label: "The whole plant" },
+  { id: "leaf", src: "/leaf-small.jpg", label: "A leaf" },
+];
+
+const [selectedId, setSelectedId] = useState("whole");
+
+<PhotoPicker aria-label="Photos of the plant" photos={photos} selectedId={selectedId} onSelect={setSelectedId} />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `aria-label` | Text. Required | The name of the list for a screen reader |
+| `photos` | A list of `{ id, src, label }`. Required | `id`: a name no other photo of the list has. `src`: the address of the picture, a small version is enough. `label`: what the photo shows, for a screen reader |
+| `selectedId` | Text. Required | The `id` of the chosen photo |
+| `onSelect` | `(id) => void`. Required | Called with the `id` of the photo the person chooses |
+| `orientation` | `"row"` (default), `"column"`, `"responsive"` | `"row"`: side by side, 60 by 68 pixels. `"column"`: one under the other, 88 by 104 pixels. `"responsive"`: a row, and a column from 768 pixels |
+
+- The chosen photo has a border `border-brand`. The other ones have a border with the color `--bg-surface` in a row, and no border in a column.
+- Each photo is a radio button, because only one can be chosen: Tab goes to the chosen one, and the arrow keys choose the next or the previous one.
+- When the photos do not fit, the list scrolls and the page does not. The list scrolls to the chosen photo by itself. A column needs a height from the app to scroll, for example `className="max-h-96"`.
+- Main native element: the outermost `<div>`, with `role="radiogroup"`. `className`, every other prop and `ref` go to it. The inner parts have the attribute `data-slot` with the values `photo`, `picture` and `input`.
+- The list `photoPickerOrientations` and the types `PhotoPickerProps`, `PhotoPickerPhoto` and `PhotoPickerOrientation` are exported. It has `"use client"`.
+
 ### `TagBadge`
 
 One tag: a dot in the color the app chooses, and the name of the tag.
