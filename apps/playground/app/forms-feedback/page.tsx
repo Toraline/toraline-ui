@@ -5,11 +5,13 @@ import {
   Button,
   Checkbox,
   CheckboxControl,
+  ChoiceChip,
   CountBadge,
   DecimalInput,
   EmptyState,
   Field,
   FieldGroup,
+  ItemTag,
   Panel,
   ProgressBar,
   ProgressRing,
@@ -21,6 +23,7 @@ import {
   controlSizes,
   countBadgeVariants,
   parseDecimalInput,
+  itemTagVariants,
   progressRingSizes,
   progressTones,
   statCardTones,
@@ -203,6 +206,40 @@ export default function FormsFeedbackPage() {
             <RadioCard name="payment" value="card" label="Card" />
             <RadioCard name="payment" value="transfer" label="Bank transfer" />
           </FieldGroup>
+        </Row>
+      </Section>
+
+      <Section title="ChoiceChip">
+        <Row label="Any number (checkbox)">
+          <FieldGroup legend="Kind" layout="wrap">
+            <ChoiceChip type="checkbox" name="kind" value="plants" label="Plants" defaultChecked />
+            <ChoiceChip type="checkbox" name="kind" value="flowers" label="Flowers" />
+            <ChoiceChip type="checkbox" name="kind" value="vases" label="Vases" disabled />
+          </FieldGroup>
+        </Row>
+        <Row label="Only one (radio)">
+          <FieldGroup legend="Items in stock" layout="scroll">
+            <ChoiceChip type="radio" name="stock" value="all" label="All" defaultChecked />
+            <ChoiceChip type="radio" name="stock" value="in" label="In stock" />
+            <ChoiceChip type="radio" name="stock" value="out" label="Out of stock" />
+          </FieldGroup>
+        </Row>
+      </Section>
+
+      <Section title="ItemTag">
+        <Row label="Pointed">
+          {itemTagVariants.map((variant) => (
+            <ItemTag key={variant} variant={variant}>
+              R$ 89
+            </ItemTag>
+          ))}
+        </Row>
+        <Row label="Straight">
+          {itemTagVariants.map((variant) => (
+            <ItemTag key={variant} variant={variant} pointed={false}>
+              R$ 89
+            </ItemTag>
+          ))}
         </Row>
       </Section>
 

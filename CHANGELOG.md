@@ -6,6 +6,14 @@ The old package `@toraline/toraline-ui` (versions 0 and 1) is not in this list.
 
 The date of a version is the date in the local time of the person who started the release. The releases so far were started from Brasília (UTC-3). The time that npm records for a version is in UTC, and can be the next day.
 
+## Next version (not published yet)
+
+### New
+
+- ChoiceChip: one option of a short list as a chip, for example to filter a list, a radio button (only one) or a checkbox (any number) (OPS-75).
+- FieldGroup: the prop `layout` places the options one under the other, side by side on more lines, or on one line that scrolls sideways (OPS-75).
+- ItemTag: a small label that says one thing about an item, for example its price or "Main" on a photo, with a pointed or a straight right end (OPS-78).
+
 ## 0.4.1 (2026-12-22)
 
 An icon can show a number at its corner, for example the items in a cart, and a choice between a few options can be shown as cards. Nothing breaks: an app written for 0.4.0 builds unchanged. Only `@toraline.tech/ui` has something new; `@toraline.tech/tokens` has the same content as 0.4.0.

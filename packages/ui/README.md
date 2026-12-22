@@ -748,6 +748,37 @@ import { FieldGroup, RadioCard } from "@toraline.tech/ui";
 - Main native element: the `<input>`. Every other prop and `ref` go to it. `className` goes to the outermost element, the `<label>`. The inner parts have the attribute `data-slot` with the values `input`, `label` and `hint`.
 - The type `RadioCardProps` is exported. It has no `"use client"`.
 
+### `ChoiceChip`
+
+One option of a short list, as a chip, for example an option that filters a list. Put the chips inside [`FieldGroup`](#fieldgroup).
+
+```tsx
+import { ChoiceChip, FieldGroup } from "@toraline.tech/ui";
+
+<FieldGroup legend="Kind" layout="wrap">
+  <ChoiceChip type="checkbox" name="kind" value="plants" label="Plants" />
+  <ChoiceChip type="checkbox" name="kind" value="flowers" label="Flowers" />
+</FieldGroup>
+
+<FieldGroup legend="Items in stock" layout="wrap">
+  <ChoiceChip type="radio" name="stock" value="all" label="All" defaultChecked />
+  <ChoiceChip type="radio" name="stock" value="in" label="In stock" />
+</FieldGroup>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `type` | `"radio"`, `"checkbox"`. Required | `"radio"`: only one chip of the group can be chosen. `"checkbox"`: any number can |
+| `label` | Text or elements. Required | The text of the chip, and its name for a screen reader |
+| `name`, `value` | The HTML attributes | With `"radio"`, give the same `name` to every chip of the group |
+| `checked`, `defaultChecked`, `onChange` | The HTML attributes, as React uses them | `checked` with `onChange` controls the chip from the app. `defaultChecked` sets only how it starts |
+| `disabled` | The HTML attribute | The chip cannot get the focus and cannot be changed. It has half of its opacity |
+
+- It is a real `<input>` that covers the chip and cannot be seen, inside a `<label>`. The keyboard works as for the native control: Space changes a checkbox, and the arrow keys choose another radio button.
+- The chip is 44 pixels high, with the text on one line. A text that does not fit is cut with "...".
+- Main native element: the `<input>`. Every other prop and `ref` go to it. `className` goes to the outermost element, the `<label>`. The inner parts have the attribute `data-slot` with the values `input` and `label`.
+- The list `choiceChipTypes` and the types `ChoiceChipProps` and `ChoiceChipType` are exported. It has no `"use client"`.
+
 ### `FieldGroup`
 
 A group of options that answer one question: its name, the options, and under them a hint or an error message. [`Field`](#field) is for one control; FieldGroup is for a list of radio buttons or checkboxes.
@@ -767,12 +798,13 @@ import { FieldGroup, RadioCard } from "@toraline.tech/ui";
 | `hideLegend` | `true`, `false` (default) | `true` when the name is already visible in another place, for example the title of a [`Sheet`](#sheet): only a screen reader gets it |
 | `hint` | Text or elements | A short help text, shown under the options while the group has no error |
 | `error` | Text or elements | The error message, shown under the options with an icon, in the place of the hint |
+| `layout` | `"stack"` (default), `"wrap"`, `"scroll"` | `"stack"`: one option under the other. `"wrap"`: side by side, and on the next line when they do not fit. `"scroll"`: on one line that scrolls sideways, and the page does not |
 | `children` | Elements. Required | The options, with 8 pixels between them |
 
 - Main native element: a `<fieldset>`. `className`, every other prop and `ref` go to it. `disabled` disables every option. The inner parts have the attribute `data-slot` with the values `legend`, `options`, `hint`, `error` and `error-icon`.
 - The hint has the color of the hint of [`Field`](#field), with the same contrast.
 - Screen reader: the name is a `<legend>`, and the hint or the error message that is shown is read with it (`aria-describedby`).
-- The type `FieldGroupProps` is exported. It has no `"use client"`.
+- The list `fieldGroupLayouts` and the types `FieldGroupProps` and `FieldGroupLayout` are exported. It has no `"use client"`.
 
 ### `StatusBadge`
 
@@ -845,6 +877,33 @@ import { IconWithCount } from "@toraline.tech/ui";
 - The library does not format or limit the number: `count={128}` shows `128`.
 - Main native element: the outermost `<span>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot="count"` and `data-slot="digits"`.
 - The list `iconWithCountBackgrounds` and the types `IconWithCountProps` and `IconWithCountBackground` are exported. It has no `"use client"`.
+
+### `ItemTag`
+
+A small label that says one thing about an item, for example its price, or "Main" on a photo. Its right end is pointed, as a paper label.
+
+```tsx
+import { ItemTag } from "@toraline.tech/ui";
+
+<ItemTag variant="accent">Made to order</ItemTag>
+
+<div className="relative">
+  <img src={photo} alt="A plant in a clay pot" />
+  <ItemTag className="absolute bottom-2 left-0">Main</ItemTag>
+</div>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `children` | Text or elements. Required | The text of the label |
+| `variant` | `"surface"` (default), `"accent"`, `"primary"` | The colors: `bg-surface`, `bg-accent-subtle`, or `bg-primary` with the text `text-inverse` |
+| `pointed` | `true` (default), `false` | `false`: the right end is straight |
+
+- It is 32 pixels high, with the text of 14 pixels on one line. A text that does not fit is cut with "...", and the point stays.
+- It has no position of its own: the app places it. With `variant="surface"` it is for a photo or a colored background: on a card it has the color of the card.
+- It is only text, not a button or a link. For the state of an item use `StatusBadge`, and for a tag with a color of its own use `TagBadge`.
+- Main native element: the `<span>`. `className`, every other prop and `ref` go to it. It has `data-slot="item-tag"`, and the text has `data-slot="text"`.
+- The list `itemTagVariants` and the types `ItemTagProps` and `ItemTagVariant` are exported. It has no `"use client"`.
 
 ### `Panel`
 

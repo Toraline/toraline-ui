@@ -4,7 +4,7 @@ import { createRef } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test } from "vitest";
 import { RadioCard } from "../radio-card/index";
-import { FieldGroup } from "./index";
+import { FieldGroup, fieldGroupLayouts } from "./index";
 
 afterEach(cleanup);
 
@@ -29,6 +29,24 @@ describe("FieldGroup", () => {
     );
     expect(screen.getByRole("group", { name: "State of the order" })).toBeDefined();
     expect(slot("legend").className).toBe("sr-only");
+  });
+
+  test("the first layout is the default, and each layout places the options in its own way", () => {
+    expect(fieldGroupLayouts).toEqual(["stack", "wrap", "scroll"]);
+    const { rerender } = render(<FieldGroup legend="Delivery">{option}</FieldGroup>);
+    expect(slot("options").className).toContain("flex-col");
+    rerender(
+      <FieldGroup legend="Delivery" layout="wrap">
+        {option}
+      </FieldGroup>,
+    );
+    expect(slot("options").className).toContain("flex-wrap");
+    rerender(
+      <FieldGroup legend="Delivery" layout="scroll">
+        {option}
+      </FieldGroup>,
+    );
+    expect(slot("options").className).toContain("overflow-x-auto");
   });
 
   test("the hint describes the group", () => {

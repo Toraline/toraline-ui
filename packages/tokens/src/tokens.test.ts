@@ -130,6 +130,8 @@ test.each([lightTheme, darkTheme])(
       ["text-warning", "bg-warning"],
       // OPS-70: the number of IconWithCount. Its background is the accent color of texts.
       ["text-inverse", "text-accent"],
+      // OPS-78: the accent variant of ItemTag.
+      ["text-primary", "bg-accent-subtle"],
     ];
     for (const [foreground, background] of pairs) {
       expect(
