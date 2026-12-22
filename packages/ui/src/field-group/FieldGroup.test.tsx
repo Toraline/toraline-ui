@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { RadioCard } from "../radio-card/index";
 import { FieldGroup, fieldGroupLayouts } from "./index";
 
@@ -47,6 +47,34 @@ describe("FieldGroup", () => {
       </FieldGroup>,
     );
     expect(slot("options").className).toContain("overflow-x-auto");
+  });
+
+  test('"scroll" opens at the chosen option, and an option that is already visible moves nothing', () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const left = this.textContent === "Care" ? 500 : 4;
+      return this.tagName === "LABEL" ? new DOMRect(left, 4, 80, 44) : new DOMRect(0, 0, 300, 52);
+    });
+    const options = (chosen: string) =>
+      ["All", "Care"].map((name) => (
+        <label key={name}>
+          <input type="radio" name={chosen} defaultChecked={name === chosen} />
+          {name}
+        </label>
+      ));
+    const { unmount } = render(
+      <FieldGroup legend="Kind" layout="scroll">
+        {options("Care")}
+      </FieldGroup>,
+    );
+    expect(slot("options").scrollLeft).toBe(284);
+    unmount();
+    render(
+      <FieldGroup legend="Kind" layout="scroll">
+        {options("All")}
+      </FieldGroup>,
+    );
+    expect(slot("options").scrollLeft).toBe(0);
+    vi.restoreAllMocks();
   });
 
   test("the hint describes the group", () => {

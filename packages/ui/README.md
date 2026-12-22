@@ -798,13 +798,13 @@ import { FieldGroup, RadioCard } from "@toraline.tech/ui";
 | `hideLegend` | `true`, `false` (default) | `true` when the name is already visible in another place, for example the title of a [`Sheet`](#sheet): only a screen reader gets it |
 | `hint` | Text or elements | A short help text, shown under the options while the group has no error |
 | `error` | Text or elements | The error message, shown under the options with an icon, in the place of the hint |
-| `layout` | `"stack"` (default), `"wrap"`, `"scroll"` | `"stack"`: one option under the other. `"wrap"`: side by side, and on the next line when they do not fit. `"scroll"`: on one line that scrolls sideways, and the page does not |
+| `layout` | `"stack"` (default), `"wrap"`, `"scroll"` | `"stack"`: one option under the other. `"wrap"`: side by side, and on the next line when they do not fit. `"scroll"`: on one line that scrolls sideways, and the page does not. The line opens at the first chosen option |
 | `children` | Elements. Required | The options, with 8 pixels between them |
 
 - Main native element: a `<fieldset>`. `className`, every other prop and `ref` go to it. `disabled` disables every option. The inner parts have the attribute `data-slot` with the values `legend`, `options`, `hint`, `error` and `error-icon`.
 - The hint has the color of the hint of [`Field`](#field), with the same contrast.
 - Screen reader: the name is a `<legend>`, and the hint or the error message that is shown is read with it (`aria-describedby`).
-- The list `fieldGroupLayouts` and the types `FieldGroupProps` and `FieldGroupLayout` are exported. It has no `"use client"`.
+- The list `fieldGroupLayouts` and the types `FieldGroupProps` and `FieldGroupLayout` are exported. It has no `"use client"`: only the line of `layout="scroll"` runs in the browser.
 
 ### `StatusBadge`
 

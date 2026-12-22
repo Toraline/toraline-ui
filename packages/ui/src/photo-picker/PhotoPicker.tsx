@@ -4,6 +4,7 @@ import { useEffect, useId, useRef } from "react";
 import type { ComponentProps } from "react";
 import { classNames } from "../shared/class-names.js";
 import { mergeRefs } from "../shared/merge-refs.js";
+import { scrollIntoList } from "../shared/scroll-into-list.js";
 import type { PhotoPickerOrientation } from "./photo-picker-options.js";
 
 /**
@@ -64,22 +65,6 @@ export type PhotoPickerProps = Omit<ComponentProps<"div">, "children" | "role" |
   orientation?: PhotoPickerOrientation;
 };
 
-/** Scrolls the list, and not the page, until the photo is inside it. */
-function showInList(list: HTMLElement, photo: HTMLElement) {
-  const listBox = list.getBoundingClientRect();
-  const photoBox = photo.getBoundingClientRect();
-  if (photoBox.left < listBox.left) {
-    list.scrollLeft -= listBox.left - photoBox.left;
-  } else if (photoBox.right > listBox.right) {
-    list.scrollLeft += photoBox.right - listBox.right;
-  }
-  if (photoBox.top < listBox.top) {
-    list.scrollTop -= listBox.top - photoBox.top;
-  } else if (photoBox.bottom > listBox.bottom) {
-    list.scrollTop += photoBox.bottom - listBox.bottom;
-  }
-}
-
 /**
  * A list of small photos. The person chooses one, and the app shows it large.
  *
@@ -110,7 +95,7 @@ export function PhotoPicker({
     const list = listRef.current;
     const chosenPhoto = list?.querySelector<HTMLInputElement>("input:checked")?.parentElement;
     if (list && chosenPhoto) {
-      showInList(list, chosenPhoto);
+      scrollIntoList(list, chosenPhoto);
     }
   }, [selectedId]);
 

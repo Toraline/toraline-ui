@@ -69,6 +69,23 @@ export const OneRowThatScrolls: Story = {
   ),
 };
 
+/** The row opens at the option already chosen, here the last one. */
+export const OneRowOpensAtTheChosen: Story = {
+  render: () => (
+    <div className="max-w-72">
+      <FieldGroup legend="Kind" hideLegend layout="scroll">
+        {["All", ...kinds].map((kind) => (
+          <ChoiceChip key={kind} type="radio" name="kind" value={kind} label={kind} defaultChecked={kind === "Care"} />
+        ))}
+      </FieldGroup>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const row = canvasElement.querySelector('[data-slot="options"]');
+    await expect(row?.scrollLeft).toBeGreaterThan(0);
+  },
+};
+
 /** The keyboard: the story goes to the chosen chip with Tab and chooses the next one with the arrow key. */
 export const ChangedWithTheKeyboard: Story = {
   render: OnlyOne.render,

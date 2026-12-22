@@ -75,7 +75,7 @@ describe("PhotoPicker", () => {
       return this.dataset.slot === "photo" ? new DOMRect(500, 0, 60, 68) : new DOMRect(0, 0, 300, 76);
     });
     const { container } = render(<Example selectedId="room" />);
-    expect((container.firstElementChild as HTMLElement).scrollLeft).toBe(260);
+    expect((container.firstElementChild as HTMLElement).scrollLeft).toBe(264);
   });
 
   test("the first orientation is the default, and each one places the photos in its own way", () => {
