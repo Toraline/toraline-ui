@@ -12,6 +12,15 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-22 - One choice from a list, as cards: RadioCard and FieldGroup (OPS-74)
+- Decision: `RadioCard` is a native `<input type="radio">` inside a `<label>` that looks like a card. The app gives the same `name` to the cards of a list, as in HTML; the library keeps no state.
+- Decision: `FieldGroup` is a `<fieldset>` with a `<legend>`, a hint and an error message. `Field` links one label to one control, so it cannot name a list of options. The two share the look of the hint and of the error message (`shared/field-messages.tsx`).
+- Decision: the border of 2 pixels of a selected card is drawn over the border of 1 pixel, and takes no space, so the texts do not move when the choice changes.
+- Decision: a selected card has the background `bg-subtle` and the corner of a field, `rounded-md`. `tokens.test.ts` checks `border-brand` on `bg-subtle` in both themes.
+- Why: a form needs one choice from options that have a title and a short text, and the library had no radio button.
+- Alternatives: one component that receives a list of options and keeps the value (it hides the native radio button from form libraries); buttons with `aria-pressed` (a screen reader does not say that only one can be chosen).
+- Decided by: agent, to be confirmed in review.
+
 ## 2026-12-22 - A number on the corner of an icon: IconWithCount, and `count` in BottomNav (OPS-70)
 - Decision: the new component `IconWithCount` draws an icon with a number at its top right corner. An item of `BottomNav` has the props `count` and `countLabel`, and uses it. `countLabel` is required with `count`, so the number always has a text for a screen reader.
 - Decision: the number takes no space in the layout. It is placed from its right side, so a longer number grows over the icon and never over the text next to it or out of the screen. There is no limit such as "99+".

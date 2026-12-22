@@ -9,9 +9,11 @@ import {
   DecimalInput,
   EmptyState,
   Field,
+  FieldGroup,
   Panel,
   ProgressBar,
   ProgressRing,
+  RadioCard,
   Select,
   StatCard,
   StatusBadge,
@@ -185,6 +187,22 @@ export default function FormsFeedbackPage() {
           <label htmlFor="task-flowers" className="text-sm text-body">
             Buy the flowers
           </label>
+        </Row>
+      </Section>
+
+      <Section title="RadioCard and FieldGroup">
+        <Row label="Not selected, selected, disabled">
+          <FieldGroup legend="How do you want to get it?" hint="You can change it until the order is sent.">
+            <RadioCard name="delivery" value="ship" label="Delivery" hint="We send it to your address" defaultChecked />
+            <RadioCard name="delivery" value="pickup" label="Pick up" hint="At the shop" />
+            <RadioCard name="delivery" value="courier" label="Courier" hint="Not in your city" disabled />
+          </FieldGroup>
+        </Row>
+        <Row label="With an error message">
+          <FieldGroup legend="How do you want to pay?" error="Choose how you want to pay.">
+            <RadioCard name="payment" value="card" label="Card" />
+            <RadioCard name="payment" value="transfer" label="Bank transfer" />
+          </FieldGroup>
         </Row>
       </Section>
 

@@ -722,6 +722,58 @@ import { Checkbox, CheckboxControl } from "@toraline.tech/ui";
 - A box with `changed` has the attribute `data-changed="true"`.
 - The types `CheckboxProps` and `CheckboxControlProps` are exported. Neither has `"use client"`.
 
+### `RadioCard`
+
+One option of a list where only one can be chosen, as a card with a title and a short text. Put the cards of one list inside [`FieldGroup`](#fieldgroup).
+
+```tsx
+import { FieldGroup, RadioCard } from "@toraline.tech/ui";
+
+<FieldGroup legend="How do you want to get it?" error={deliveryError}>
+  <RadioCard name="delivery" value="ship" label="Delivery" hint="We send it to your address" />
+  <RadioCard name="delivery" value="pickup" label="Pick up" hint="At the shop" />
+</FieldGroup>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `label` | Text or elements. Required | The title of the option, and its name for a screen reader |
+| `hint` | Text or elements | A short text under the title. A screen reader reads it after the name |
+| `name`, `value` | The HTML attributes | Give the same `name` to every card of one list: the browser then keeps only one selected |
+| `checked`, `defaultChecked`, `onChange` | The HTML attributes, as React uses them | `checked` with `onChange` controls the card from the app. `defaultChecked` sets only how it starts |
+| `disabled` | The HTML attribute | The card cannot get the focus and cannot be selected. It has half of its opacity |
+
+- It is a real `<input type="radio">` inside a `<label>`: a press on any part of the card selects it. Tab goes to the selected card of the list, and the arrow keys select the next or the previous one.
+- The card has the width of the place it is in, the corner of a field (`rounded-md`) and a padding of 16 pixels. Selected, it has a border of 2 pixels, the background `bg-subtle` and a thick circle. The texts do not move.
+- Main native element: the `<input>`. Every other prop and `ref` go to it. `className` goes to the outermost element, the `<label>`. The inner parts have the attribute `data-slot` with the values `input`, `label` and `hint`.
+- The type `RadioCardProps` is exported. It has no `"use client"`.
+
+### `FieldGroup`
+
+A group of options that answer one question: its name, the options, and under them a hint or an error message. [`Field`](#field) is for one control; FieldGroup is for a list of radio buttons or checkboxes.
+
+```tsx
+import { FieldGroup, RadioCard } from "@toraline.tech/ui";
+
+<FieldGroup legend="How do you want to get it?" error={deliveryError}>
+  <RadioCard name="delivery" value="ship" label="Delivery" hint="We send it to your address" />
+  <RadioCard name="delivery" value="pickup" label="Pick up" hint="At the shop" />
+</FieldGroup>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `legend` | Text or elements. Required | The name of the group. A screen reader says it before the first option |
+| `hideLegend` | `true`, `false` (default) | `true` when the name is already visible in another place, for example the title of a [`Sheet`](#sheet): only a screen reader gets it |
+| `hint` | Text or elements | A short help text, shown under the options while the group has no error |
+| `error` | Text or elements | The error message, shown under the options with an icon, in the place of the hint |
+| `children` | Elements. Required | The options, with 8 pixels between them |
+
+- Main native element: a `<fieldset>`. `className`, every other prop and `ref` go to it. `disabled` disables every option. The inner parts have the attribute `data-slot` with the values `legend`, `options`, `hint`, `error` and `error-icon`.
+- The hint has the color of the hint of [`Field`](#field), with the same contrast.
+- Screen reader: the name is a `<legend>`, and the hint or the error message that is shown is read with it (`aria-describedby`).
+- The type `FieldGroupProps` is exported. It has no `"use client"`.
+
 ### `StatusBadge`
 
 A badge that shows the state of a thing: a short text on a pill in the color of its meaning.

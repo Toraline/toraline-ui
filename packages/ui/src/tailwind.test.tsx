@@ -114,6 +114,8 @@ import type { CalendarItem, FilterField, FilterGroup, ListSelectOption, NavSecti
 // OPS-15: AppShell, ModuleShell, TopBar, SkipLink and OfflineBanner
 import { AppShell, ModuleShell, OfflineBanner, SkipLink, TopBar } from "./index";
 import type { ModuleApp } from "./index";
+// OPS-74: RadioCard and FieldGroup
+import { FieldGroup, RadioCard } from "./index";
 // OPS-70: IconWithCount
 import { BottomNav, IconWithCount, iconWithCountBackgrounds } from "./index";
 import { Example, exampleSizes, exampleVariants } from "./template/index";
@@ -767,6 +769,12 @@ async function renderEveryComponent(): Promise<string[]> {
       <Checkbox label="Send the invoice by e-mail" />
       <CheckboxControl aria-label="Paid" />
       <CheckboxControl aria-label="Paid, changed" changed />
+      <FieldGroup legend="Delivery" hint="You can change it later.">
+        <RadioCard name="delivery" label="Pick up" hint="At the shop" />
+      </FieldGroup>
+      <FieldGroup legend="Delivery" hideLegend error="Choose one.">
+        <RadioCard name="delivery" label="Pick up" />
+      </FieldGroup>
       {statusBadgeVariants.map((variant) => (
         <StatusBadge key={variant} variant={variant} label="State" dot />
       ))}
@@ -1126,6 +1134,10 @@ describe("the class of the state that must win comes later in the built CSS", ()
     ["bg-surface", "checked:bg-primary"],
     ["checked:border-brand", "hover:border-hover"],
     ["checked:bg-primary", "checked:hover:bg-primary-hover"],
+    // RadioCard: a selected card and its circle win over the look at rest.
+    ["border-default", "has-checked:border-brand"],
+    ["bg-surface", "has-checked:bg-subtle"],
+    ["border-[1.5px]", "checked:border-[6px]"],
     // Panel: the classes of a wide screen win over the classes of a narrow one.
     ["rounded-lg", "md:rounded-xl"],
     ["p-4", "md:p-6"],

@@ -722,6 +722,58 @@ import { Checkbox, CheckboxControl } from "@toraline.tech/ui";
 - Uma caixa com `changed` tem o atributo `data-changed="true"`.
 - Os tipos `CheckboxProps` e `CheckboxControlProps` são exportados. Nenhum dos dois tem `"use client"`.
 
+### `RadioCard`
+
+Uma opção de uma lista em que só uma pode ser escolhida, como um card com um título e um texto curto. Coloque os cards de uma lista dentro de [`FieldGroup`](#fieldgroup).
+
+```tsx
+import { FieldGroup, RadioCard } from "@toraline.tech/ui";
+
+<FieldGroup legend="How do you want to get it?" error={deliveryError}>
+  <RadioCard name="delivery" value="ship" label="Delivery" hint="We send it to your address" />
+  <RadioCard name="delivery" value="pickup" label="Pick up" hint="At the shop" />
+</FieldGroup>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `label` | Texto ou elementos. Obrigatória | O título da opção, e o nome dela para um leitor de tela |
+| `hint` | Texto ou elementos | Um texto curto abaixo do título. Um leitor de tela lê o texto depois do nome |
+| `name`, `value` | Os atributos HTML | Dê o mesmo `name` a todos os cards de uma lista: o navegador então mantém só um selecionado |
+| `checked`, `defaultChecked`, `onChange` | Os atributos HTML, como o React os usa | `checked` com `onChange` controla o card a partir do app. `defaultChecked` define só como ele começa |
+| `disabled` | O atributo HTML | O card não pode receber o foco e não pode ser selecionado. Ele tem metade da sua opacidade |
+
+- É um `<input type="radio">` de verdade dentro de um `<label>`: um clique em qualquer parte do card seleciona a opção. Tab vai para o card selecionado da lista, e as setas do teclado selecionam o próximo ou o anterior.
+- O card tem a largura do lugar em que está, o canto de um campo (`rounded-md`) e um padding de 16 pixels. Selecionado, ele tem uma borda de 2 pixels, o fundo `bg-subtle` e um círculo grosso. Os textos não se movem.
+- Elemento nativo principal: o `<input>`. Todas as outras props e `ref` vão para ele. `className` vai para o elemento mais externo, o `<label>`. As partes internas têm o atributo `data-slot` com os valores `input`, `label` e `hint`.
+- O tipo `RadioCardProps` é exportado. Ele não tem `"use client"`.
+
+### `FieldGroup`
+
+Um grupo de opções que respondem a uma pergunta: o nome dele, as opções e, abaixo delas, uma dica ou uma mensagem de erro. [`Field`](#field) é para um controle; FieldGroup é para uma lista de radios ou de caixas de seleção.
+
+```tsx
+import { FieldGroup, RadioCard } from "@toraline.tech/ui";
+
+<FieldGroup legend="How do you want to get it?" error={deliveryError}>
+  <RadioCard name="delivery" value="ship" label="Delivery" hint="We send it to your address" />
+  <RadioCard name="delivery" value="pickup" label="Pick up" hint="At the shop" />
+</FieldGroup>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `legend` | Texto ou elementos. Obrigatória | O nome do grupo. Um leitor de tela diz o nome antes da primeira opção |
+| `hideLegend` | `true`, `false` (padrão) | `true` quando o nome já está visível em outro lugar, por exemplo o título de um [`Sheet`](#sheet): só um leitor de tela recebe o nome |
+| `hint` | Texto ou elementos | Um texto curto de ajuda, mostrado abaixo das opções enquanto o grupo não tem erro |
+| `error` | Texto ou elementos | A mensagem de erro, mostrada abaixo das opções com um ícone, no lugar da dica |
+| `children` | Elementos. Obrigatória | As opções, com 8 pixels entre elas |
+
+- Elemento nativo principal: um `<fieldset>`. `className`, todas as outras props e `ref` vão para ele. `disabled` desabilita todas as opções. As partes internas têm o atributo `data-slot` com os valores `legend`, `options`, `hint`, `error` e `error-icon`.
+- A dica tem a cor da dica do [`Field`](#field), com o mesmo contraste.
+- Leitor de tela: o nome é um `<legend>`, e a dica ou a mensagem de erro que está sendo mostrada é lida junto com ele (`aria-describedby`).
+- O tipo `FieldGroupProps` é exportado. Ele não tem `"use client"`.
+
 ### `StatusBadge`
 
 Um badge que mostra o estado de uma coisa: um texto curto em uma pílula na cor do seu significado.
