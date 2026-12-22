@@ -6,6 +6,13 @@ The old package `@toraline/toraline-ui` (versions 0 and 1) is not in this list.
 
 The date of a version is the date in the local time of the person who started the release. The releases so far were started from Brasília (UTC-3). The time that npm records for a version is in UTC, and can be the next day.
 
+## Next version (not published yet)
+
+### New
+
+- RadioCard: one option of a list where only one can be chosen, a radio button that looks like a card, with a title and a short text (OPS-74).
+- FieldGroup: the group around a list of radio buttons or checkboxes, with its name, a hint and an error message (OPS-74).
+
 ## 0.4.1 (2026-12-22)
 
 An icon can show a number at its corner, for example the items in a cart. Nothing breaks: an app written for 0.4.0 builds unchanged. Only `@toraline.tech/ui` has something new; `@toraline.tech/tokens` has the same content as 0.4.0.

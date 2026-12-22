@@ -1,6 +1,7 @@
 import { cloneElement, createElement, Fragment, isValidElement, useId } from "react";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { classNames } from "../shared/class-names.js";
+import { FieldError, FieldHint, hasContent } from "../shared/field-messages.js";
 
 /*
  * The classes of Field. They are the ones of the Field of the app Intraweb
@@ -14,13 +15,6 @@ const labelClass = "block text-sm font-medium text-strong";
 
 /** The mark of a field that a person may leave empty, after the label. The space before its text is inside it. */
 const optionalClass = "font-normal text-tertiary";
-
-/** The hint: a small quiet text under the control. */
-const hintClass = "text-xs text-tertiary";
-
-const errorClass = "flex items-start gap-1.5 text-sm text-danger";
-
-const errorIconClass = "mt-0.5 size-4 shrink-0";
 
 /** What Field gives to its control, so that the label, the hint and the error message are linked to it. */
 export type FieldControlProps = {
@@ -62,28 +56,6 @@ export type FieldProps = Omit<ComponentProps<"div">, "children" | "id"> & {
   children: ReactNode | ((controlProps: FieldControlProps) => ReactNode);
 };
 
-/** The icon of the error message: a triangle with an exclamation mark. It is decoration, so a screen reader skips it. */
-function ErrorIcon() {
-  // The shape is the icon "triangle-alert" of Lucide (https://lucide.dev, ISC license), the icon Intraweb shows here.
-  return (
-    <svg
-      className={errorIconClass}
-      data-slot="error-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
-      <path d="M12 9v4" />
-      <path d="M12 17h.01" />
-    </svg>
-  );
-}
-
 /**
  * The native elements that a <label> can point to. A <div>, a <span> and every
  * other native element are not in this list: such a child is an element around
@@ -103,10 +75,6 @@ const isControlElement = (child: unknown): child is ReactElement<ElementProps> =
   isValidElement(child) &&
   child.type !== Fragment &&
   (typeof child.type !== "string" || nativeControlNames.has(child.type));
-
-/** true when a prop holds something to show. */
-const hasContent = (value: ReactNode) =>
-  value !== undefined && value !== null && value !== false && value !== "";
 
 /**
  * A field of a form: a label, one control, and under it a hint or an error message.
@@ -211,17 +179,8 @@ export function Field({
         ) : null}
       </label>
       {control}
-      {hasHint ? (
-        <p className={hintClass} data-slot="hint" id={hintId}>
-          {hint}
-        </p>
-      ) : null}
-      {hasError ? (
-        <p className={errorClass} data-slot="error" id={errorId}>
-          <ErrorIcon />
-          {error}
-        </p>
-      ) : null}
+      {hasHint ? <FieldHint id={hintId}>{hint}</FieldHint> : null}
+      {hasError ? <FieldError id={errorId}>{error}</FieldError> : null}
     </div>
   );
 }

@@ -154,6 +154,8 @@ test.each([lightTheme, darkTheme])(
       ["bg-primary", "bg-surface"],
       ["border-brand", "bg-page"],
       ["border-brand", "bg-surface"],
+      // OPS-74: the border and the circle of a selected RadioCard.
+      ["border-brand", "bg-subtle"],
       // The thumb of a switch that is off.
       ["icon-default", "bg-surface"],
       // The icon of an icon button: ghost, secondary and soft, at rest and with the pointer over it.
