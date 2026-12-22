@@ -12,6 +12,15 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-22 - Small photos that choose the main photo: PhotoPicker (OPS-79)
+- Decision: `PhotoPicker` is only the list of small photos. The app keeps the chosen photo and shows the main one, so each app decides its size, its place and what is on it.
+- Decision: each small photo is a radio button, in a `radiogroup`. Only one can be chosen, and with 20 photos the Tab key stops once and not 20 times.
+- Decision: `orientation="responsive"` changes the row into a column with CSS. An app that needs both does not write the list twice.
+- Decision: the corner is 8 pixels and not a radius token. The radius of a button in a theme can be too round for a photo of 60 pixels.
+- Why: an item with several photos is in more than one screen, and a list of buttons does not say which photo is chosen.
+- Alternatives: a gallery with the main photo inside (it would decide the page of the app); buttons with `aria-pressed` (one stop of the Tab key for each photo).
+- Decided by: Juliana, 2026-12-22 (the component); the name and the props, agent, to be confirmed in review.
+
 ## 2026-12-22 - A small label with a pointed end: ItemTag (OPS-78)
 - Decision: `ItemTag` is a new component, with three variants and a pointed right end by default.
 - Decision: the point is cut from the background with `clip-path`, so it always has the color of the label and no picture is needed.

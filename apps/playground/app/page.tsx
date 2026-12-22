@@ -101,6 +101,11 @@ export default function Page() {
         </a>
       </p>
       <p className="mt-2">
+        <a className="text-brand underline" href="/photo-picker">
+          PhotoPicker: small photos that choose the main photo, with 20 photos
+        </a>
+      </p>
+      <p className="mt-2">
         <a className="text-brand underline" href="/skeleton">
           Skeleton, SkeletonValue and SkeletonGroup: the gray shapes shown while content loads
         </a>
