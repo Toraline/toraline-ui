@@ -722,6 +722,90 @@ import { Checkbox, CheckboxControl } from "@toraline.tech/ui";
 - Uma caixa com `changed` tem o atributo `data-changed="true"`.
 - Os tipos `CheckboxProps` e `CheckboxControlProps` são exportados. Nenhum dos dois tem `"use client"`.
 
+### `RadioCard`
+
+Uma opção de uma lista em que só uma pode ser escolhida, como um card com um título e um texto curto. Coloque os cards de uma lista dentro de [`FieldGroup`](#fieldgroup).
+
+```tsx
+import { FieldGroup, RadioCard } from "@toraline.tech/ui";
+
+<FieldGroup legend="How do you want to get it?" error={deliveryError}>
+  <RadioCard name="delivery" value="ship" label="Delivery" hint="We send it to your address" />
+  <RadioCard name="delivery" value="pickup" label="Pick up" hint="At the shop" />
+</FieldGroup>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `label` | Texto ou elementos. Obrigatória | O título da opção, e o nome dela para um leitor de tela |
+| `hint` | Texto ou elementos | Um texto curto abaixo do título. Um leitor de tela lê o texto depois do nome |
+| `name`, `value` | Os atributos HTML | Dê o mesmo `name` a todos os cards de uma lista: o navegador então mantém só um selecionado |
+| `checked`, `defaultChecked`, `onChange` | Os atributos HTML, como o React os usa | `checked` com `onChange` controla o card a partir do app. `defaultChecked` define só como ele começa |
+| `disabled` | O atributo HTML | O card não pode receber o foco e não pode ser selecionado. Ele tem metade da sua opacidade |
+
+- É um `<input type="radio">` de verdade dentro de um `<label>`: um clique em qualquer parte do card seleciona a opção. Tab vai para o card selecionado da lista, e as setas do teclado selecionam o próximo ou o anterior.
+- O card tem a largura do lugar em que está, o canto de um campo (`rounded-md`) e um padding de 16 pixels. Selecionado, ele tem uma borda de 2 pixels, o fundo `bg-subtle` e um círculo grosso. Os textos não se movem.
+- Elemento nativo principal: o `<input>`. Todas as outras props e `ref` vão para ele. `className` vai para o elemento mais externo, o `<label>`. As partes internas têm o atributo `data-slot` com os valores `input`, `label` e `hint`.
+- O tipo `RadioCardProps` é exportado. Ele não tem `"use client"`.
+
+### `ChoiceChip`
+
+Uma opção de uma lista curta, como um chip, por exemplo uma opção que filtra uma lista. Coloque os chips dentro de [`FieldGroup`](#fieldgroup).
+
+```tsx
+import { ChoiceChip, FieldGroup } from "@toraline.tech/ui";
+
+<FieldGroup legend="Kind" layout="wrap">
+  <ChoiceChip type="checkbox" name="kind" value="plants" label="Plants" />
+  <ChoiceChip type="checkbox" name="kind" value="flowers" label="Flowers" />
+</FieldGroup>
+
+<FieldGroup legend="Items in stock" layout="wrap">
+  <ChoiceChip type="radio" name="stock" value="all" label="All" defaultChecked />
+  <ChoiceChip type="radio" name="stock" value="in" label="In stock" />
+</FieldGroup>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `type` | `"radio"`, `"checkbox"`. Obrigatória | `"radio"`: só um chip do grupo pode ser escolhido. `"checkbox"`: qualquer quantidade pode |
+| `label` | Texto ou elementos. Obrigatória | O texto do chip, e o nome dele para um leitor de tela |
+| `name`, `value` | Os atributos HTML | Com `"radio"`, dê o mesmo `name` a todos os chips do grupo |
+| `checked`, `defaultChecked`, `onChange` | Os atributos HTML, como o React os usa | `checked` com `onChange` controla o chip a partir do app. `defaultChecked` define só como ele começa |
+| `disabled` | O atributo HTML | O chip não pode receber o foco e não pode ser alterado. Ele tem metade da sua opacidade |
+
+- É um `<input>` de verdade que cobre o chip e não pode ser visto, dentro de um `<label>`. O teclado funciona como no controle nativo: Espaço muda um checkbox, e as setas escolhem outro radio.
+- O chip tem 44 pixels de altura, com o texto em uma linha. Um texto que não cabe é cortado com "...".
+- Elemento nativo principal: o `<input>`. Todas as outras props e `ref` vão para ele. `className` vai para o elemento mais externo, o `<label>`. As partes internas têm o atributo `data-slot` com os valores `input` e `label`.
+- A lista `choiceChipTypes` e os tipos `ChoiceChipProps` e `ChoiceChipType` são exportados. Ele não tem `"use client"`.
+
+### `FieldGroup`
+
+Um grupo de opções que respondem a uma pergunta: o nome dele, as opções e, abaixo delas, uma dica ou uma mensagem de erro. [`Field`](#field) é para um controle; FieldGroup é para uma lista de radios ou de caixas de seleção.
+
+```tsx
+import { FieldGroup, RadioCard } from "@toraline.tech/ui";
+
+<FieldGroup legend="How do you want to get it?" error={deliveryError}>
+  <RadioCard name="delivery" value="ship" label="Delivery" hint="We send it to your address" />
+  <RadioCard name="delivery" value="pickup" label="Pick up" hint="At the shop" />
+</FieldGroup>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `legend` | Texto ou elementos. Obrigatória | O nome do grupo. Um leitor de tela diz o nome antes da primeira opção |
+| `hideLegend` | `true`, `false` (padrão) | `true` quando o nome já está visível em outro lugar, por exemplo o título de um [`Sheet`](#sheet): só um leitor de tela recebe o nome |
+| `hint` | Texto ou elementos | Um texto curto de ajuda, mostrado abaixo das opções enquanto o grupo não tem erro |
+| `error` | Texto ou elementos | A mensagem de erro, mostrada abaixo das opções com um ícone, no lugar da dica |
+| `layout` | `"stack"` (padrão), `"wrap"`, `"scroll"` | `"stack"`: uma opção abaixo da outra. `"wrap"`: lado a lado, e na próxima linha quando não cabem. `"scroll"`: em uma linha que rola para o lado, e a página não rola. A linha abre na primeira opção escolhida |
+| `children` | Elementos. Obrigatória | As opções, com 8 pixels entre elas |
+
+- Elemento nativo principal: um `<fieldset>`. `className`, todas as outras props e `ref` vão para ele. `disabled` desabilita todas as opções. As partes internas têm o atributo `data-slot` com os valores `legend`, `options`, `hint`, `error` e `error-icon`.
+- A dica tem a cor da dica do [`Field`](#field), com o mesmo contraste.
+- Leitor de tela: o nome é um `<legend>`, e a dica ou a mensagem de erro que está sendo mostrada é lida junto com ele (`aria-describedby`).
+- A lista `fieldGroupLayouts` e os tipos `FieldGroupProps` e `FieldGroupLayout` são exportados. Ele não tem `"use client"`: só a linha de `layout="scroll"` roda no navegador.
+
 ### `StatusBadge`
 
 Um badge que mostra o estado de uma coisa: um texto curto em uma pílula na cor do seu significado.
@@ -765,6 +849,61 @@ import { CountBadge } from "@toraline.tech/ui";
 - O app escreve `label`, no seu próprio idioma. A biblioteca não formata o número: `count={1234}` mostra `1234`.
 - Elemento nativo principal: o `<span>` mais externo. `className`, todas as outras props e `ref` vão para ele. Ele tem `data-variant`. As partes internas têm `data-slot="count"` e `data-slot="label"`.
 - A lista `countBadgeVariants` e os tipos `CountBadgeProps` e `CountBadgeVariant` são exportados. Ele não tem `"use client"`.
+
+### `IconWithCount`
+
+Um ícone com um número no canto superior direito, por exemplo os itens de um carrinho. Um item do [`BottomNav`](#bottomnav) já tem isso, com `count`.
+
+```tsx
+import { ShoppingCart } from "lucide-react";
+import { IconWithCount } from "@toraline.tech/ui";
+
+<a href="/cart" className="flex items-center gap-3">
+  <IconWithCount icon={ShoppingCart} count={3} behind="page" />
+  <span aria-hidden="true">Cart</span>
+  <span className="sr-only">Cart, 3 items</span>
+</a>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `icon` | Um componente, obrigatório | O ícone: um componente que desenha um `<svg>` com a cor do texto, por exemplo um ícone do `lucide-react` |
+| `count` | Um número, obrigatório | O número no canto do ícone. Com `0`, só o ícone aparece |
+| `behind` | `"surface"` (padrão), `"page"`, `"inverse"` | O que está atrás do ícone: o anel em volta do número tem essa cor. `surface`: um card ou uma barra. `page`: a página. `inverse`: uma pílula escura |
+
+- O ícone tem 24 pixels. O número é uma pílula com 16 pixels de altura e pelo menos 16 pixels de largura, na cor de destaque, com um anel de 2 pixels. Ele começa 4 pixels acima do ícone e termina 7 pixels depois dele. Um número mais longo cresce para a esquerda, sobre o ícone.
+- O número não ocupa espaço no layout. Deixe 12 pixels entre o ícone e o texto ao lado dele (`gap-3`).
+- Leitor de tela: ele é decoração, com `aria-hidden="true"`. O app escreve a contagem no nome do link, como no exemplo: "Cart, 3 items" em um só texto escondido, e a palavra visível com `aria-hidden="true"`.
+- A biblioteca não formata nem limita o número: `count={128}` mostra `128`.
+- Elemento nativo principal: o `<span>` mais externo. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot="count"` e `data-slot="digits"`.
+- A lista `iconWithCountBackgrounds` e os tipos `IconWithCountProps` e `IconWithCountBackground` são exportados. Ele não tem `"use client"`.
+
+### `ItemTag`
+
+Uma etiqueta pequena que diz uma coisa sobre um item, por exemplo o preço, ou "Main" em uma foto. A ponta direita dela é em bico, como uma etiqueta de papel.
+
+```tsx
+import { ItemTag } from "@toraline.tech/ui";
+
+<ItemTag variant="accent">Made to order</ItemTag>
+
+<div className="relative">
+  <img src={photo} alt="A plant in a clay pot" />
+  <ItemTag className="absolute bottom-2 left-0">Main</ItemTag>
+</div>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `children` | Texto ou elementos. Obrigatória | O texto da etiqueta |
+| `variant` | `"surface"` (padrão), `"accent"`, `"primary"` | As cores: `bg-surface`, `bg-accent-subtle`, ou `bg-primary` com o texto `text-inverse` |
+| `pointed` | `true` (padrão), `false` | `false`: a ponta direita é reta |
+
+- Ela tem 32 pixels de altura, com o texto de 14 pixels em uma linha. Um texto que não cabe é cortado com "...", e o bico continua.
+- Ela não tem uma posição própria: o app a coloca no lugar. Com `variant="surface"` ela é para uma foto ou um fundo colorido: em um card ela tem a cor do card.
+- É só texto, não um botão ou um link. Para o estado de um item use `StatusBadge`, e para uma tag com cor própria use `TagBadge`.
+- Elemento nativo principal: o `<span>`. `className`, todas as outras props e `ref` vão para ele. Ele tem `data-slot="item-tag"`, e o texto tem `data-slot="text"`.
+- A lista `itemTagVariants` e os tipos `ItemTagProps` e `ItemTagVariant` são exportados. Ele não tem `"use client"`.
 
 ### `Panel`
 
@@ -2695,7 +2834,7 @@ const items = [
 
 | Prop | Valores | Significado |
 |---|---|---|
-| `items` | Uma lista de `BottomNavItem` (`label`, `href`, `icon`, `exact`) | Os 3 a 5 itens, na ordem deles. `href` é único no menu: ele também é a chave do item para o React. `exact: true` faz um item ser o atual só na sua própria rota |
+| `items` | Uma lista de `BottomNavItem` (`label`, `href`, `icon`, `exact`, `count`, `countLabel`) | Os 3 a 5 itens, na ordem deles. `href` é único no menu: ele também é a chave do item para o React. `exact: true` faz um item ser o atual só na sua própria rota. `count` é um número no canto do ícone, e `countLabel` é o que ele significa, com o número dentro ("3 itens") |
 | `currentPath` | Texto | O caminho da página em que a pessoa está, por exemplo o resultado de `usePathname()`. O item dessa rota é o atual, e também o item de uma rota acima dela (`/library` em `/library/shelf/3`), como no TabNav |
 | `aria-label` | Texto | O nome do `<nav>` para um leitor de tela, por exemplo "Menu principal". Obrigatório |
 | `linkComponent` | Um componente | Renderiza cada link. Ele recebe `href`, `className`, `aria-current`, `data-slot` e `children`. Quando falta: `"a"` |
@@ -2703,6 +2842,7 @@ const items = [
 - A barra fica fixa na parte de baixo da janela, com 56 pixels de altura, com a área segura do celular (`env(safe-area-inset-bottom)`) embaixo dela, na cor da superfície com uma linha em cima. Cada item tem pelo menos 44 por 44 pixels.
 - O item atual tem `aria-current="page"` e uma pílula escura (`bg-inverse`, `text-inverse`) com o ícone e o nome; um nome com mais de 120 pixels termina com três pontos. Os outros itens mostram só o ícone, em `text-icon` (mais forte sob o ponteiro); o nome deles fica escondido na tela e é lido por um leitor de tela.
 - Teclado: Tab passa pelos links; Enter segue um deles. O componente não move o foco.
+- Um item com `count` mostra o número no canto do seu ícone, como o [`IconWithCount`](#iconwithcount), também quando ele é o item atual (a pílula então tem 12 pixels entre o ícone e o nome). `countLabel` é obrigatório com `count`. Ele não é mostrado: um leitor de tela o lê depois do nome ("Carrinho, 3 itens"). Com `count: 0` nenhum número aparece, e o nome é só `label`.
 - Não há item botão: cada item é um link. Uma página que abre um menu faz isso pela barra de cima.
 - Elemento nativo principal: o `<nav>`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `list`, `item`, `pill`, `icon`, `label`.
 - Os tipos `BottomNavProps` e `BottomNavItem` são exportados. Os nomes das props são os do TabNav e do Sidebar: `currentPath`, `aria-label`. Ele não tem `"use client"`.
@@ -2961,6 +3101,40 @@ import { ActionBar, Button } from "@toraline.tech/ui";
 - A página deixa espaço embaixo do seu conteúdo para a barra, então o último item nunca fica escondido. Dentro do slot `bottomBar` do [`AppShell`](#appshell), o AppShell faz isso e mantém a barra na largura da coluna do conteúdo em um desktop. Fora do AppShell, a barra tem a largura da janela, e a página acrescenta o espaço.
 - Elemento nativo principal: um `<div>` com `role="group"`. `className`, todas as outras props e `ref` vão para ele.
 - O tipo `ActionBarProps` é exportado. Ele não tem `"use client"`.
+
+### `PhotoPicker`
+
+Uma lista de fotos pequenas. A pessoa escolhe uma, e o app mostra essa foto grande. A foto principal é do app.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { PhotoPicker } from "@toraline.tech/ui";
+
+const photos = [
+  { id: "whole", src: "/whole-small.jpg", label: "The whole plant" },
+  { id: "leaf", src: "/leaf-small.jpg", label: "A leaf" },
+];
+
+const [selectedId, setSelectedId] = useState("whole");
+
+<PhotoPicker aria-label="Photos of the plant" photos={photos} selectedId={selectedId} onSelect={setSelectedId} />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `aria-label` | Texto. Obrigatória | O nome da lista para um leitor de tela |
+| `photos` | Uma lista de `{ id, src, label }`. Obrigatória | `id`: um nome que nenhuma outra foto da lista tem. `src`: o endereço da imagem, uma versão pequena é suficiente. `label`: o que a foto mostra, para um leitor de tela |
+| `selectedId` | Texto. Obrigatória | O `id` da foto escolhida |
+| `onSelect` | `(id) => void`. Obrigatória | Chamada com o `id` da foto que a pessoa escolhe |
+| `orientation` | `"row"` (padrão), `"column"`, `"responsive"` | `"row"`: lado a lado, 60 por 68 pixels. `"column"`: uma abaixo da outra, 88 por 104 pixels. `"responsive"`: uma linha, e uma coluna a partir de 768 pixels |
+
+- A foto escolhida tem uma borda `border-brand`. As outras têm uma borda com a cor `--bg-surface` em uma linha, e nenhuma borda em uma coluna.
+- Cada foto é um radio, porque só uma pode ser escolhida: Tab vai para a escolhida, e as setas escolhem a próxima ou a anterior.
+- Quando as fotos não cabem, a lista rola e a página não. A lista rola sozinha até a foto escolhida. Uma coluna precisa de uma altura dada pelo app para rolar, por exemplo `className="max-h-96"`.
+- Elemento nativo principal: o `<div>` mais externo, com `role="radiogroup"`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm o atributo `data-slot` com os valores `photo`, `picture` e `input`.
+- A lista `photoPickerOrientations` e os tipos `PhotoPickerProps`, `PhotoPickerPhoto` e `PhotoPickerOrientation` são exportados. Ele tem `"use client"`.
 
 ### `TagBadge`
 

@@ -311,6 +311,23 @@ export type {
 // TOR-1370: BottomNav
 export { BottomNav } from "./bottom-nav/index.js";
 export type { BottomNavItem, BottomNavProps } from "./bottom-nav/index.js";
+// OPS-70: IconWithCount
+export { IconWithCount, iconWithCountBackgrounds } from "./icon-with-count/index.js";
+export type { IconWithCountBackground, IconWithCountProps } from "./icon-with-count/index.js";
+// OPS-74: RadioCard and FieldGroup
+export { RadioCard } from "./radio-card/index.js";
+export type { RadioCardProps } from "./radio-card/index.js";
+export { FieldGroup, fieldGroupLayouts } from "./field-group/index.js";
+export type { FieldGroupLayout, FieldGroupProps } from "./field-group/index.js";
+// OPS-75: ChoiceChip
+export { ChoiceChip, choiceChipTypes } from "./choice-chip/index.js";
+export type { ChoiceChipProps, ChoiceChipType } from "./choice-chip/index.js";
+// OPS-78: ItemTag
+export { ItemTag, itemTagVariants } from "./item-tag/index.js";
+export type { ItemTagProps, ItemTagVariant } from "./item-tag/index.js";
+// OPS-79: PhotoPicker
+export { PhotoPicker, photoPickerOrientations } from "./photo-picker/index.js";
+export type { PhotoPickerOrientation, PhotoPickerPhoto, PhotoPickerProps } from "./photo-picker/index.js";
 // OPS-23: StateMessage
 export { StateMessage, stateMessageKinds } from "./state-message/index.js";
 export type { StateMessageKind, StateMessageProps } from "./state-message/index.js";

@@ -71,6 +71,44 @@ describe("BottomNav", () => {
     expect(other.querySelector('[data-slot="label"]')?.className).toContain("sr-only");
   });
 
+  describe("the number of an item", () => {
+    const cartItem: BottomNavItem = { label: "Cart", href: "/cart", icon: HomeIcon, count: 3, countLabel: "3 items" };
+
+    test.each([
+      ["another page is open", "/"],
+      ["its page is open", "/cart"],
+    ])("shows at the corner of the icon, and a screen reader says it after the name: %s", (_state, currentPath) => {
+      render(<BottomNav items={[...items, cartItem]} aria-label="Main menu" currentPath={currentPath} />);
+      const link = screen.getByRole("link", { name: "Cart, 3 items" });
+      expect(link.querySelector('[data-slot="count"]')?.textContent).toBe("3");
+    });
+
+    test("the ring has the color behind the icon: the bar, or the pill of the current item", () => {
+      const { rerender } = render(<BottomNav items={[cartItem]} aria-label="Main menu" currentPath="/" />);
+      const countClass = () => document.querySelector('[data-slot="count"]')?.className;
+      expect(countClass()).toContain("ring-(color:--bg-surface)");
+      rerender(<BottomNav items={[cartItem]} aria-label="Main menu" currentPath="/cart" />);
+      expect(countClass()).toContain("ring-(color:--bg-inverse)");
+    });
+
+    test("with 0, no number shows and the name is the label alone", () => {
+      const emptyCart: BottomNavItem = { ...cartItem, count: 0, countLabel: "0 items" };
+      render(<BottomNav items={[emptyCart]} aria-label="Main menu" currentPath="/" />);
+      expect(screen.getByRole("link", { name: "Cart" }).querySelector('[data-slot="count"]')).toBeNull();
+    });
+
+    test("an item without a count shows only its icon", () => {
+      render(<BottomNav items={items} aria-label="Main menu" currentPath="/" />);
+      expect(document.querySelector('[data-slot="count"]')).toBeNull();
+    });
+
+    test("the types refuse a count with no text for a screen reader", () => {
+      // @ts-expect-error "countLabel" is required with "count".
+      const withoutLabel: BottomNavItem = { label: "Cart", href: "/cart", icon: HomeIcon, count: 3 };
+      expect(withoutLabel).toBeDefined();
+    });
+  });
+
   test("without currentPath no item is current", () => {
     render(<BottomNav items={items} aria-label="Main menu" />);
     expect(screen.queryByRole("link", { current: "page" })).toBeNull();

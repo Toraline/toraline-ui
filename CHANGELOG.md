@@ -6,6 +6,21 @@ The old package `@toraline/toraline-ui` (versions 0 and 1) is not in this list.
 
 The date of a version is the date in the local time of the person who started the release. The releases so far were started from Brasília (UTC-3). The time that npm records for a version is in UTC, and can be the next day.
 
+## 0.4.1 (2026-12-22)
+
+An icon can show a number at its corner, for example the items in a cart, and a choice between a few options can be shown as cards or as chips. An item can have a small label with a pointed end, and a list of small photos that choose the main one. Nothing breaks: an app written for 0.4.0 builds unchanged. Only `@toraline.tech/ui` has something new; `@toraline.tech/tokens` has the same content as 0.4.0.
+
+### New
+
+- IconWithCount: an icon with a number at its top right corner, for example the items in a cart, with the prop `behind` for the color of the ring around the number (OPS-70).
+- BottomNav: an item can have `count`, a number at the corner of its icon, and `countLabel`, its text for a screen reader ("Cart, 3 items"). Without them nothing changes (OPS-70).
+- RadioCard: one option of a list where only one can be chosen, a radio button that looks like a card, with a title and a short text (OPS-74).
+- FieldGroup: the group around a list of radio buttons or checkboxes, with its name, a hint and an error message (OPS-74).
+- ChoiceChip: one option of a short list as a chip, for example to filter a list, a radio button (only one) or a checkbox (any number) (OPS-75).
+- FieldGroup: the prop `layout` places the options one under the other, side by side on more lines, or on one line that scrolls sideways and opens at the chosen option (OPS-75).
+- ItemTag: a small label that says one thing about an item, for example its price or "Main" on a photo, with a pointed or a straight right end (OPS-78).
+- PhotoPicker: a list of small photos where the person chooses the one the app shows large, in a row or in a column, that scrolls when there are many (OPS-79).
+
 ## 0.4.0 (2026-12-16)
 
 Step 1 of the milestone Desktop UI (OPS-7): the components that the apps of Toraline built on top of the library moved into it, and the catalog has a section "Pages" with example pages built only with the library's components. This version also has the components of an app made first for the phone: BottomNav, FloatingActionButton, Sheet, ActionBar, the layout `"mobile-first"` of AppShell, and the phone versions of TopBar, UserMenu, ActionMenu, ListItem, IconButton and Drawer. Nothing breaks: an app written for 0.3.1 builds unchanged. The `options` prop of Select and the `open` prop of Modal replace the components `SelectField` and `Dialog` of the apps.

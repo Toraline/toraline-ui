@@ -12,6 +12,50 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-22 - Small photos that choose the main photo: PhotoPicker (OPS-79)
+- Decision: `PhotoPicker` is only the list of small photos. The app keeps the chosen photo and shows the main one, so each app decides its size, its place and what is on it.
+- Decision: each small photo is a radio button, in a `radiogroup`. Only one can be chosen, and with 20 photos the Tab key stops once and not 20 times.
+- Decision: `orientation="responsive"` changes the row into a column with CSS. An app that needs both does not write the list twice.
+- Decision: the corner is 8 pixels and not a radius token. The radius of a button in a theme can be too round for a photo of 60 pixels.
+- Why: an item with several photos is in more than one screen, and a list of buttons does not say which photo is chosen.
+- Alternatives: a gallery with the main photo inside (it would decide the page of the app); buttons with `aria-pressed` (one stop of the Tab key for each photo).
+- Decided by: Juliana, 2026-12-22 (the component); the name and the props, agent, to be confirmed in review.
+
+## 2026-12-22 - A small label with a pointed end: ItemTag (OPS-78)
+- Decision: `ItemTag` is a new component, with three variants and a pointed right end by default.
+- Decision: the point is cut from the background with `clip-path`, so it always has the color of the label and no picture is needed.
+- Why: `StatusBadge` says a state and `TagBadge` has a color the app chooses. Both are round pills with a smaller text, and a variant with another shape, height and text would share nothing with them.
+- Alternatives: a variant of `StatusBadge` (above); an SVG for the point (a second element that must have the same color).
+- Decided by: Juliana, 2026-12-22 (the component); the name and the props, agent, to be confirmed in review.
+
+## 2026-12-22 - Options that filter a list, as chips: ChoiceChip (OPS-75)
+- Decision: `ChoiceChip` is one component with a required `type`, `"radio"` or `"checkbox"`. The look is the same, and the type says how many can be chosen.
+- Decision: the `<input>` covers the chip with an opacity of 0. It keeps the keyboard, the focus and the form value of the native control.
+- Decision: `FieldGroup` has `layout`, with `"wrap"` and `"scroll"` for the chips.
+- Decision: the row of `"scroll"` opens at the first chosen option. Only this row runs in the browser (`OptionsRow`), so `FieldGroup` still renders in a Server Component.
+- Why: a filter with buttons does not tell a screen reader how many options can be chosen, or which ones are.
+- Alternatives: two components, one for each type (the same look and the same props twice); a look `"chip"` in `Checkbox` (it has no radio button).
+- Decided by: Juliana, 2026-12-22 (radio buttons or checkboxes, not buttons; the row opens at the chosen option); the names, agent, to be confirmed in review.
+
+## 2026-12-22 - One choice from a list, as cards: RadioCard and FieldGroup (OPS-74)
+- Decision: `RadioCard` is a native `<input type="radio">` inside a `<label>` that looks like a card. The app gives the same `name` to the cards of a list, as in HTML; the library keeps no state.
+- Decision: `FieldGroup` is a `<fieldset>` with a `<legend>`, a hint and an error message. `Field` links one label to one control, so it cannot name a list of options. The two share the look of the hint and of the error message (`shared/field-messages.tsx`).
+- Decision: the border of 2 pixels of a selected card is drawn over the border of 1 pixel, and takes no space, so the texts do not move when the choice changes.
+- Decision: a selected card has the background `bg-subtle` and the corner of a field, `rounded-md`. `tokens.test.ts` checks `border-brand` on `bg-subtle` in both themes.
+- Why: a form needs one choice from options that have a title and a short text, and the library had no radio button.
+- Alternatives: one component that receives a list of options and keeps the value (it hides the native radio button from form libraries); buttons with `aria-pressed` (a screen reader does not say that only one can be chosen).
+- Decided by: agent, to be confirmed in review.
+
+## 2026-12-22 - A number on the corner of an icon: IconWithCount, and `count` in BottomNav (OPS-70)
+- Decision: the new component `IconWithCount` draws an icon with a number at its top right corner. An item of `BottomNav` has the props `count` and `countLabel`, and uses it. `countLabel` is required with `count`, so the number always has a text for a screen reader.
+- Decision: the number takes no space in the layout. It is placed from its right side, so a longer number grows over the icon and never over the text next to it or out of the screen. There is no limit such as "99+".
+- Decision: the background of the number is the token `text-accent`, written as `bg-current` on an element with that text color. The digits are `text-inverse`. `tokens.test.ts` checks the contrast of the pair in both themes.
+- Decision: the app says what is behind the icon (`behind`), because the ring around the number has that color and CSS cannot read it.
+- Decision: the name with the count is one hidden text ("Cart, 3 items"). With the count in its own hidden element next to the visible name, Chromium gives the name "Cart , 3 items".
+- Why: an app needs the number of items of a cart almost inside the icon. `CountBadge` is next to a text and takes its own space, and the `dot` of `IconButton` has no number.
+- Alternatives: a new variant of `CountBadge` (it has another size, another place and its own text for a screen reader); `count` in `IconButton` (a button, and the items of a menu are links); a new background token for the accent color (one more token for one component).
+- Decided by: Juliana, 2026-12-22.
+
 ## 2026-12-01 - The pull request template, with the same headings in every repository (OPS-31)
 - Decision: `.github/pull_request_template.md` has four headings: Tickets (one line per ticket, `- OPS-6, for #39: <title>`, never a closing keyword), Changes, How to test, Notes (only when needed). A comment at the top says the title format: the ticket the branch belongs to, in the ticket's own format. The skill `/open-pr` reads the template when it exists, so a pull request it opens has these headings.
 - Decision: the same file goes to the boilerplate repository `monorepo-boilerplate`, in a pull request of its own, replacing its five headings ("What a person sees that is different", "What changed in the code", "How to check it", "The checks that were run", "Ticket"). The next repository made from it, and the next update of the other repositories, get the same file.

@@ -114,6 +114,14 @@ import type { CalendarItem, FilterField, FilterGroup, ListSelectOption, NavSecti
 // OPS-15: AppShell, ModuleShell, TopBar, SkipLink and OfflineBanner
 import { AppShell, ModuleShell, OfflineBanner, SkipLink, TopBar } from "./index";
 import type { ModuleApp } from "./index";
+// OPS-79: PhotoPicker
+import { PhotoPicker, photoPickerOrientations } from "./index";
+// OPS-78: ItemTag
+import { ItemTag, itemTagVariants } from "./index";
+// OPS-74: RadioCard and FieldGroup. OPS-75: ChoiceChip
+import { ChoiceChip, FieldGroup, RadioCard, fieldGroupLayouts } from "./index";
+// OPS-70: IconWithCount
+import { BottomNav, IconWithCount, iconWithCountBackgrounds } from "./index";
 import { Example, exampleSizes, exampleVariants } from "./template/index";
 import { ThemeProvider, ThemeToggle } from "./theme/index";
 
@@ -632,6 +640,24 @@ function AppComponentsExamples() {
           The orders, {kind}.
         </StateMessage>
       ))}
+      {/* OPS-79: PhotoPicker */}
+      {photoPickerOrientations.map((orientation) => (
+        <PhotoPicker
+          key={orientation}
+          aria-label="Photos"
+          photos={[{ id: "1", src: "/photo.jpg", label: "The whole plant" }]}
+          selectedId="1"
+          onSelect={() => {}}
+          orientation={orientation}
+        />
+      ))}
+      {/* OPS-78: ItemTag */}
+      {itemTagVariants.map((variant) => (
+        <ItemTag key={variant} variant={variant}>
+          Main
+        </ItemTag>
+      ))}
+      <ItemTag pointed={false}>Main</ItemTag>
       {/* OPS-24: TagBadge */}
       <TagBadge name="Urgent" color="#1565C0" />
       <TagBadge name="No color" color="blue" />
@@ -765,12 +791,34 @@ async function renderEveryComponent(): Promise<string[]> {
       <Checkbox label="Send the invoice by e-mail" />
       <CheckboxControl aria-label="Paid" />
       <CheckboxControl aria-label="Paid, changed" changed />
+      {fieldGroupLayouts.map((layout) => (
+        <FieldGroup key={layout} legend="Kind" layout={layout}>
+          <ChoiceChip type="checkbox" label="Flowers" />
+        </FieldGroup>
+      ))}
+      <FieldGroup legend="Delivery" hint="You can change it later.">
+        <RadioCard name="delivery" label="Pick up" hint="At the shop" />
+      </FieldGroup>
+      <FieldGroup legend="Delivery" hideLegend error="Choose one.">
+        <RadioCard name="delivery" label="Pick up" />
+      </FieldGroup>
       {statusBadgeVariants.map((variant) => (
         <StatusBadge key={variant} variant={variant} label="State" dot />
       ))}
       {countBadgeVariants.map((variant) => (
         <CountBadge key={variant} variant={variant} count={3} label="3 pending orders" />
       ))}
+      {iconWithCountBackgrounds.map((background) => (
+        <IconWithCount key={background} icon={PlusIcon} count={3} behind={background} />
+      ))}
+      <BottomNav
+        aria-label="Bottom menu"
+        currentPath="/"
+        items={[
+          { label: "Home", href: "/", icon: PlusIcon },
+          { label: "Cart", href: "/cart", icon: PlusIcon, count: 3, countLabel: "3 items" },
+        ]}
+      />
       <Panel title="Contract" subtitle="Signed in March" actions={<Button size="sm">Edit</Button>}>
         Content
       </Panel>
@@ -1113,6 +1161,21 @@ describe("the class of the state that must win comes later in the built CSS", ()
     ["bg-surface", "checked:bg-primary"],
     ["checked:border-brand", "hover:border-hover"],
     ["checked:bg-primary", "checked:hover:bg-primary-hover"],
+    // RadioCard: a selected card and its circle win over the look at rest.
+    ["border-default", "has-checked:border-brand"],
+    ["bg-surface", "has-checked:bg-subtle"],
+    ["border-[1.5px]", "checked:border-[6px]"],
+    // PhotoPicker, "responsive": the classes of a wide screen win over the classes of a narrow one.
+    ["h-17", "md:h-26"],
+    ["w-15", "md:w-22"],
+    ["gap-2", "md:gap-3"],
+    ["overflow-x-auto", "md:overflow-x-visible"],
+    ["not-has-checked:after:border-(color:--bg-surface)", "md:not-has-checked:after:border-transparent"],
+    // ChoiceChip: chosen wins over the look at rest, and the pointer over a chosen chip wins over chosen.
+    ["bg-surface", "has-checked:bg-primary"],
+    ["text-primary", "has-checked:text-inverse"],
+    ["border-default", "has-checked:border-transparent"],
+    ["has-checked:bg-primary", "has-checked:not-has-disabled:hover:bg-primary-hover"],
     // Panel: the classes of a wide screen win over the classes of a narrow one.
     ["rounded-lg", "md:rounded-xl"],
     ["p-4", "md:p-6"],

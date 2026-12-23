@@ -5,13 +5,17 @@ import {
   Button,
   Checkbox,
   CheckboxControl,
+  ChoiceChip,
   CountBadge,
   DecimalInput,
   EmptyState,
   Field,
+  FieldGroup,
+  ItemTag,
   Panel,
   ProgressBar,
   ProgressRing,
+  RadioCard,
   Select,
   StatCard,
   StatusBadge,
@@ -19,6 +23,7 @@ import {
   controlSizes,
   countBadgeVariants,
   parseDecimalInput,
+  itemTagVariants,
   progressRingSizes,
   progressTones,
   statCardTones,
@@ -185,6 +190,56 @@ export default function FormsFeedbackPage() {
           <label htmlFor="task-flowers" className="text-sm text-body">
             Buy the flowers
           </label>
+        </Row>
+      </Section>
+
+      <Section title="RadioCard and FieldGroup">
+        <Row label="Not selected, selected, disabled">
+          <FieldGroup legend="How do you want to get it?" hint="You can change it until the order is sent.">
+            <RadioCard name="delivery" value="ship" label="Delivery" hint="We send it to your address" defaultChecked />
+            <RadioCard name="delivery" value="pickup" label="Pick up" hint="At the shop" />
+            <RadioCard name="delivery" value="courier" label="Courier" hint="Not in your city" disabled />
+          </FieldGroup>
+        </Row>
+        <Row label="With an error message">
+          <FieldGroup legend="How do you want to pay?" error="Choose how you want to pay.">
+            <RadioCard name="payment" value="card" label="Card" />
+            <RadioCard name="payment" value="transfer" label="Bank transfer" />
+          </FieldGroup>
+        </Row>
+      </Section>
+
+      <Section title="ChoiceChip">
+        <Row label="Any number (checkbox)">
+          <FieldGroup legend="Kind" layout="wrap">
+            <ChoiceChip type="checkbox" name="kind" value="plants" label="Plants" defaultChecked />
+            <ChoiceChip type="checkbox" name="kind" value="flowers" label="Flowers" />
+            <ChoiceChip type="checkbox" name="kind" value="vases" label="Vases" disabled />
+          </FieldGroup>
+        </Row>
+        <Row label="Only one (radio)">
+          <FieldGroup legend="Items in stock" layout="scroll">
+            <ChoiceChip type="radio" name="stock" value="all" label="All" defaultChecked />
+            <ChoiceChip type="radio" name="stock" value="in" label="In stock" />
+            <ChoiceChip type="radio" name="stock" value="out" label="Out of stock" />
+          </FieldGroup>
+        </Row>
+      </Section>
+
+      <Section title="ItemTag">
+        <Row label="Pointed">
+          {itemTagVariants.map((variant) => (
+            <ItemTag key={variant} variant={variant}>
+              R$ 89
+            </ItemTag>
+          ))}
+        </Row>
+        <Row label="Straight">
+          {itemTagVariants.map((variant) => (
+            <ItemTag key={variant} variant={variant} pointed={false}>
+              R$ 89
+            </ItemTag>
+          ))}
         </Row>
       </Section>
 

@@ -1,4 +1,5 @@
 import type { ComponentProps, ElementType } from "react";
+import { IconWithCount } from "../icon-with-count/IconWithCount.js";
 import { classNames } from "../shared/class-names.js";
 import { isCurrentRoute } from "../shared/current-route.js";
 import { focusRingClass } from "../shared/focus-ring.js";
@@ -37,10 +38,24 @@ const currentItemClass = "text-inverse hover:text-inverse active:bg-transparent"
 /** The pill of the current item: dark, 40 pixels high, with the icon and the name. */
 const pillClass = "flex h-10 items-center gap-2 rounded-full bg-inverse px-4 text-inverse";
 
-const iconClass = "size-6 shrink-0";
+/** The pill of an item with a number: more space before the name, because the number ends 7 pixels after the icon. */
+const pillWithCountClass = "gap-3";
 
 /** The name in the pill: ends with "…" past 120 pixels. */
 const labelClass = "max-w-30 truncate font-heading text-xs/4 font-medium";
+
+/** The number of an item, always with its text for a screen reader. */
+type BottomNavItemCount =
+  | {
+      /** The number at the corner of the icon, for example the items in a cart. With 0, no number shows. */
+      count: number;
+      /**
+       * What the number means, with the number in it, for example "3 items".
+       * It is not shown. A screen reader says it after the name: "Cart, 3 items".
+       */
+      countLabel: string;
+    }
+  | { count?: undefined; countLabel?: undefined };
 
 export type BottomNavItem = {
   /** The name of the page. Shown in the pill of the current item, and read by a screen reader for every item. */
@@ -55,7 +70,7 @@ export type BottomNavItem = {
   exact?: boolean;
   /** The icon: a component that draws an <svg> with the color of the text. */
   icon: IconComponent;
-};
+} & BottomNavItemCount;
 
 export type BottomNavProps = Omit<ComponentProps<"nav">, "children" | "aria-label"> & {
   /** The 3 to 5 items, in their order. */
@@ -83,6 +98,8 @@ export type BottomNavProps = Omit<ComponentProps<"nav">, "children" | "aria-labe
  *   in TabNav) shows its icon and its
  *   name in a pill and has aria-current="page". The other items show only
  *   the icon; their name is hidden on the screen and read by a screen reader.
+ * - An item with "count" shows the number at the corner of its icon, and a
+ *   screen reader says "countLabel" after the name.
  * - Fixed at the bottom of the window, above the safe area of the phone.
  *   AppShell puts it in its slot "phoneNavigation".
  * - Keyboard: Tab goes through the links; Enter follows one.
@@ -100,12 +117,16 @@ export function BottomNav({
       <ul data-slot="list" className={listClass}>
         {items.map((item) => {
           const isCurrent = currentPath !== undefined && isCurrentRoute(item, currentPath);
-          const Icon = item.icon;
           const icon = (
-            <span data-slot="icon" className="contents">
-              <Icon aria-hidden="true" className={iconClass} />
-            </span>
+            <IconWithCount
+              icon={item.icon}
+              count={item.count ?? 0}
+              behind={isCurrent ? "inverse" : "surface"}
+              data-slot="icon"
+            />
           );
+          // One text, not two: with the count in its own hidden element, a browser reads "Cart , 3 items".
+          const nameWithCount = item.count ? `${item.label}, ${item.countLabel}` : null;
           return (
             <li key={item.href} className="flex">
               <LinkComponent
@@ -115,17 +136,18 @@ export function BottomNav({
                 className={classNames(itemClass, isCurrent && currentItemClass)}
               >
                 {isCurrent ? (
-                  <span data-slot="pill" className={pillClass}>
+                  <span data-slot="pill" className={classNames(pillClass, nameWithCount && pillWithCountClass)}>
                     {icon}
-                    <span data-slot="label" className={labelClass}>
+                    <span data-slot="label" aria-hidden={nameWithCount ? "true" : undefined} className={labelClass}>
                       {item.label}
                     </span>
+                    {nameWithCount ? <span className="sr-only">{nameWithCount}</span> : null}
                   </span>
                 ) : (
                   <>
                     {icon}
                     <span data-slot="label" className="sr-only">
-                      {item.label}
+                      {nameWithCount ?? item.label}
                     </span>
                   </>
                 )}

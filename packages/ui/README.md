@@ -722,6 +722,90 @@ import { Checkbox, CheckboxControl } from "@toraline.tech/ui";
 - A box with `changed` has the attribute `data-changed="true"`.
 - The types `CheckboxProps` and `CheckboxControlProps` are exported. Neither has `"use client"`.
 
+### `RadioCard`
+
+One option of a list where only one can be chosen, as a card with a title and a short text. Put the cards of one list inside [`FieldGroup`](#fieldgroup).
+
+```tsx
+import { FieldGroup, RadioCard } from "@toraline.tech/ui";
+
+<FieldGroup legend="How do you want to get it?" error={deliveryError}>
+  <RadioCard name="delivery" value="ship" label="Delivery" hint="We send it to your address" />
+  <RadioCard name="delivery" value="pickup" label="Pick up" hint="At the shop" />
+</FieldGroup>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `label` | Text or elements. Required | The title of the option, and its name for a screen reader |
+| `hint` | Text or elements | A short text under the title. A screen reader reads it after the name |
+| `name`, `value` | The HTML attributes | Give the same `name` to every card of one list: the browser then keeps only one selected |
+| `checked`, `defaultChecked`, `onChange` | The HTML attributes, as React uses them | `checked` with `onChange` controls the card from the app. `defaultChecked` sets only how it starts |
+| `disabled` | The HTML attribute | The card cannot get the focus and cannot be selected. It has half of its opacity |
+
+- It is a real `<input type="radio">` inside a `<label>`: a press on any part of the card selects it. Tab goes to the selected card of the list, and the arrow keys select the next or the previous one.
+- The card has the width of the place it is in, the corner of a field (`rounded-md`) and a padding of 16 pixels. Selected, it has a border of 2 pixels, the background `bg-subtle` and a thick circle. The texts do not move.
+- Main native element: the `<input>`. Every other prop and `ref` go to it. `className` goes to the outermost element, the `<label>`. The inner parts have the attribute `data-slot` with the values `input`, `label` and `hint`.
+- The type `RadioCardProps` is exported. It has no `"use client"`.
+
+### `ChoiceChip`
+
+One option of a short list, as a chip, for example an option that filters a list. Put the chips inside [`FieldGroup`](#fieldgroup).
+
+```tsx
+import { ChoiceChip, FieldGroup } from "@toraline.tech/ui";
+
+<FieldGroup legend="Kind" layout="wrap">
+  <ChoiceChip type="checkbox" name="kind" value="plants" label="Plants" />
+  <ChoiceChip type="checkbox" name="kind" value="flowers" label="Flowers" />
+</FieldGroup>
+
+<FieldGroup legend="Items in stock" layout="wrap">
+  <ChoiceChip type="radio" name="stock" value="all" label="All" defaultChecked />
+  <ChoiceChip type="radio" name="stock" value="in" label="In stock" />
+</FieldGroup>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `type` | `"radio"`, `"checkbox"`. Required | `"radio"`: only one chip of the group can be chosen. `"checkbox"`: any number can |
+| `label` | Text or elements. Required | The text of the chip, and its name for a screen reader |
+| `name`, `value` | The HTML attributes | With `"radio"`, give the same `name` to every chip of the group |
+| `checked`, `defaultChecked`, `onChange` | The HTML attributes, as React uses them | `checked` with `onChange` controls the chip from the app. `defaultChecked` sets only how it starts |
+| `disabled` | The HTML attribute | The chip cannot get the focus and cannot be changed. It has half of its opacity |
+
+- It is a real `<input>` that covers the chip and cannot be seen, inside a `<label>`. The keyboard works as for the native control: Space changes a checkbox, and the arrow keys choose another radio button.
+- The chip is 44 pixels high, with the text on one line. A text that does not fit is cut with "...".
+- Main native element: the `<input>`. Every other prop and `ref` go to it. `className` goes to the outermost element, the `<label>`. The inner parts have the attribute `data-slot` with the values `input` and `label`.
+- The list `choiceChipTypes` and the types `ChoiceChipProps` and `ChoiceChipType` are exported. It has no `"use client"`.
+
+### `FieldGroup`
+
+A group of options that answer one question: its name, the options, and under them a hint or an error message. [`Field`](#field) is for one control; FieldGroup is for a list of radio buttons or checkboxes.
+
+```tsx
+import { FieldGroup, RadioCard } from "@toraline.tech/ui";
+
+<FieldGroup legend="How do you want to get it?" error={deliveryError}>
+  <RadioCard name="delivery" value="ship" label="Delivery" hint="We send it to your address" />
+  <RadioCard name="delivery" value="pickup" label="Pick up" hint="At the shop" />
+</FieldGroup>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `legend` | Text or elements. Required | The name of the group. A screen reader says it before the first option |
+| `hideLegend` | `true`, `false` (default) | `true` when the name is already visible in another place, for example the title of a [`Sheet`](#sheet): only a screen reader gets it |
+| `hint` | Text or elements | A short help text, shown under the options while the group has no error |
+| `error` | Text or elements | The error message, shown under the options with an icon, in the place of the hint |
+| `layout` | `"stack"` (default), `"wrap"`, `"scroll"` | `"stack"`: one option under the other. `"wrap"`: side by side, and on the next line when they do not fit. `"scroll"`: on one line that scrolls sideways, and the page does not. The line opens at the first chosen option |
+| `children` | Elements. Required | The options, with 8 pixels between them |
+
+- Main native element: a `<fieldset>`. `className`, every other prop and `ref` go to it. `disabled` disables every option. The inner parts have the attribute `data-slot` with the values `legend`, `options`, `hint`, `error` and `error-icon`.
+- The hint has the color of the hint of [`Field`](#field), with the same contrast.
+- Screen reader: the name is a `<legend>`, and the hint or the error message that is shown is read with it (`aria-describedby`).
+- The list `fieldGroupLayouts` and the types `FieldGroupProps` and `FieldGroupLayout` are exported. It has no `"use client"`: only the line of `layout="scroll"` runs in the browser.
+
 ### `StatusBadge`
 
 A badge that shows the state of a thing: a short text on a pill in the color of its meaning.
@@ -765,6 +849,61 @@ import { CountBadge } from "@toraline.tech/ui";
 - The app writes `label`, in its own language. The library does not format the number: `count={1234}` shows `1234`.
 - Main native element: the outermost `<span>`. `className`, every other prop and `ref` go to it. It has `data-variant`. The inner parts have `data-slot="count"` and `data-slot="label"`.
 - The list `countBadgeVariants` and the types `CountBadgeProps` and `CountBadgeVariant` are exported. It has no `"use client"`.
+
+### `IconWithCount`
+
+An icon with a number at its top right corner, for example the items in a cart. An item of [`BottomNav`](#bottomnav) has it already, with `count`.
+
+```tsx
+import { ShoppingCart } from "lucide-react";
+import { IconWithCount } from "@toraline.tech/ui";
+
+<a href="/cart" className="flex items-center gap-3">
+  <IconWithCount icon={ShoppingCart} count={3} behind="page" />
+  <span aria-hidden="true">Cart</span>
+  <span className="sr-only">Cart, 3 items</span>
+</a>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `icon` | A component, required | The icon: a component that draws an `<svg>` with the color of the text, for example an icon of `lucide-react` |
+| `count` | A number, required | The number at the corner of the icon. With `0`, only the icon shows |
+| `behind` | `"surface"` (default), `"page"`, `"inverse"` | What is behind the icon: the ring around the number has this color. `surface`: a card or a bar. `page`: the page. `inverse`: a dark pill |
+
+- The icon is 24 pixels. The number is a pill 16 pixels high and at least 16 pixels wide, in the accent color, with a ring of 2 pixels. It starts 4 pixels above the icon and ends 7 pixels after it. A longer number grows to the left, over the icon.
+- The number takes no space in the layout. Leave 12 pixels between the icon and the text next to it (`gap-3`).
+- Screen reader: it is decoration, with `aria-hidden="true"`. The app writes the count in the name of the link, as in the example: "Cart, 3 items" in one hidden text, and the visible word with `aria-hidden="true"`.
+- The library does not format or limit the number: `count={128}` shows `128`.
+- Main native element: the outermost `<span>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot="count"` and `data-slot="digits"`.
+- The list `iconWithCountBackgrounds` and the types `IconWithCountProps` and `IconWithCountBackground` are exported. It has no `"use client"`.
+
+### `ItemTag`
+
+A small label that says one thing about an item, for example its price, or "Main" on a photo. Its right end is pointed, as a paper label.
+
+```tsx
+import { ItemTag } from "@toraline.tech/ui";
+
+<ItemTag variant="accent">Made to order</ItemTag>
+
+<div className="relative">
+  <img src={photo} alt="A plant in a clay pot" />
+  <ItemTag className="absolute bottom-2 left-0">Main</ItemTag>
+</div>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `children` | Text or elements. Required | The text of the label |
+| `variant` | `"surface"` (default), `"accent"`, `"primary"` | The colors: `bg-surface`, `bg-accent-subtle`, or `bg-primary` with the text `text-inverse` |
+| `pointed` | `true` (default), `false` | `false`: the right end is straight |
+
+- It is 32 pixels high, with the text of 14 pixels on one line. A text that does not fit is cut with "...", and the point stays.
+- It has no position of its own: the app places it. With `variant="surface"` it is for a photo or a colored background: on a card it has the color of the card.
+- It is only text, not a button or a link. For the state of an item use `StatusBadge`, and for a tag with a color of its own use `TagBadge`.
+- Main native element: the `<span>`. `className`, every other prop and `ref` go to it. It has `data-slot="item-tag"`, and the text has `data-slot="text"`.
+- The list `itemTagVariants` and the types `ItemTagProps` and `ItemTagVariant` are exported. It has no `"use client"`.
 
 ### `Panel`
 
@@ -2695,7 +2834,7 @@ const items = [
 
 | Prop | Values | Meaning |
 |---|---|---|
-| `items` | A list of `BottomNavItem` (`label`, `href`, `icon`, `exact`) | The 3 to 5 items, in their order. `href` is unique in the menu: it is also the key of the item for React. `exact: true` makes an item current only on its own route |
+| `items` | A list of `BottomNavItem` (`label`, `href`, `icon`, `exact`, `count`, `countLabel`) | The 3 to 5 items, in their order. `href` is unique in the menu: it is also the key of the item for React. `exact: true` makes an item current only on its own route. `count` is a number at the corner of the icon, and `countLabel` is what it means, with the number in it ("3 items") |
 | `currentPath` | Text | The path of the page the person is on, for example the result of `usePathname()`. The item of that route is current, and also the item of a route above it (`/library` on `/library/shelf/3`), as in TabNav |
 | `aria-label` | Text | The name of the `<nav>` for a screen reader, for example "Main menu". Required |
 | `linkComponent` | A component | Renders each link. It receives `href`, `className`, `aria-current`, `data-slot` and `children`. When missing: `"a"` |
@@ -2703,6 +2842,7 @@ const items = [
 - The bar is fixed at the bottom of the window, 56 pixels high, with the safe area of the phone (`env(safe-area-inset-bottom)`) under it, on the surface color with a line at the top. Each item is at least 44 by 44 pixels.
 - The current item has `aria-current="page"` and a dark pill (`bg-inverse`, `text-inverse`) with the icon and the name; a name longer than 120 pixels ends with three dots. The other items show only the icon, in `text-icon` (stronger under the pointer); their name is hidden on the screen and read by a screen reader.
 - Keyboard: Tab goes through the links; Enter follows one. The component does not move the focus.
+- An item with `count` shows the number at the corner of its icon, as [`IconWithCount`](#iconwithcount), also when it is the current item (the pill then has 12 pixels between the icon and the name). `countLabel` is required with `count`. It is not shown: a screen reader says it after the name ("Cart, 3 items"). With `count: 0` no number shows, and the name is `label` alone.
 - There is no button item: every item is a link. A page that opens a menu does it from the top bar.
 - Main native element: the `<nav>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `list`, `item`, `pill`, `icon`, `label`.
 - The types `BottomNavProps` and `BottomNavItem` are exported. The names of the props are the ones of TabNav and Sidebar: `currentPath`, `aria-label`. It has no `"use client"`.
@@ -2961,6 +3101,40 @@ import { ActionBar, Button } from "@toraline.tech/ui";
 - The page leaves room under its content for the bar, so the last item is never hidden. Inside the slot `bottomBar` of [`AppShell`](#appshell), AppShell does it and keeps the bar in the width of the content column on a desktop. Outside AppShell, the bar is as wide as the window, and the page adds the space itself.
 - Main native element: a `<div>` with `role="group"`. `className`, every other prop and `ref` go to it.
 - The type `ActionBarProps` is exported. It has no `"use client"`.
+
+### `PhotoPicker`
+
+A list of small photos. The person chooses one, and the app shows it large. The main photo is of the app.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { PhotoPicker } from "@toraline.tech/ui";
+
+const photos = [
+  { id: "whole", src: "/whole-small.jpg", label: "The whole plant" },
+  { id: "leaf", src: "/leaf-small.jpg", label: "A leaf" },
+];
+
+const [selectedId, setSelectedId] = useState("whole");
+
+<PhotoPicker aria-label="Photos of the plant" photos={photos} selectedId={selectedId} onSelect={setSelectedId} />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `aria-label` | Text. Required | The name of the list for a screen reader |
+| `photos` | A list of `{ id, src, label }`. Required | `id`: a name no other photo of the list has. `src`: the address of the picture, a small version is enough. `label`: what the photo shows, for a screen reader |
+| `selectedId` | Text. Required | The `id` of the chosen photo |
+| `onSelect` | `(id) => void`. Required | Called with the `id` of the photo the person chooses |
+| `orientation` | `"row"` (default), `"column"`, `"responsive"` | `"row"`: side by side, 60 by 68 pixels. `"column"`: one under the other, 88 by 104 pixels. `"responsive"`: a row, and a column from 768 pixels |
+
+- The chosen photo has a border `border-brand`. The other ones have a border with the color `--bg-surface` in a row, and no border in a column.
+- Each photo is a radio button, because only one can be chosen: Tab goes to the chosen one, and the arrow keys choose the next or the previous one.
+- When the photos do not fit, the list scrolls and the page does not. The list scrolls to the chosen photo by itself. A column needs a height from the app to scroll, for example `className="max-h-96"`.
+- Main native element: the outermost `<div>`, with `role="radiogroup"`. `className`, every other prop and `ref` go to it. The inner parts have the attribute `data-slot` with the values `photo`, `picture` and `input`.
+- The list `photoPickerOrientations` and the types `PhotoPickerProps`, `PhotoPickerPhoto` and `PhotoPickerOrientation` are exported. It has `"use client"`.
 
 ### `TagBadge`
 

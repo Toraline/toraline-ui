@@ -128,6 +128,10 @@ test.each([lightTheme, darkTheme])(
       ["text-strong", "bg-primary-subtle"],
       // OPS-15: the OfflineBanner.
       ["text-warning", "bg-warning"],
+      // OPS-70: the number of IconWithCount. Its background is the accent color of texts.
+      ["text-inverse", "text-accent"],
+      // OPS-78: the accent variant of ItemTag.
+      ["text-primary", "bg-accent-subtle"],
     ];
     for (const [foreground, background] of pairs) {
       expect(
@@ -152,6 +156,8 @@ test.each([lightTheme, darkTheme])(
       ["bg-primary", "bg-surface"],
       ["border-brand", "bg-page"],
       ["border-brand", "bg-surface"],
+      // OPS-74: the border and the circle of a selected RadioCard.
+      ["border-brand", "bg-subtle"],
       // The thumb of a switch that is off.
       ["icon-default", "bg-surface"],
       // The icon of an icon button: ghost, secondary and soft, at rest and with the pointer over it.

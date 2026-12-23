@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BookOpen, House, List, NotebookPen, Users } from "lucide-react";
+import { BookOpen, House, List, NotebookPen, ShoppingCart, Users } from "lucide-react";
 import { useState } from "react";
 import type { ComponentProps } from "react";
 import { expect, userEvent, within } from "storybook/test";
@@ -21,6 +21,21 @@ const items: BottomNavItem[] = [
   { label: "Friends", href: "/friends", icon: Users },
 ];
 
+/** A shop: the item "Cart" with a number at the corner of its icon. */
+function shopItems(count: number): BottomNavItem[] {
+  return [
+    { label: "Home", href: "/", icon: House },
+    { label: "Lists", href: "/lists", icon: List },
+    {
+      label: "Cart",
+      href: "/cart",
+      icon: ShoppingCart,
+      count,
+      countLabel: count === 1 ? "1 item" : `${count} items`,
+    },
+  ];
+}
+
 const meta = {
   title: "Components/BottomNav",
   component: BottomNav,
@@ -34,12 +49,16 @@ const meta = {
     linkComponent: { control: false },
   },
   decorators: [
-    (Story) => (
-      <div className="relative h-48 max-w-sm [transform:translateZ(0)] overflow-hidden rounded-lg border border-default bg-page">
-        <p className="p-4 text-sm/5 text-secondary">The content of a page.</p>
+    // A story with its own boxes has the parameter "phoneBox: false".
+    (Story, { parameters }) =>
+      parameters.phoneBox === false ? (
         <Story />
-      </div>
-    ),
+      ) : (
+        <div className="relative h-48 max-w-sm [transform:translateZ(0)] overflow-hidden rounded-lg border border-default bg-page">
+          <p className="p-4 text-sm/5 text-secondary">The content of a page.</p>
+          <Story />
+        </div>
+      ),
   ],
 } satisfies Meta<typeof BottomNav>;
 
@@ -72,6 +91,49 @@ export const LongName: Story = {
   args: {
     items: [items[0]!, { ...items[1]!, label: "Library and wish lists" }, items[4]!],
     currentPath: "/library",
+  },
+};
+
+/** The number at the corner of an icon. A screen reader says "Cart, 3 items". */
+export const WithCount: Story = {
+  args: { items: shopItems(3) },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("link", { name: "Cart, 3 items" })).toBeVisible();
+  },
+};
+
+/** The item with the number is the current one: the ring around the number has the color of the pill. */
+export const WithCountOnTheCurrentPage: Story = {
+  args: { items: shopItems(3), currentPath: "/cart" },
+  play: async ({ canvasElement }) => {
+    const cart = within(canvasElement).getByRole("link", { name: "Cart, 3 items" });
+    await expect(cart).toHaveAttribute("aria-current", "page");
+  },
+};
+
+/** On a screen of 320 pixels, with 0 (no number), 1, 12 and 128: the items stay in the same place. */
+export const Counts: Story = {
+  parameters: { layout: "fullscreen", phoneBox: false },
+  render: (args) => (
+    <div className="flex flex-col gap-4 bg-page">
+      {[0, 1, 12, 128].map((count) => (
+        <div key={count} className="relative h-14 w-80 [transform:translateZ(0)]">
+          <BottomNav {...args} items={shopItems(count)} aria-label={`Main menu, ${count}`} />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const carts = within(canvasElement).getAllByRole("link", { name: /^Cart/ });
+    const lefts = carts.map(
+      (cart) => cart.getBoundingClientRect().left - cart.closest("nav")!.getBoundingClientRect().left,
+    );
+    await expect(new Set(lefts).size).toBe(1);
+    for (const cart of carts) {
+      const number = cart.querySelector('[data-slot="count"]');
+      const navRight = cart.closest("nav")!.getBoundingClientRect().right;
+      if (number) await expect(number.getBoundingClientRect().right).toBeLessThan(navRight);
+    }
   },
 };
 
