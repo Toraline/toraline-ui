@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { BookOpen, House, List, NotebookPen, ShoppingCart, Users } from "lucide-react";
+import { BookOpen, House, List, LogOut, NotebookPen, ShoppingCart, Users } from "lucide-react";
 import { useState } from "react";
 import type { ComponentProps } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { BottomNav } from "@toraline.tech/ui";
 import type { BottomNavItem } from "@toraline.tech/ui";
 
@@ -91,6 +91,20 @@ export const LongName: Story = {
   args: {
     items: [items[0]!, { ...items[1]!, label: "Library and wish lists" }, items[4]!],
     currentPath: "/library",
+  },
+};
+
+const logOut = fn();
+
+/** The last item has "onClick" in the place of "href": it is a button, and it is never the current item. */
+export const WithAButton: Story = {
+  args: { items: [...items.slice(0, 3), { label: "Log out", icon: LogOut, onClick: logOut }] },
+  play: async ({ canvasElement }) => {
+    logOut.mockClear();
+    const button = within(canvasElement).getByRole("button", { name: "Log out" });
+    await userEvent.click(button);
+    await expect(logOut).toHaveBeenCalledOnce();
+    await expect(button).not.toHaveAttribute("aria-current");
   },
 };
 

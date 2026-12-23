@@ -12,6 +12,7 @@ The date of a version is the date in the local time of the person who started th
 
 - PhotoTile: one photo in a grid of photos, with a place for a label, a place for buttons, an optional press on the photo, and the states sending, failed and no photo (OPS-73).
 - AddPhotoTile: the tile that adds a photo, which opens the camera or the files of the device and gives the files to the app, one or more than one at a time (OPS-73).
+- BottomNav: an item can have `onClick` in the place of `href`. It is then a button, for example to log out, and it is never the current item. Without it nothing changes (OPS-81).
 
 ## 0.4.1 (2026-12-22)
 
