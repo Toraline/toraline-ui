@@ -11,6 +11,7 @@ The date of a version is the date in the local time of the person who started th
 ### New
 
 - Steps: the steps of a task side by side, with a line and a name for each one, which shows the open step and the ones before it (OPS-83).
+- ProgressBar: with the prop `segmented` the bar has one part for each unit of `max`, for example 4 of 5 places, and the text shows the two numbers ("4/5"). Without it nothing changes (OPS-84).
 
 ## 0.4.2 (2026-12-23)
 

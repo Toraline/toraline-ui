@@ -1035,6 +1035,7 @@ import { ProgressBar, ProgressRing } from "@toraline.tech/ui";
 
 <ProgressBar label="Hours of the month" value={30} max={40} valueText="30 of 40 h" />
 <ProgressBar label="Goal" value={82} tone="success" hideLabel />
+<ProgressBar label="Places" value={4} max={5} segmented />
 
 <ProgressRing label="Ideal stock" value={1} max={4} tone="warning" />
 <ProgressRing label="Ideal stock" value={1} max={4} size="sm" />
@@ -1048,14 +1049,17 @@ import { ProgressBar, ProgressRing } from "@toraline.tech/ui";
 | `tone` | Os dois | `"brand"` (padrão), `"success"`, `"warning"`, `"danger"` | A cor da parte preenchida. `brand`: uma medida simples. `success`: bom. `warning`: precisa de atenção. `danger`: ruim |
 | `valueText` | `ProgressBar` | Texto. Padrão: a porcentagem, `"75%"` | O texto do valor, mostrado à direita do label e lido por um leitor de tela |
 | `hideLabel` | `ProgressBar` | `true`, `false` (padrão) | `true` mostra só a barra. Um leitor de tela ainda diz o label e o valor |
+| `segmented` | `ProgressBar` | `true`, `false` (padrão) | `true`: a barra tem uma parte para cada unidade de `max`, e o texto são os dois números (`"4/5"`) quando falta `valueText` |
 | `size` | `ProgressRing` | `"md"` (padrão), `"sm"` | `md`: 64 pixels, com a porcentagem no meio. `sm`: 40 pixels, sem texto, para uma linha de uma lista ou de uma tabela |
 
 - Leitor de tela: o trilho da ProgressBar e o elemento mais externo do ProgressRing têm `role="progressbar"`, `aria-label` (o label), `aria-valuemin="0"`, `aria-valuemax`, `aria-valuenow` (o valor, mantido entre 0 e `max`) e `aria-valuetext` (a porcentagem, ou `valueText`). Um leitor de tela diz, por exemplo, "Hours of the month, 75%". O desenho do anel e a porcentagem no meio dele têm `aria-hidden="true"`.
 - A porcentagem é um número inteiro: `value / max`, arredondado. Um `max` de 0 ou menos mostra 0%.
 - A barra tem 8 pixels de altura e a largura do seu contêiner. O app escreve `label` e `valueText`, no seu próprio idioma.
+- Com `segmented` as partes têm 10 pixels de altura, todas com a mesma largura: 4 pixels entre elas até 12 unidades, e 2 pixels até 30. Com mais unidades, ou quando `max` não é um número inteiro, a barra é uma linha só nas mesmas cores. Uma parte fica preenchida quando a sua unidade está completa. No tom `brand` uma parte preenchida tem a cor da ação principal, e uma vazia a cor da borda padrão.
+- Com `segmented` um `value` acima de `max` preenche todas as partes, e o texto mostra o número real (`"6/5"`). `aria-valuenow` fica em `max`.
 - A parte preenchida não se move sozinha: não há animação. Nenhum dos dois componentes mostra "carregando sem fim conhecido".
 - Contraste: no tema claro a parte preenchida dos tons `success` e `warning` tem um contraste abaixo de 3 sobre o trilho e sobre um card (os valores estão em [`docs/decisions.md`](../../docs/decisions.md)). O valor está sempre lá como texto para um leitor de tela; para uma pessoa que enxerga, use esses tons com o label mostrado, ou o anel `md`.
-- `ProgressBar`: o elemento mais externo é um `<div>` que contém a linha do label e o trilho. `className`, todas as outras props e `ref` vão para ele. Ele tem `data-tone`; as partes internas têm `data-slot`: `header`, `label`, `value`, `track`, `fill`.
+- `ProgressBar`: o elemento mais externo é um `<div>` que contém a linha do label e o trilho. `className`, todas as outras props e `ref` vão para ele. Ele tem `data-tone`; as partes internas têm `data-slot`: `header`, `label`, `value`, `track`, `fill`, e com `segmented` uma `part` para cada unidade, com `data-filled`.
 - `ProgressRing`: o elemento mais externo é o `<div role="progressbar">`. `className`, todas as outras props e `ref` vão para ele. Ele tem `data-size` e `data-tone`; as partes internas têm `data-slot`: `drawing`, `track`, `fill`, `percent`.
 - As listas `progressTones` e `progressRingSizes` e os tipos `ProgressBarProps`, `ProgressRingProps`, `ProgressTone` e `ProgressRingSize` são exportados. Nenhum dos dois tem `"use client"`.
 
