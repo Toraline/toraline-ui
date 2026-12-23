@@ -495,6 +495,29 @@ import { SplitButton } from "@toraline.tech/ui";
 - A lista `splitButtonMenuPlacements` e os tipos `SplitButtonProps`, `SplitButtonItem` e `SplitButtonMenuPlacement` são exportados.
 - É um Client Component, porque guarda estado. As ações são funções, e por isso o arquivo do app que usa o componente também é um Client Component.
 
+### `Steps`
+
+As etapas de uma tarefa que tem algumas páginas: as anteriores, a que está aberta e as próximas. É só para ler.
+
+```tsx
+import { Steps } from "@toraline.tech/ui";
+
+<Steps labels={["Cart", "Address", "Payment", "Review"]} currentStep={2} aria-label="Steps of the order" />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `labels` | Uma lista de textos | Os nomes das etapas, na ordem. Feito para 2 a 5 nomes curtos |
+| `currentStep` | Um número | O número da etapa aberta. A primeira etapa é 1. Um a mais que a última etapa mostra todas como feitas |
+| `aria-label` | Texto | O nome da lista para um leitor de tela. Obrigatório |
+
+- Cada etapa tem uma linha de 4 pixels com pontas redondas, e o nome 8 pixels abaixo dela. A linha tem a cor primária na etapa aberta e nas anteriores, e a cor da borda padrão nas próximas. O nome da etapa aberta é seminegrito.
+- As colunas têm a mesma largura, com 8 pixels entre elas. Quando uma palavra não cabe, a coluna dela fica mais larga e as outras mais estreitas. Nenhuma palavra é cortada.
+- Nenhuma etapa é um link ou um botão, e nada recebe o foco. O app tem os seus próprios botões para voltar e avançar.
+- Leitor de tela: uma lista ordenada com o seu nome. A etapa aberta tem `aria-current="step"`.
+- Elemento nativo principal: o `<ol>`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `step`, `line`.
+- O tipo `StepsProps` é exportado. Ele não tem `"use client"`.
+
 ## Estilizar por cima
 
 Todo componente aceita `className`. As classes vão no elemento mais externo do componente, depois das classes da biblioteca.
