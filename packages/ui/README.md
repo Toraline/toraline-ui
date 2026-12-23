@@ -2834,16 +2834,16 @@ const items = [
 
 | Prop | Values | Meaning |
 |---|---|---|
-| `items` | A list of `BottomNavItem` (`label`, `href`, `icon`, `exact`, `count`, `countLabel`) | The 3 to 5 items, in their order. `href` is unique in the menu: it is also the key of the item for React. `exact: true` makes an item current only on its own route. `count` is a number at the corner of the icon, and `countLabel` is what it means, with the number in it ("3 items") |
+| `items` | A list of `BottomNavItem` (`label`, `icon`, `href` or `onClick`, `exact`, `count`, `countLabel`) | The 3 to 5 items, in their order. An item with `href` is a link, and one with `onClick` is a button. `href` is unique in the menu: it is also the key of the item for React. `exact: true` makes an item current only on its own route. `count` is a number at the corner of the icon, and `countLabel` is what it means, with the number in it ("3 items") |
 | `currentPath` | Text | The path of the page the person is on, for example the result of `usePathname()`. The item of that route is current, and also the item of a route above it (`/library` on `/library/shelf/3`), as in TabNav |
 | `aria-label` | Text | The name of the `<nav>` for a screen reader, for example "Main menu". Required |
 | `linkComponent` | A component | Renders each link. It receives `href`, `className`, `aria-current`, `data-slot` and `children`. When missing: `"a"` |
 
 - The bar is fixed at the bottom of the window, 56 pixels high, with the safe area of the phone (`env(safe-area-inset-bottom)`) under it, on the surface color with a line at the top. Each item is at least 44 by 44 pixels.
 - The current item has `aria-current="page"` and a dark pill (`bg-inverse`, `text-inverse`) with the icon and the name; a name longer than 120 pixels ends with three dots. The other items show only the icon, in `text-icon` (stronger under the pointer); their name is hidden on the screen and read by a screen reader.
-- Keyboard: Tab goes through the links; Enter follows one. The component does not move the focus.
+- Keyboard: Tab goes through the items; Enter follows a link; Enter and Space press a button. The component does not move the focus.
 - An item with `count` shows the number at the corner of its icon, as [`IconWithCount`](#iconwithcount), also when it is the current item (the pill then has 12 pixels between the icon and the name). `countLabel` is required with `count`. It is not shown: a screen reader says it after the name ("Cart, 3 items"). With `count: 0` no number shows, and the name is `label` alone.
-- There is no button item: every item is a link. A page that opens a menu does it from the top bar.
+- An item that does something, for example log out, has `onClick` in the place of `href`: `{ label: "Log out", onClick: logOut, icon: LogOut }`. It is a `<button>`, and it is never the current item. TypeScript refuses an item with both or with neither. The `label` of a button is unique among the buttons of the menu.
 - Main native element: the `<nav>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `list`, `item`, `pill`, `icon`, `label`.
 - The types `BottomNavProps` and `BottomNavItem` are exported. The names of the props are the ones of TabNav and Sidebar: `currentPath`, `aria-label`. It has no `"use client"`.
 
@@ -3135,6 +3135,73 @@ const [selectedId, setSelectedId] = useState("whole");
 - When the photos do not fit, the list scrolls and the page does not. The list scrolls to the chosen photo by itself. A column needs a height from the app to scroll, for example `className="max-h-96"`.
 - Main native element: the outermost `<div>`, with `role="radiogroup"`. `className`, every other prop and `ref` go to it. The inner parts have the attribute `data-slot` with the values `photo`, `picture` and `input`.
 - The list `photoPickerOrientations` and the types `PhotoPickerProps`, `PhotoPickerPhoto` and `PhotoPickerOrientation` are exported. It has `"use client"`.
+
+### `PhotoTile`
+
+One photo in a grid of photos, with a place for a label and a place for buttons. The photo can be a link, a button, or only a picture.
+
+```tsx
+import { IconButton, ItemTag, PhotoTile } from "@toraline.tech/ui";
+
+<PhotoTile
+  src="/plant.jpg"
+  alt="The whole plant"
+  tag={<ItemTag>Main</ItemTag>}
+  actions={
+    <IconButton
+      icon={MoreIcon}
+      variant="secondary"
+      aria-label="Actions of the photo"
+      className="size-9 rounded-full border-transparent"
+    />
+  }
+/>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `src` | Text | The address of the picture. When missing, the tile shows `emptyIcon` |
+| `alt` | Text. Required | What the photo shows, or "No photo" without a picture. It is also the name of the link or the button |
+| `size` | `"md"` (default), `"sm"` | `"md"`: fills the width of its column, 5 wide to 6 high. `"sm"`: 64 by 72 pixels, with room for the photo and its state only |
+| `tag` | Any element | What is at the bottom left corner, for example an `ItemTag` |
+| `actions` | Any element | What is at the top right corner, for example an `IconButton` that opens an `ActionMenu` |
+| `status` | `"ready"` (default), `"sending"`, `"failed"` | What happens to the photo. The photo is quieter, and a small box says the state |
+| `statusText` | Text. Required with `"sending"` and `"failed"` | The text of the state, for example "Sending". In the size `"sm"` only a screen reader reads it |
+| `emptyIcon` | An icon component | The icon of a tile without a photo. It is decoration |
+| `href` | Text | The address the photo goes to. With it, the photo is a link |
+| `onClick` | Function | Called on a press of the photo. With it and no `href`, the photo is a button |
+| `linkComponent` | A component. `"a"` when missing | Renders the link. A Next.js app gives the `Link` of `next/link` |
+
+- The label and the buttons are next to the link or the button, not inside it: a press on an action does not press the photo.
+- The tile does not announce a change of `status`. An app that wants a screen reader to say it at once shows a message, for example `StateMessage`.
+- Main native element: the outermost `<div>`. `className`, every other prop and `ref` go to it. It has `data-size` and `data-status`; the inner parts have `data-slot` with the values `main`, `picture`, `empty`, `status`, `spinner`, `error-icon`, `tag` and `actions`.
+- The lists `photoTileSizes` and `photoTileStatuses` and the types `PhotoTileProps`, `PhotoTileSize` and `PhotoTileStatus` are exported. It has no `"use client"`.
+
+### `AddPhotoTile`
+
+The tile that adds a photo, with the size of a `PhotoTile`. A press opens the camera or the files of the device.
+
+```tsx
+"use client";
+
+import { AddPhotoTile } from "@toraline.tech/ui";
+
+<AddPhotoTile label="Add photos" icon={CameraIcon} multiple onAddPhotos={(files) => sendPhotos(files)} />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `label` | Text or elements. Required | The text of the tile, and its name for a screen reader |
+| `icon` | An icon component. Required | The icon above the text, for example a camera. It is decoration |
+| `onAddPhotos` | `(files: File[]) => void`. Required | Called with the files the person chose. The app checks their size and type, and sends them |
+| `loading` | `true`, `false` (default) | `true`: a turning circle takes the place of the icon, and a press does nothing. The tile keeps the keyboard focus |
+| `multiple` | The HTML attribute | The person can choose more than one photo at a time |
+| `accept` | The HTML attribute. `"image/*"` when missing | The kinds of file the person can choose |
+| `disabled` | The HTML attribute | For example when the item has all its photos |
+
+- It is a real `<input type="file">`. After each choice it is empty again, so the same file can be chosen twice. The files are only in `onAddPhotos`: a form that is sent does not have them.
+- Main native element: the `<input>`. `className` goes to the outermost element, the `<label>`. Every other prop and `ref` go to the `<input>`. The inner parts have `data-slot` with the values `input`, `label` and `spinner`.
+- The type `AddPhotoTileProps` is exported. It has `"use client"`.
 
 ### `TagBadge`
 

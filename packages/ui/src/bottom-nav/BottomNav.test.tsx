@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import type { ComponentProps } from "react";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { BottomNav } from "./index";
 import type { BottomNavItem } from "./index";
 
@@ -154,5 +155,46 @@ describe("BottomNav", () => {
     const html = renderToString(<BottomNav items={items} aria-label="Main menu" currentPath="/" />);
     expect(html).toContain('aria-label="Main menu"');
     expect(html).toContain('aria-current="page"');
+  });
+
+  describe("an item with onClick", () => {
+    test("is a button between the links, and a press, Enter and Space call the function", async () => {
+      const user = userEvent.setup();
+      const onLogOut = vi.fn();
+      const menu: BottomNavItem[] = [items[0]!, { label: "Log out", onClick: onLogOut, icon: HomeIcon }, items[1]!];
+      render(<BottomNav items={menu} aria-label="Main menu" currentPath="/" linkComponent={AppLink} />);
+      const button = screen.getByRole("button", { name: "Log out" });
+      expect(button.getAttribute("type")).toBe("button");
+      expect(button.hasAttribute("data-app-link")).toBe(false);
+      expect(screen.getAllByRole("listitem")[1]?.contains(button)).toBe(true);
+      await user.click(button);
+      await user.keyboard("{Enter}");
+      await user.keyboard(" ");
+      expect(onLogOut).toHaveBeenCalledTimes(3);
+    });
+
+    test.each([undefined, "/", "", "undefined"])("is never current, with currentPath %s", (currentPath) => {
+      const menu: BottomNavItem[] = [{ label: "Log out", onClick: () => {}, icon: HomeIcon }];
+      render(<BottomNav items={menu} aria-label="Main menu" currentPath={currentPath} />);
+      const button = screen.getByRole("button", { name: "Log out" });
+      expect(button.hasAttribute("aria-current")).toBe(false);
+      expect(button.querySelector('[data-slot="pill"]')).toBeNull();
+    });
+
+    test("can have a count", () => {
+      const menu: BottomNavItem[] = [
+        { label: "Send", onClick: () => {}, icon: HomeIcon, count: 3, countLabel: "3 messages" },
+      ];
+      render(<BottomNav items={menu} aria-label="Main menu" />);
+      expect(screen.getByRole("button", { name: "Send, 3 messages" })).toBeTruthy();
+    });
+
+    test("needs href or onClick, and never both", () => {
+      // @ts-expect-error: an item needs one of the two.
+      const neither: BottomNavItem = { label: "Log out", icon: HomeIcon };
+      // @ts-expect-error: an item cannot have the two.
+      const both: BottomNavItem = { label: "Log out", icon: HomeIcon, href: "/", onClick: () => {} };
+      expect([neither.label, both.label]).toEqual(["Log out", "Log out"]);
+    });
   });
 });
