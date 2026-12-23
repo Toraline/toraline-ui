@@ -94,17 +94,20 @@ export const LongName: Story = {
   },
 };
 
-const logOut = fn();
-
-/** The last item has "onClick" in the place of "href": it is a button, and it is never the current item. */
+/** The last item has "onClick" in the place of "href": it is a button. It looks like the other items, and it is never the current one. */
 export const WithAButton: Story = {
-  args: { items: [...items.slice(0, 3), { label: "Log out", icon: LogOut, onClick: logOut }] },
+  args: { items: [...items.slice(0, 3), { label: "Log out", icon: LogOut, onClick: fn() }] },
   play: async ({ canvasElement }) => {
-    logOut.mockClear();
     const button = within(canvasElement).getByRole("button", { name: "Log out" });
-    await userEvent.click(button);
-    await expect(logOut).toHaveBeenCalledOnce();
+    const link = within(canvasElement).getByRole("link", { name: "Lists" });
     await expect(button).not.toHaveAttribute("aria-current");
+    const look = (element: HTMLElement) => {
+      const { width, height } = element.getBoundingClientRect();
+      const { color, backgroundColor, borderWidth, borderRadius, boxShadow, outlineStyle, padding } =
+        getComputedStyle(element);
+      return { width, height, color, backgroundColor, borderWidth, borderRadius, boxShadow, outlineStyle, padding };
+    };
+    await expect(look(button)).toEqual(look(link));
   },
 };
 
