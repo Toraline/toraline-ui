@@ -12,6 +12,13 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-23 - An item of the bottom menu can be a button: BottomNav (OPS-81)
+- Decision: an item has `href` or `onClick`. With `onClick` it is a `<button>`, and it is never the current item. This replaces the rule that every item of `BottomNav` is a link.
+- Decision: TypeScript refuses an item with both. `BottomNavItem` is now one of two shapes, so code that reads `href` from an item gets `string | undefined`.
+- Why: an app with few pages has its action "Log out" on the bottom menu. A link that opens no page is wrong for the keyboard and for a screen reader.
+- Alternatives: a slot at the end of the menu (the app would write the classes of an item again); a link with `onClick` (above).
+- Decided by: Juliana, 2026-12-23 (the action is on the bottom menu); the name of the prop, agent, to be confirmed in review.
+
 ## 2026-12-23 - The photos of an item: PhotoTile and AddPhotoTile (OPS-73)
 - Decision: two components. One shows a photo, and the other is an `<input type="file">`. They share only the shape, so they line up in a grid.
 - Decision: the label and the buttons are places the app fills (`tag`, `actions`), with `ItemTag` and `IconButton`. They are next to the link or the button of the photo, because a button cannot be inside another one.

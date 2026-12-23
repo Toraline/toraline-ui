@@ -2834,16 +2834,16 @@ const items = [
 
 | Prop | Valores | Significado |
 |---|---|---|
-| `items` | Uma lista de `BottomNavItem` (`label`, `href`, `icon`, `exact`, `count`, `countLabel`) | Os 3 a 5 itens, na ordem deles. `href` é único no menu: ele também é a chave do item para o React. `exact: true` faz um item ser o atual só na sua própria rota. `count` é um número no canto do ícone, e `countLabel` é o que ele significa, com o número dentro ("3 itens") |
+| `items` | Uma lista de `BottomNavItem` (`label`, `icon`, `href` ou `onClick`, `exact`, `count`, `countLabel`) | Os 3 a 5 itens, na ordem deles. Um item com `href` é um link, e um com `onClick` é um botão. `href` é único no menu: ele também é a chave do item para o React. `exact: true` faz um item ser o atual só na sua própria rota. `count` é um número no canto do ícone, e `countLabel` é o que ele significa, com o número dentro ("3 itens") |
 | `currentPath` | Texto | O caminho da página em que a pessoa está, por exemplo o resultado de `usePathname()`. O item dessa rota é o atual, e também o item de uma rota acima dela (`/library` em `/library/shelf/3`), como no TabNav |
 | `aria-label` | Texto | O nome do `<nav>` para um leitor de tela, por exemplo "Menu principal". Obrigatório |
 | `linkComponent` | Um componente | Renderiza cada link. Ele recebe `href`, `className`, `aria-current`, `data-slot` e `children`. Quando falta: `"a"` |
 
 - A barra fica fixa na parte de baixo da janela, com 56 pixels de altura, com a área segura do celular (`env(safe-area-inset-bottom)`) embaixo dela, na cor da superfície com uma linha em cima. Cada item tem pelo menos 44 por 44 pixels.
 - O item atual tem `aria-current="page"` e uma pílula escura (`bg-inverse`, `text-inverse`) com o ícone e o nome; um nome com mais de 120 pixels termina com três pontos. Os outros itens mostram só o ícone, em `text-icon` (mais forte sob o ponteiro); o nome deles fica escondido na tela e é lido por um leitor de tela.
-- Teclado: Tab passa pelos links; Enter segue um deles. O componente não move o foco.
+- Teclado: Tab passa pelos itens; Enter segue um link; Enter e Espaço pressionam um botão. O componente não move o foco.
 - Um item com `count` mostra o número no canto do seu ícone, como o [`IconWithCount`](#iconwithcount), também quando ele é o item atual (a pílula então tem 12 pixels entre o ícone e o nome). `countLabel` é obrigatório com `count`. Ele não é mostrado: um leitor de tela o lê depois do nome ("Carrinho, 3 itens"). Com `count: 0` nenhum número aparece, e o nome é só `label`.
-- Não há item botão: cada item é um link. Uma página que abre um menu faz isso pela barra de cima.
+- Um item que faz alguma coisa, por exemplo sair, tem `onClick` no lugar de `href`: `{ label: "Log out", onClick: logOut, icon: LogOut }`. Ele é um `<button>`, e nunca é o item atual. O TypeScript recusa um item com os dois ou sem nenhum. O `label` de um botão é único entre os botões do menu.
 - Elemento nativo principal: o `<nav>`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `list`, `item`, `pill`, `icon`, `label`.
 - Os tipos `BottomNavProps` e `BottomNavItem` são exportados. Os nomes das props são os do TabNav e do Sidebar: `currentPath`, `aria-label`. Ele não tem `"use client"`.
 

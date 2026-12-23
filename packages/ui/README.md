@@ -2834,16 +2834,16 @@ const items = [
 
 | Prop | Values | Meaning |
 |---|---|---|
-| `items` | A list of `BottomNavItem` (`label`, `href`, `icon`, `exact`, `count`, `countLabel`) | The 3 to 5 items, in their order. `href` is unique in the menu: it is also the key of the item for React. `exact: true` makes an item current only on its own route. `count` is a number at the corner of the icon, and `countLabel` is what it means, with the number in it ("3 items") |
+| `items` | A list of `BottomNavItem` (`label`, `icon`, `href` or `onClick`, `exact`, `count`, `countLabel`) | The 3 to 5 items, in their order. An item with `href` is a link, and one with `onClick` is a button. `href` is unique in the menu: it is also the key of the item for React. `exact: true` makes an item current only on its own route. `count` is a number at the corner of the icon, and `countLabel` is what it means, with the number in it ("3 items") |
 | `currentPath` | Text | The path of the page the person is on, for example the result of `usePathname()`. The item of that route is current, and also the item of a route above it (`/library` on `/library/shelf/3`), as in TabNav |
 | `aria-label` | Text | The name of the `<nav>` for a screen reader, for example "Main menu". Required |
 | `linkComponent` | A component | Renders each link. It receives `href`, `className`, `aria-current`, `data-slot` and `children`. When missing: `"a"` |
 
 - The bar is fixed at the bottom of the window, 56 pixels high, with the safe area of the phone (`env(safe-area-inset-bottom)`) under it, on the surface color with a line at the top. Each item is at least 44 by 44 pixels.
 - The current item has `aria-current="page"` and a dark pill (`bg-inverse`, `text-inverse`) with the icon and the name; a name longer than 120 pixels ends with three dots. The other items show only the icon, in `text-icon` (stronger under the pointer); their name is hidden on the screen and read by a screen reader.
-- Keyboard: Tab goes through the links; Enter follows one. The component does not move the focus.
+- Keyboard: Tab goes through the items; Enter follows a link; Enter and Space press a button. The component does not move the focus.
 - An item with `count` shows the number at the corner of its icon, as [`IconWithCount`](#iconwithcount), also when it is the current item (the pill then has 12 pixels between the icon and the name). `countLabel` is required with `count`. It is not shown: a screen reader says it after the name ("Cart, 3 items"). With `count: 0` no number shows, and the name is `label` alone.
-- There is no button item: every item is a link. A page that opens a menu does it from the top bar.
+- An item that does something, for example log out, has `onClick` in the place of `href`: `{ label: "Log out", onClick: logOut, icon: LogOut }`. It is a `<button>`, and it is never the current item. TypeScript refuses an item with both or with neither. The `label` of a button is unique among the buttons of the menu.
 - Main native element: the `<nav>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `list`, `item`, `pill`, `icon`, `label`.
 - The types `BottomNavProps` and `BottomNavItem` are exported. The names of the props are the ones of TabNav and Sidebar: `currentPath`, `aria-label`. It has no `"use client"`.
 

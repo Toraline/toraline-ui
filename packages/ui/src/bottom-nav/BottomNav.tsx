@@ -1,4 +1,4 @@
-import type { ComponentProps, ElementType } from "react";
+import type { ComponentProps, ElementType, MouseEventHandler } from "react";
 import { IconWithCount } from "../icon-with-count/IconWithCount.js";
 import { classNames } from "../shared/class-names.js";
 import { isCurrentRoute } from "../shared/current-route.js";
@@ -22,7 +22,7 @@ const rootClass = classNames(
 const listClass = "flex h-14 items-center justify-around px-2";
 
 /**
- * One link: at least 44 by 44 pixels, round. The icon follows the theme and
+ * One link or button: at least 44 by 44 pixels, round. The icon follows the theme and
  * is stronger under the pointer; a pressed item gets a light background.
  */
 const itemClass = classNames(
@@ -57,20 +57,36 @@ type BottomNavItemCount =
     }
   | { count?: undefined; countLabel?: undefined };
 
+/** An item opens a page or does something, never both. */
+type BottomNavItemTarget =
+  | {
+      /** The address of the page. The item is a link. Unique in the menu: it is also the key of the item for React. */
+      href: string;
+      /**
+       * true: the item is current only on its own page. When missing or false, it
+       * is also current on every page under it ("/library" is current on
+       * "/library/shelf/3"), as in TabNav.
+       */
+      exact?: boolean;
+      onClick?: undefined;
+    }
+  | {
+      /**
+       * What the item does, for example log out. The item is a button, and it
+       * is never the current one. Its "label" is the key of the item for React.
+       */
+      onClick: MouseEventHandler<HTMLButtonElement>;
+      href?: undefined;
+      exact?: undefined;
+    };
+
 export type BottomNavItem = {
-  /** The name of the page. Shown in the pill of the current item, and read by a screen reader for every item. */
+  /** The name of the page or of the action. Shown in the pill of the current item, and read by a screen reader for every item. */
   label: string;
-  /** The address of the page. Unique in the menu: it is also the key of the item for React. */
-  href: string;
-  /**
-   * true: the item is current only on its own page. When missing or false, it
-   * is also current on every page under it ("/library" is current on
-   * "/library/shelf/3"), as in TabNav.
-   */
-  exact?: boolean;
   /** The icon: a component that draws an <svg> with the color of the text. */
   icon: IconComponent;
-} & BottomNavItemCount;
+} & BottomNavItemTarget &
+  BottomNavItemCount;
 
 export type BottomNavProps = Omit<ComponentProps<"nav">, "children" | "aria-label"> & {
   /** The 3 to 5 items, in their order. */
@@ -92,7 +108,8 @@ export type BottomNavProps = Omit<ComponentProps<"nav">, "children" | "aria-labe
 };
 
 /**
- * The bottom menu of a phone: a <nav> with a list of 3 to 5 links.
+ * The bottom menu of a phone: a <nav> with a list of 3 to 5 links. An item
+ * with "onClick" in the place of "href" is a button.
  *
  * - The current item (the item of "currentPath", or of a route above it, as
  *   in TabNav) shows its icon and its
@@ -102,7 +119,7 @@ export type BottomNavProps = Omit<ComponentProps<"nav">, "children" | "aria-labe
  *   screen reader says "countLabel" after the name.
  * - Fixed at the bottom of the window, above the safe area of the phone.
  *   AppShell puts it in its slot "phoneNavigation".
- * - Keyboard: Tab goes through the links; Enter follows one.
+ * - Keyboard: Tab goes through the items; Enter follows a link; Enter and Space press a button.
  * - "className", every other prop and "ref" go to the <nav>.
  */
 export function BottomNav({
@@ -116,7 +133,7 @@ export function BottomNav({
     <nav {...navProps} className={classNames(rootClass, className)}>
       <ul data-slot="list" className={listClass}>
         {items.map((item) => {
-          const isCurrent = currentPath !== undefined && isCurrentRoute(item, currentPath);
+          const isCurrent = item.href !== undefined && currentPath !== undefined && isCurrentRoute(item, currentPath);
           const icon = (
             <IconWithCount
               icon={item.icon}
@@ -127,6 +144,23 @@ export function BottomNav({
           );
           // One text, not two: with the count in its own hidden element, a browser reads "Cart , 3 items".
           const nameWithCount = item.count ? `${item.label}, ${item.countLabel}` : null;
+          const iconWithHiddenName = (
+            <>
+              {icon}
+              <span data-slot="label" className="sr-only">
+                {nameWithCount ?? item.label}
+              </span>
+            </>
+          );
+          if (item.onClick !== undefined) {
+            return (
+              <li key={item.label} className="flex">
+                <button type="button" onClick={item.onClick} data-slot="item" className={classNames(itemClass, "cursor-pointer")}>
+                  {iconWithHiddenName}
+                </button>
+              </li>
+            );
+          }
           return (
             <li key={item.href} className="flex">
               <LinkComponent
@@ -144,12 +178,7 @@ export function BottomNav({
                     {nameWithCount ? <span className="sr-only">{nameWithCount}</span> : null}
                   </span>
                 ) : (
-                  <>
-                    {icon}
-                    <span data-slot="label" className="sr-only">
-                      {nameWithCount ?? item.label}
-                    </span>
-                  </>
+                  iconWithHiddenName
                 )}
               </LinkComponent>
             </li>
