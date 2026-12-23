@@ -106,6 +106,11 @@ export default function Page() {
         </a>
       </p>
       <p className="mt-2">
+        <a className="text-brand underline" href="/photo-tile">
+          PhotoTile and AddPhotoTile: the photos of an item, and a tile that adds a photo
+        </a>
+      </p>
+      <p className="mt-2">
         <a className="text-brand underline" href="/skeleton">
           Skeleton, SkeletonValue and SkeletonGroup: the gray shapes shown while content loads
         </a>

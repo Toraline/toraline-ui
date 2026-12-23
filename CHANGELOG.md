@@ -6,6 +6,13 @@ The old package `@toraline/toraline-ui` (versions 0 and 1) is not in this list.
 
 The date of a version is the date in the local time of the person who started the release. The releases so far were started from Brasília (UTC-3). The time that npm records for a version is in UTC, and can be the next day.
 
+## Next version
+
+### New
+
+- PhotoTile: one photo in a grid of photos, with a place for a label, a place for buttons, an optional press on the photo, and the states sending, failed and no photo (OPS-73).
+- AddPhotoTile: the tile that adds a photo, which opens the camera or the files of the device and gives the files to the app, one or more than one at a time (OPS-73).
+
 ## 0.4.1 (2026-12-22)
 
 An icon can show a number at its corner, for example the items in a cart, and a choice between a few options can be shown as cards or as chips. An item can have a small label with a pointed end, and a list of small photos that choose the main one. Nothing breaks: an app written for 0.4.0 builds unchanged. Only `@toraline.tech/ui` has something new; `@toraline.tech/tokens` has the same content as 0.4.0.

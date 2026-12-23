@@ -3136,6 +3136,73 @@ const [selectedId, setSelectedId] = useState("whole");
 - Elemento nativo principal: o `<div>` mais externo, com `role="radiogroup"`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm o atributo `data-slot` com os valores `photo`, `picture` e `input`.
 - A lista `photoPickerOrientations` e os tipos `PhotoPickerProps`, `PhotoPickerPhoto` e `PhotoPickerOrientation` são exportados. Ele tem `"use client"`.
 
+### `PhotoTile`
+
+Uma foto em uma grade de fotos, com um lugar para uma etiqueta e um lugar para botões. A foto pode ser um link, um botão ou só uma imagem.
+
+```tsx
+import { IconButton, ItemTag, PhotoTile } from "@toraline.tech/ui";
+
+<PhotoTile
+  src="/plant.jpg"
+  alt="The whole plant"
+  tag={<ItemTag>Main</ItemTag>}
+  actions={
+    <IconButton
+      icon={MoreIcon}
+      variant="secondary"
+      aria-label="Actions of the photo"
+      className="size-9 rounded-full border-transparent"
+    />
+  }
+/>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `src` | Texto | O endereço da imagem. Quando falta, o quadro mostra `emptyIcon` |
+| `alt` | Texto. Obrigatório | O que a foto mostra, ou "Sem foto" quando não há imagem. É também o nome do link ou do botão |
+| `size` | `"md"` (padrão), `"sm"` | `"md"`: ocupa a largura da coluna, 5 de largura para 6 de altura. `"sm"`: 64 por 72 pixels, com espaço só para a foto e o estado dela |
+| `tag` | Qualquer elemento | O que fica no canto inferior esquerdo, por exemplo um `ItemTag` |
+| `actions` | Qualquer elemento | O que fica no canto superior direito, por exemplo um `IconButton` que abre um `ActionMenu` |
+| `status` | `"ready"` (padrão), `"sending"`, `"failed"` | O que acontece com a foto. A foto fica mais apagada, e uma caixa pequena diz o estado |
+| `statusText` | Texto. Obrigatório com `"sending"` e `"failed"` | O texto do estado, por exemplo "Enviando". No tamanho `"sm"` só um leitor de tela lê |
+| `emptyIcon` | Um componente de ícone | O ícone de um quadro sem foto. É decoração |
+| `href` | Texto | O endereço para onde a foto leva. Com ele, a foto é um link |
+| `onClick` | Função | Chamada quando a pessoa pressiona a foto. Com ela e sem `href`, a foto é um botão |
+| `linkComponent` | Um componente. `"a"` quando falta | Renderiza o link. Um app Next.js passa o `Link` de `next/link` |
+
+- A etiqueta e os botões ficam ao lado do link ou do botão, não dentro dele: pressionar uma ação não pressiona a foto.
+- O quadro não anuncia uma mudança de `status`. Um app que quer que o leitor de tela fale na hora mostra uma mensagem, por exemplo `StateMessage`.
+- Elemento nativo principal: a `<div>` mais externa. `className`, todas as outras props e `ref` vão para ela. Ela tem `data-size` e `data-status`; as partes internas têm `data-slot` com os valores `main`, `picture`, `empty`, `status`, `spinner`, `error-icon`, `tag` e `actions`.
+- As listas `photoTileSizes` e `photoTileStatuses` e os tipos `PhotoTileProps`, `PhotoTileSize` e `PhotoTileStatus` são exportados. Ele não tem `"use client"`.
+
+### `AddPhotoTile`
+
+O quadro que adiciona uma foto, com o tamanho de um `PhotoTile`. Pressionar abre a câmera ou os arquivos do aparelho.
+
+```tsx
+"use client";
+
+import { AddPhotoTile } from "@toraline.tech/ui";
+
+<AddPhotoTile label="Add photos" icon={CameraIcon} multiple onAddPhotos={(files) => sendPhotos(files)} />
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `label` | Texto ou elementos. Obrigatório | O texto do quadro, e o nome dele para um leitor de tela |
+| `icon` | Um componente de ícone. Obrigatório | O ícone acima do texto, por exemplo uma câmera. É decoração |
+| `onAddPhotos` | `(files: File[]) => void`. Obrigatório | Chamada com os arquivos que a pessoa escolheu. O app confere o tamanho e o tipo, e envia |
+| `loading` | `true`, `false` (padrão) | `true`: um círculo que gira fica no lugar do ícone, e pressionar não faz nada. O quadro mantém o foco do teclado |
+| `multiple` | O atributo HTML | A pessoa pode escolher mais de uma foto por vez |
+| `accept` | O atributo HTML. `"image/*"` quando falta | Os tipos de arquivo que a pessoa pode escolher |
+| `disabled` | O atributo HTML | Por exemplo quando o item já tem todas as fotos |
+
+- É um `<input type="file">` de verdade. Depois de cada escolha ele fica vazio de novo, então o mesmo arquivo pode ser escolhido duas vezes. Os arquivos estão só em `onAddPhotos`: um formulário enviado não os tem.
+- Elemento nativo principal: o `<input>`. `className` vai para o elemento mais externo, o `<label>`. Todas as outras props e `ref` vão para o `<input>`. As partes internas têm `data-slot` com os valores `input`, `label` e `spinner`.
+- O tipo `AddPhotoTileProps` é exportado. Ele tem `"use client"`.
+
 ### `TagBadge`
 
 Uma tag: um ponto na cor que o app escolhe, e o nome da tag.

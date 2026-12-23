@@ -12,6 +12,15 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-23 - The photos of an item: PhotoTile and AddPhotoTile (OPS-73)
+- Decision: two components. One shows a photo, and the other is an `<input type="file">`. They share only the shape, so they line up in a grid.
+- Decision: the label and the buttons are places the app fills (`tag`, `actions`), with `ItemTag` and `IconButton`. They are next to the link or the button of the photo, because a button cannot be inside another one.
+- Decision: a state other than "ready" needs its text (`statusText`), and TypeScript asks for it. A color or a mark alone does not say what happened.
+- Decision: `AddPhotoTile` empties its `<input>` after each choice. The app keeps the list of the photos, and the browser would not tell it about the same file chosen a second time.
+- Why: a form with photos needs the two, and an app that makes them by hand makes the file input and the buttons on the photo again each time.
+- Alternatives: `PhotoPicker` with buttons (its photos are radio buttons that choose one); one component with a kind "add" (it would have two sets of props).
+- Decided by: Juliana, 2026-12-22 (the component and all its variants); the states that the design does not show, the names and the props, agent, to be confirmed in review.
+
 ## 2026-12-22 - Small photos that choose the main photo: PhotoPicker (OPS-79)
 - Decision: `PhotoPicker` is only the list of small photos. The app keeps the chosen photo and shows the main one, so each app decides its size, its place and what is on it.
 - Decision: each small photo is a radio button, in a `radiogroup`. Only one can be chosen, and with 20 photos the Tab key stops once and not 20 times.

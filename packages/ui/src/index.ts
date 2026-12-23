@@ -328,6 +328,9 @@ export type { ItemTagProps, ItemTagVariant } from "./item-tag/index.js";
 // OPS-79: PhotoPicker
 export { PhotoPicker, photoPickerOrientations } from "./photo-picker/index.js";
 export type { PhotoPickerOrientation, PhotoPickerPhoto, PhotoPickerProps } from "./photo-picker/index.js";
+// OPS-73: PhotoTile and AddPhotoTile
+export { AddPhotoTile, PhotoTile, photoTileSizes, photoTileStatuses } from "./photo-tile/index.js";
+export type { AddPhotoTileProps, PhotoTileProps, PhotoTileSize, PhotoTileStatus } from "./photo-tile/index.js";
 // OPS-23: StateMessage
 export { StateMessage, stateMessageKinds } from "./state-message/index.js";
 export type { StateMessageKind, StateMessageProps } from "./state-message/index.js";
