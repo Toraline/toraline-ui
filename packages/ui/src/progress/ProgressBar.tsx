@@ -30,6 +30,26 @@ const fillToneClass: Record<ProgressTone, string> = {
   danger: "bg-data-danger",
 };
 
+/*
+ * The bar in parts ("segmented"): one part for each unit of "max", 10 pixels
+ * high, with the text in one weight and 8 pixels above the bar.
+ */
+const segmentedRootClass = "space-y-2";
+const segmentedHeaderClass = "flex items-center justify-between gap-3 font-body text-sm/5 font-semibold text-primary";
+const segmentedTrackClass = "flex h-2.5";
+/** The color of the default border: there is no class "bg-*" for it. */
+const emptyPartClass = "bg-(--border-default)";
+/** Too many parts to tell apart: one line in the same colors. */
+const lineTrackClass = classNames("h-2.5 overflow-hidden rounded-full", emptyPartClass);
+
+/** The color of a filled part: the main color, or the color of charts of the tone. */
+const partToneClass: Record<ProgressTone, string> = { ...fillToneClass, brand: "bg-primary" };
+
+/** Up to this number of parts, they are 4 pixels apart. */
+const maxWideGapParts = 12;
+/** Up to this number of parts, they are 2 pixels apart. With more, the bar is one line. */
+const maxParts = 30;
+
 export type ProgressBarProps = Omit<ComponentProps<"div">, "children"> & {
   /** How much is done, from 0 to "max". A value outside is shown as 0 or as "max". */
   value: number;
@@ -42,10 +62,19 @@ export type ProgressBarProps = Omit<ComponentProps<"div">, "children"> & {
    * "warning": needs attention. "danger": bad. When missing: "brand".
    */
   tone?: ProgressTone;
-  /** The text of the value, shown on the right and read by a screen reader: "30 of 40 h". When missing: the percentage, "75%". */
+  /**
+   * The text of the value, shown on the right and read by a screen reader: "30 of 40 h".
+   * When missing: the percentage, "75%", or with "segmented" the two numbers, "4/5".
+   */
   valueText?: string;
   /** true hides the label and the value, and shows only the bar. A screen reader still says both. When missing: false. */
   hideLabel?: boolean;
+  /**
+   * true: the bar has one part for each unit of "max", for example 5 places
+   * with 4 taken. With more than 30 units, or when "max" is not a whole
+   * number, it is one line. When missing: false.
+   */
+  segmented?: boolean;
 };
 
 /**
@@ -54,6 +83,8 @@ export type ProgressBarProps = Omit<ComponentProps<"div">, "children"> & {
  * - Screen reader: the track has role="progressbar", the label as its name,
  *   and the value as number ("aria-valuenow", between 0 and "max") and as
  *   text ("aria-valuetext"). It says, for example, "Hours of the month, 75%".
+ * - "segmented": a part is filled when its unit is complete. A value over "max"
+ *   fills every part, and the text still shows the real number ("6/5").
  * - It has no behaviour: it cannot get the focus, and it does not move by itself.
  * - "className" is added after the library's classes, on the outermost
  *   element. Every other prop goes to that element, and "ref" points to it.
@@ -65,20 +96,27 @@ export function ProgressBar({
   tone = "brand",
   valueText,
   hideLabel = false,
+  segmented = false,
   className,
   ...divProps
 }: ProgressBarProps) {
   const percent = percentOf(value, max);
-  const text = valueText ?? `${percent}%`;
+  const text = valueText ?? (segmented ? `${value}/${max}` : `${percent}%`);
+  const hasParts = segmented && Number.isInteger(max) && max >= 1 && max <= maxParts;
+  const trackClassName = hasParts
+    ? classNames(segmentedTrackClass, max <= maxWideGapParts ? "gap-1" : "gap-0.5")
+    : segmented
+      ? lineTrackClass
+      : trackClass;
 
   return (
-    <div {...divProps} className={classNames(rootClass, className)} data-tone={tone}>
+    <div {...divProps} className={classNames(segmented ? segmentedRootClass : rootClass, className)} data-tone={tone}>
       {hideLabel ? null : (
-        <div className={headerClass} data-slot="header">
-          <span className={labelClass} data-slot="label">
+        <div className={segmented ? segmentedHeaderClass : headerClass} data-slot="header">
+          <span className={segmented ? undefined : labelClass} data-slot="label">
             {label}
           </span>
-          <span className={valueTextClass} data-slot="value">
+          <span className={segmented ? "tabular-nums" : valueTextClass} data-slot="value">
             {text}
           </span>
         </div>
@@ -90,14 +128,28 @@ export function ProgressBar({
         aria-valuemax={max}
         aria-valuenow={clampValue(value, max)}
         aria-valuetext={text}
-        className={trackClass}
+        className={trackClassName}
         data-slot="track"
       >
-        <div
-          className={classNames(fillClass, fillToneClass[tone])}
-          data-slot="fill"
-          style={{ width: `${percent}%` }}
-        />
+        {hasParts ? (
+          Array.from({ length: max }, (_, index) => {
+            const isFilled = index + 1 <= value;
+            return (
+              <div
+                key={index}
+                className={classNames("min-w-0 flex-1 rounded-full", isFilled ? partToneClass[tone] : emptyPartClass)}
+                data-slot="part"
+                data-filled={isFilled}
+              />
+            );
+          })
+        ) : (
+          <div
+            className={classNames(fillClass, segmented ? partToneClass[tone] : fillToneClass[tone])}
+            data-slot="fill"
+            style={{ width: `${percent}%` }}
+          />
+        )}
       </div>
     </div>
   );
