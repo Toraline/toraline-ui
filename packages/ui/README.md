@@ -495,6 +495,29 @@ import { SplitButton } from "@toraline.tech/ui";
 - The list `splitButtonMenuPlacements` and the types `SplitButtonProps`, `SplitButtonItem` and `SplitButtonMenuPlacement` are exported.
 - It is a Client Component, because it holds state. The actions are functions, so the file of the app that uses it is a Client Component too.
 
+### `Steps`
+
+The steps of a task that has a few pages: the ones before, the open one and the next ones. It is only to read.
+
+```tsx
+import { Steps } from "@toraline.tech/ui";
+
+<Steps labels={["Cart", "Address", "Payment", "Review"]} currentStep={2} aria-label="Steps of the order" />
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `labels` | A list of texts | The names of the steps, in order. Made for 2 to 5 short names |
+| `currentStep` | A number | The number of the open step. The first step is 1. One more than the last step shows every step as done |
+| `aria-label` | Text | The name of the list for a screen reader. Required |
+
+- Each step has a line of 4 pixels with round ends, and its name 8 pixels under it. The line has the primary color for the open step and the ones before it, and the color of the default border for the next ones. The name of the open step is semibold.
+- The columns have the same width, 8 pixels apart. When a word does not fit, its column gets wider and the others narrower. No word is cut.
+- No step is a link or a button, and nothing gets the focus. The app has its own buttons to go back and forward.
+- Screen reader: an ordered list with its name. The open step has `aria-current="step"`.
+- Main native element: the `<ol>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `step`, `line`.
+- The type `StepsProps` is exported. It has no `"use client"`.
+
 ## Styling on top
 
 Every component accepts `className`. The classes go on the outermost element of the component, after the classes of the library.
@@ -1012,6 +1035,7 @@ import { ProgressBar, ProgressRing } from "@toraline.tech/ui";
 
 <ProgressBar label="Hours of the month" value={30} max={40} valueText="30 of 40 h" />
 <ProgressBar label="Goal" value={82} tone="success" hideLabel />
+<ProgressBar label="Places" value={4} max={5} segmented />
 
 <ProgressRing label="Ideal stock" value={1} max={4} tone="warning" />
 <ProgressRing label="Ideal stock" value={1} max={4} size="sm" />
@@ -1025,14 +1049,17 @@ import { ProgressBar, ProgressRing } from "@toraline.tech/ui";
 | `tone` | Both | `"brand"` (default), `"success"`, `"warning"`, `"danger"` | The color of the filled part. `brand`: a plain measure. `success`: good. `warning`: needs attention. `danger`: bad |
 | `valueText` | `ProgressBar` | Text. Default: the percentage, `"75%"` | The text of the value, shown on the right of the label and read by a screen reader |
 | `hideLabel` | `ProgressBar` | `true`, `false` (default) | `true` shows only the bar. A screen reader still says the label and the value |
+| `segmented` | `ProgressBar` | `true`, `false` (default) | `true`: the bar has one part for each unit of `max`, and the text is the two numbers (`"4/5"`) when `valueText` is missing |
 | `size` | `ProgressRing` | `"md"` (default), `"sm"` | `md`: 64 pixels, with the percentage in the middle. `sm`: 40 pixels, with no text, for a row of a list or a table |
 
 - Screen reader: the track of ProgressBar and the outermost element of ProgressRing have `role="progressbar"`, `aria-label` (the label), `aria-valuemin="0"`, `aria-valuemax`, `aria-valuenow` (the value, kept between 0 and `max`) and `aria-valuetext` (the percentage, or `valueText`). A screen reader says, for example, "Hours of the month, 75%". The drawing of the ring and the percentage in its middle have `aria-hidden="true"`.
 - The percentage is a whole number: `value / max`, rounded. A `max` of 0 or less shows 0%.
 - The bar is 8 pixels high and as wide as its container. The app writes `label` and `valueText`, in its own language.
+- With `segmented` the parts are 10 pixels high, all with the same width: 4 pixels apart up to 12 units, and 2 pixels up to 30. With more units, or when `max` is not a whole number, the bar is one line in the same colors. A part is filled when its unit is complete. In the tone `brand` a filled part has the color of the main action, and an empty one the color of the default border.
+- With `segmented` a `value` over `max` fills every part, and the text shows the real number (`"6/5"`). `aria-valuenow` stays at `max`.
 - The filled part does not move by itself: there is no animation. Neither component shows "loading with no known end".
 - Contrast: in the light theme the filled part of the tones `success` and `warning` has a contrast below 3 on the track and on a card (the values are in [`docs/decisions.md`](../../docs/decisions.md)). The value is always there as text for a screen reader; for a person who sees, use these tones with the label shown, or the ring `md`.
-- `ProgressBar`: the outermost element is a `<div>` that holds the row of the label and the track. `className`, every other prop and `ref` go to it. It has `data-tone`; the inner parts have `data-slot`: `header`, `label`, `value`, `track`, `fill`.
+- `ProgressBar`: the outermost element is a `<div>` that holds the row of the label and the track. `className`, every other prop and `ref` go to it. It has `data-tone`; the inner parts have `data-slot`: `header`, `label`, `value`, `track`, `fill`, and with `segmented` one `part` for each unit, with `data-filled`.
 - `ProgressRing`: the outermost element is the `<div role="progressbar">`. `className`, every other prop and `ref` go to it. It has `data-size` and `data-tone`; the inner parts have `data-slot`: `drawing`, `track`, `fill`, `percent`.
 - The lists `progressTones` and `progressRingSizes` and the types `ProgressBarProps`, `ProgressRingProps`, `ProgressTone` and `ProgressRingSize` are exported. Neither has `"use client"`.
 

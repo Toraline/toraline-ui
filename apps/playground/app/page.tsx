@@ -116,6 +116,11 @@ export default function Page() {
         </a>
       </p>
       <p className="mt-2">
+        <a className="text-brand underline" href="/steps">
+          Steps: which step of a task is open
+        </a>
+      </p>
+      <p className="mt-2">
         <a className="text-brand underline" href="/state-message">
           StateMessage: one line that says the state of a list, loading, empty or failed
         </a>

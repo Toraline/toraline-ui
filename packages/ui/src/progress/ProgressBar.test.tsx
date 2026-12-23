@@ -145,6 +145,74 @@ describe("ProgressBar", () => {
   });
 });
 
+describe("ProgressBar in parts (segmented)", () => {
+  /** The parts of the bar: true for a filled one. */
+  function filledParts(): boolean[] {
+    const parts = screen.getByRole("progressbar").querySelectorAll('[data-slot="part"]');
+    return [...parts].map((part) => part.getAttribute("data-filled") === "true");
+  }
+
+  test("has one part for each unit, and shows the two numbers", () => {
+    render(<ProgressBar segmented label="Places" value={4} max={5} />);
+    expect(filledParts()).toEqual([true, true, true, true, false]);
+    expect(screen.getByText("Places")).toBeTruthy();
+    expect(screen.getByText("4/5")).toBeTruthy();
+    const bar = screen.getByRole("progressbar", { name: "Places" });
+    expect(bar.getAttribute("aria-valuenow")).toBe("4");
+    expect(bar.getAttribute("aria-valuemax")).toBe("5");
+    expect(bar.getAttribute("aria-valuetext")).toBe("4/5");
+  });
+
+  test("a value over max fills every part, and the text shows the real number", () => {
+    render(<ProgressBar segmented label="Places" value={6} max={5} />);
+    expect(filledParts()).toEqual([true, true, true, true, true]);
+    expect(screen.getByText("6/5")).toBeTruthy();
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("5");
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe("6/5");
+  });
+
+  test("a part is filled when its unit is complete", () => {
+    render(<ProgressBar segmented label="Places" value={2.5} max={4} />);
+    expect(filledParts()).toEqual([true, true, false, false]);
+  });
+
+  test("a value of 0 or less fills no part", () => {
+    render(<ProgressBar segmented label="Places" value={-1} max={3} />);
+    expect(filledParts()).toEqual([false, false, false]);
+  });
+
+  test("valueText replaces the two numbers", () => {
+    render(<ProgressBar segmented label="Places" value={4} max={5} valueText="4 of 5 places" />);
+    expect(screen.queryByText("4/5")).toBeNull();
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuetext")).toBe("4 of 5 places");
+  });
+
+  test.each([
+    [1, "gap-1"],
+    [12, "gap-1"],
+    [13, "gap-0.5"],
+    [30, "gap-0.5"],
+  ])("%s units: parts with %s", (max, gap) => {
+    render(<ProgressBar segmented label="Places" value={1} max={max} />);
+    expect(filledParts()).toHaveLength(max);
+    expect(screen.getByRole("progressbar").className.split(" ")).toContain(gap);
+  });
+
+  test.each([31, 100, 4.5, 0])("a max of %s: one line, with no parts", (max) => {
+    render(<ProgressBar segmented label="Places" value={2} max={max} />);
+    expect(filledParts()).toHaveLength(0);
+    expect(screen.getByRole("progressbar").querySelectorAll('[data-slot="fill"]')).toHaveLength(1);
+  });
+
+  test("the main color fills the parts, and the other tones keep their colors", () => {
+    render(<ProgressBar segmented label="Main" value={1} max={2} />);
+    expect(screen.getByRole("progressbar").firstElementChild?.className).toContain("bg-primary");
+    cleanup();
+    render(<ProgressBar segmented label="Danger" tone="danger" value={1} max={2} />);
+    expect(screen.getByRole("progressbar").firstElementChild?.className).toContain("bg-data-danger");
+  });
+});
+
 describe("percentOf and clampValue", () => {
   test.each([
     [30, 40, 75],

@@ -6,6 +6,13 @@ The old package `@toraline/toraline-ui` (versions 0 and 1) is not in this list.
 
 The date of a version is the date in the local time of the person who started the release. The releases so far were started from Brasília (UTC-3). The time that npm records for a version is in UTC, and can be the next day.
 
+## Next version
+
+### New
+
+- Steps: the steps of a task side by side, with a line and a name for each one, which shows the open step and the ones before it (OPS-83).
+- ProgressBar: with the prop `segmented` the bar has one part for each unit of `max`, for example 4 of 5 places, and the text shows the two numbers ("4/5"). Without it nothing changes (OPS-84).
+
 ## 0.4.2 (2026-12-23)
 
 A grid of photos has its two tiles: one that shows a photo, with a label and buttons, and one that adds a photo. An item of the bottom menu of a phone can be a button, for example to log out. Nothing breaks when an app gives its items to `BottomNav`. An app whose own code reads `href` from a value of the type `BottomNavItem` now gets `string | undefined`, and must check it. Only `@toraline.tech/ui` has something new; `@toraline.tech/tokens` has the same content as 0.4.1.

@@ -12,6 +12,22 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-23 - A progress bar in parts: `segmented` in ProgressBar (OPS-84)
+- Decision: a prop of `ProgressBar`, not a new component. The name, the value and what a screen reader gets are the same.
+- Decision: without `valueText` the text is the two numbers ("4/5"), not the percentage: with few units a person counts them. A value over `max` shows its real number ("6/5") and fills every part, and `aria-valuenow` stays at `max`, because ARIA does not allow more.
+- Decision: 4 pixels between the parts up to 12 units, 2 pixels up to 30, and one line with more. At 240 pixels wide, 30 parts are 6 pixels wide each, and more parts cannot be told apart.
+- Decision: a filled part has the main color (`bg-primary`) and an empty one the color of the default border, as in the design. The bar without `segmented` keeps the colors of charts.
+- Alternatives: a new component (it would repeat the label, the value and the ARIA attributes); always parts (100 parts at 240 pixels have no space between them).
+- Decided by: Juliana, 2026-12-23 (the bar is in the library, and its text); the name of the prop and the limits 12 and 30, agent, to be confirmed in review.
+
+## 2026-12-23 - The steps of a task: Steps (OPS-83)
+- Decision: a new component, only to read. The steps are not links: the app has its own buttons to go back and forward, and knows which step may be opened.
+- Decision: the open step is a number that starts at 1 (`currentStep`), the same number a person reads in "step 2 of 4". One more than the last step shows every step as done.
+- Decision: every column has the same width, but none is narrower than the longest word of its name. On a screen of 320 pixels a long word is not cut, and there is no sideways scroll.
+- Decision: the line of a next step has the color `--border-default`, as in the design. The tokens have no class `bg-*` for it, so the class is `bg-(--border-default)`, which follows the theme.
+- Alternatives: `BreadCrumbs` (it shows where a page is, with links); `TabNav` (its items open pages); `ProgressBar` (it has no name for each part).
+- Decided by: Juliana, 2026-12-23 (the component is in the library); the names of the props, agent, to be confirmed in review.
+
 ## 2026-12-23 - An item of the bottom menu can be a button: BottomNav (OPS-81)
 - Decision: an item has `href` or `onClick`. With `onClick` it is a `<button>`, and it is never the current item. This replaces the rule that every item of `BottomNav` is a link.
 - Decision: TypeScript refuses an item with both. `BottomNavItem` is now one of two shapes, so code that reads `href` from an item gets `string | undefined`.
