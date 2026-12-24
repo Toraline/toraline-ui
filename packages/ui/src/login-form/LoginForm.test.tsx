@@ -16,6 +16,8 @@ const portugueseLabels: LoginFormLabels = {
   submit: "Entrar",
   emailRequired: "Digite o seu e-mail.",
   passwordRequired: "Digite a sua senha.",
+  showPassword: "Mostrar senha",
+  hidePassword: "Ocultar senha",
 };
 
 const getEmail = () => screen.getByRole("textbox", { name: "Email" }) as HTMLInputElement;
@@ -178,6 +180,77 @@ describe("LoginForm", () => {
     await user.click(getPassword());
     await user.keyboard("{Enter}");
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  test("passwordToggle: without it, the password field has no button", () => {
+    render(<LoginForm onSubmit={vi.fn()} />);
+    expect(screen.getAllByRole("button")).toEqual([getSubmit()]);
+    expect(getPassword().className).toBe(getEmail().className);
+  });
+
+  test("passwordToggle: a press shows the password, one more hides it, the text stays, and nothing is sent", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<LoginForm onSubmit={onSubmit} passwordToggle />);
+    await user.type(getEmail(), "ana@example.com");
+    await user.type(getPassword(), "sample-password");
+    expect(getPassword().type).toBe("password");
+
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    expect(getPassword().type).toBe("text");
+    expect(getPassword().value).toBe("sample-password");
+    expect(getPassword().getAttribute("autocomplete")).toBe("current-password");
+    expect(getPassword().getAttribute("spellcheck")).toBe("false");
+    expect(screen.queryByRole("button", { name: "Show password" })).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(getPassword().type).toBe("password");
+    expect(getPassword().value).toBe("sample-password");
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  test("passwordToggle: a form with the password visible sends it", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<LoginForm onSubmit={onSubmit} passwordToggle />);
+    await user.type(getEmail(), "ana@example.com");
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    await user.type(getPassword(), "sample-password{Enter}");
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledWith({ email: "ana@example.com", password: "sample-password" });
+  });
+
+  test("passwordToggle: Tab goes from the password to its button and then to the submit button, and Enter and Space press it", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<LoginForm onSubmit={onSubmit} passwordToggle />);
+    await user.click(getPassword());
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Show password" }));
+    await user.keyboard("{Enter}");
+    expect(getPassword().type).toBe("text");
+    await user.keyboard(" ");
+    expect(getPassword().type).toBe("password");
+    await user.tab();
+    expect(document.activeElement).toBe(getSubmit());
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  test("passwordToggle: the message of an empty password is linked to the field, which gets the focus", async () => {
+    const user = userEvent.setup();
+    render(<LoginForm onSubmit={vi.fn()} passwordToggle />);
+    await user.type(getEmail(), "ana@example.com");
+    await user.click(getSubmit());
+    expect(getPassword().getAttribute("aria-invalid")).toBe("true");
+    expect(getPassword().getAttribute("aria-describedby")).toBe(screen.getByText("Type your password.").id);
+    expect(document.activeElement).toBe(getPassword());
+  });
+
+  test("passwordToggle: the app gives the two names of the button", async () => {
+    const user = userEvent.setup();
+    render(<LoginForm labels={portugueseLabels} onSubmit={vi.fn()} passwordToggle />);
+    await user.click(screen.getByRole("button", { name: "Mostrar senha" }));
+    expect(screen.getByRole("button", { name: "Ocultar senha" })).toBeDefined();
   });
 
   test("the parts have data-slot: email-field, password-field, alert and submit", () => {

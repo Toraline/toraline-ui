@@ -2995,14 +2995,16 @@ import { LoginForm } from "@toraline.tech/ui";
 | Prop | Valores | Significado |
 |---|---|---|
 | `onSubmit` | Uma função | Chamada com `{ email, password }` quando a pessoa envia o formulário com os dois campos preenchidos. O e-mail não tem espaço nas pontas |
-| `labels` | Um objeto, cada chave opcional | Os textos: `email`, `password`, `submit`, `emailRequired`, `passwordRequired`. Um texto que falta é o texto em inglês: "Email", "Password", "Log in", "Type your email.", "Type your password." |
+| `labels` | Um objeto, cada chave opcional | Os textos: `email`, `password`, `submit`, `emailRequired`, `passwordRequired`, e os dois nomes do botão de `passwordToggle`: `showPassword`, `hidePassword`. Um texto que falta é o texto em inglês: "Email", "Password", "Log in", "Type your email.", "Type your password.", "Show password", "Hide password" |
 | `error` | Texto ou elementos | O erro de um login que falhou. Ele é mostrado acima do botão, em uma região com `role="alert"`, que um leitor de tela lê na hora. Os campos mantêm o que foi digitado |
 | `pending` | `true` ou `false` | `true` enquanto a requisição de login roda: o botão mostra um spinner e tem `aria-busy="true"`, e um clique ou a tecla Enter não envia nada. Ainda dá para digitar nos campos |
+| `passwordToggle` | `true` ou `false` | `true`: um botão com um olho dentro do campo de senha, no lado direito. Um clique mostra a senha como texto, e mais um clique a esconde. Quando falta: `false`, e o campo não tem botão |
 
 - As partes ficam a 16 pixels uma da outra, uma acima da outra. A caixa de erro tem as classes `border-error`, `bg-error` e `text-error`.
 - Um clique no botão, ou a tecla Enter em um campo, com um campo vazio não envia nada: cada campo vazio recebe a mensagem de `labels` abaixo dele, ligada a ele pelo `Field` (`aria-describedby` e `aria-invalid="true"`), e o foco vai para o primeiro campo vazio. A mensagem some quando a pessoa preenche o campo. Um e-mail só de espaços conta como vazio.
 - O campo de e-mail tem `type="email"` e `autoComplete="username"`; o campo de senha tem `type="password"` e `autoComplete="current-password"`. O formulário tem `noValidate`, então o navegador não mostra mensagem própria.
 - Elemento nativo principal: o `<form>`. `className`, todas as outras props e `ref` vão para ele. As partes internas têm `data-slot`: `email-field` e `password-field` (os dois `Field`), `alert` (a caixa de erro) e `submit` (o botão).
+- Com `passwordToggle` a senha começa escondida, e o botão nunca envia o formulário. Ele é um [`IconButton`](#iconbutton) de 40 pixels, e de 32 pixels a partir do breakpoint `lg`. O nome dele muda com o estado: `showPassword`, depois `hidePassword`. O botão que o Microsoft Edge coloca em um campo de senha fica escondido. O `data-slot` do botão é `password-toggle`.
 - Os tipos `LoginFormProps`, `LoginFormLabels` e `LoginFormCredentials` são exportados.
 - É um Client Component, porque guarda o que a pessoa digitou. `onSubmit` é uma função, então o arquivo do app que o usa também é um Client Component.
 

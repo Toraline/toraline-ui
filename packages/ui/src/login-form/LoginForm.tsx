@@ -1,11 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { ComponentProps, FormEvent, ReactNode } from "react";
+import type { ChangeEvent, ComponentProps, FormEvent, ReactNode } from "react";
 import { Button } from "../button/Button.js";
 import { Field } from "../field/Field.js";
 import { classNames } from "../shared/class-names.js";
 import { TextInput } from "../text-input/TextInput.js";
+import { PasswordInput } from "./PasswordInput.js";
 
 /*
  * The classes are the ones of the LoginForm of the portfolio monorepo and of
@@ -31,6 +32,10 @@ export type LoginFormLabels = {
   emailRequired: string;
   /** The message under the password field when it is empty. */
   passwordRequired: string;
+  /** With "passwordToggle": the name, for a screen reader, of the button that shows the password. */
+  showPassword: string;
+  /** With "passwordToggle": the name, for a screen reader, of the button that hides the password. */
+  hidePassword: string;
 };
 
 /** The texts of the form in English. */
@@ -40,6 +45,8 @@ const defaultLabels: LoginFormLabels = {
   submit: "Log in",
   emailRequired: "Type your email.",
   passwordRequired: "Type your password.",
+  showPassword: "Show password",
+  hidePassword: "Hide password",
 };
 
 /** What the form sends: the email with no space at its ends, and the password as typed. */
@@ -59,6 +66,11 @@ export type LoginFormProps = Omit<ComponentProps<"form">, "onSubmit"> & {
   error?: ReactNode;
   /** true while the sign-in request runs: the button shows a spinner, and a press or the Enter key sends nothing. */
   pending?: boolean;
+  /**
+   * Shows a button with an eye inside the password field, at the right side: a
+   * press shows the password as text, and one more press hides it again.
+   */
+  passwordToggle?: boolean;
   /** Called with the email and the password when both fields are filled. */
   onSubmit: (credentials: LoginFormCredentials) => void;
 };
@@ -71,12 +83,15 @@ export type LoginFormProps = Omit<ComponentProps<"form">, "onSubmit"> & {
  * - A press on the button with an empty field sends nothing: the empty field
  *   gets its message from "labels", linked to it, and the focus moves to the
  *   first empty field.
+ * - With "passwordToggle", a button inside the password field shows and hides
+ *   the password. It never sends the form.
  * - "className", every other prop and "ref" go to the <form>.
  */
 export function LoginForm({
   labels: givenLabels,
   error,
   pending = false,
+  passwordToggle = false,
   onSubmit,
   className,
   ...formProps
@@ -92,6 +107,15 @@ export function LoginForm({
   const emailMissing = email.trim() === "";
   const passwordMissing = password === "";
   const hasError = error !== undefined && error !== null && error !== false && error !== "";
+
+  const passwordInputProps = {
+    ref: passwordField,
+    name: "password",
+    autoComplete: "current-password",
+    required: true,
+    value: password,
+    onChange: (event: ChangeEvent<HTMLInputElement>) => setPassword(event.target.value),
+  };
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -126,15 +150,15 @@ export function LoginForm({
         error={showMissing && passwordMissing ? labels.passwordRequired : undefined}
         data-slot="password-field"
       >
-        <TextInput
-          ref={passwordField}
-          type="password"
-          name="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
+        {passwordToggle ? (
+          <PasswordInput
+            {...passwordInputProps}
+            showLabel={labels.showPassword}
+            hideLabel={labels.hidePassword}
+          />
+        ) : (
+          <TextInput {...passwordInputProps} type="password" />
+        )}
       </Field>
       {hasError ? (
         <p role="alert" className={alertClass} data-slot="alert">

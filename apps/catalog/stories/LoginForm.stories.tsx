@@ -92,6 +92,32 @@ export const WithError: Story = {
   },
 };
 
+/** The prop "passwordToggle": a button inside the password field shows the password, and a second press hides it. */
+export const PasswordToggle: Story = {
+  args: { passwordToggle: true },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByLabelText("Password"), "sample-password");
+    await userEvent.click(canvas.getByRole("button", { name: "Show password" }));
+    await expect(canvas.getByLabelText("Password")).toHaveAttribute("type", "text");
+    await userEvent.click(canvas.getByRole("button", { name: "Hide password" }));
+    await expect(canvas.getByLabelText("Password")).toHaveAttribute("type", "password");
+    await expect(canvas.getByLabelText("Password")).toHaveValue("sample-password");
+    await expect(args.onSubmit).not.toHaveBeenCalled();
+  },
+};
+
+/** The prop "passwordToggle" after a press: the password is text, and the eye has a line across it. */
+export const PasswordVisible: Story = {
+  args: { passwordToggle: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByLabelText("Password"), "sample-password");
+    await userEvent.click(canvas.getByRole("button", { name: "Show password" }));
+    await expect(canvas.getByLabelText("Password")).toHaveAttribute("type", "text");
+  },
+};
+
 /** The prop "labels": every text in the language of the app. */
 export const OwnLabels: Story = {
   args: {
