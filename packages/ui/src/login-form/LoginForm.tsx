@@ -32,14 +32,14 @@ export type LoginFormLabels = {
   emailRequired: string;
   /** The message under the password field when it is empty. */
   passwordRequired: string;
-  /** With "passwordToggle": the name, for a screen reader, of the button that shows the password. */
-  showPassword: string;
-  /** With "passwordToggle": the name, for a screen reader, of the button that hides the password. */
-  hidePassword: string;
+  /** With "passwordToggle": the name, for a screen reader, of the button that shows the password. When missing: "Show password". */
+  showPassword?: string;
+  /** With "passwordToggle": the name, for a screen reader, of the button that hides the password. When missing: "Hide password". */
+  hidePassword?: string;
 };
 
 /** The texts of the form in English. */
-const defaultLabels: LoginFormLabels = {
+const defaultLabels: Required<LoginFormLabels> = {
   email: "Email",
   password: "Password",
   submit: "Log in",
@@ -153,8 +153,8 @@ export function LoginForm({
         {passwordToggle ? (
           <PasswordInput
             {...passwordInputProps}
-            showLabel={labels.showPassword}
-            hideLabel={labels.hidePassword}
+            showLabel={labels.showPassword ?? defaultLabels.showPassword}
+            hideLabel={labels.hidePassword ?? defaultLabels.hidePassword}
           />
         ) : (
           <TextInput {...passwordInputProps} type="password" />

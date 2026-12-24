@@ -255,6 +255,27 @@ describe("LoginForm", () => {
     expect(screen.getByRole("button", { name: "Ocultar senha" })).toBeDefined();
   });
 
+  test("passwordToggle: labels of an app written before it still have the right type, and the button has its English names", async () => {
+    const user = userEvent.setup();
+    // The type check fails here if one of the two new texts becomes required.
+    const olderLabels: LoginFormLabels = {
+      email: "E-mail",
+      password: "Senha",
+      submit: "Entrar",
+      emailRequired: "Digite o seu e-mail.",
+      passwordRequired: "Digite a sua senha.",
+    };
+    const { rerender } = render(<LoginForm labels={olderLabels} onSubmit={vi.fn()} passwordToggle />);
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    expect(screen.getByRole("button", { name: "Hide password" })).toBeDefined();
+
+    // A text that is undefined counts as missing: the button is never without a name.
+    const undefinedLabels = { ...olderLabels, showPassword: undefined, hidePassword: undefined };
+    rerender(<LoginForm labels={undefinedLabels} onSubmit={vi.fn()} passwordToggle />);
+    await user.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(screen.getByRole("button", { name: "Show password" })).toBeDefined();
+  });
+
   test("the parts have data-slot: email-field, password-field, alert and submit", () => {
     const { container } = render(<LoginForm onSubmit={vi.fn()} error="Not correct." />);
     const slots = [...container.querySelectorAll("form > [data-slot]")].map((part) =>

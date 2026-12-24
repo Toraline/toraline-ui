@@ -104,6 +104,8 @@ export const PasswordToggle: Story = {
     await expect(canvas.getByLabelText("Password")).toHaveAttribute("type", "password");
     await expect(canvas.getByLabelText("Password")).toHaveValue("sample-password");
     await expect(args.onSubmit).not.toHaveBeenCalled();
+    // Takes the focus away, so the story ends with the button at rest, without its focus ring.
+    await userEvent.click(canvasElement);
   },
 };
 
@@ -115,6 +117,8 @@ export const PasswordVisible: Story = {
     await userEvent.type(canvas.getByLabelText("Password"), "sample-password");
     await userEvent.click(canvas.getByRole("button", { name: "Show password" }));
     await expect(canvas.getByLabelText("Password")).toHaveAttribute("type", "text");
+    // Takes the focus away, so the story ends with the button at rest, without its focus ring.
+    await userEvent.click(canvasElement);
   },
 };
 
