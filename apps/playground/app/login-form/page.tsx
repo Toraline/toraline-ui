@@ -72,6 +72,10 @@ export default function LoginFormPage() {
         <LoginForm error="The email or the password is not correct." onSubmit={() => {}} />
       </Section>
 
+      <Section title="With a button that shows the password">
+        <LoginForm passwordToggle onSubmit={() => {}} />
+      </Section>
+
       <Section title="With own labels">
         <LoginForm
           labels={{

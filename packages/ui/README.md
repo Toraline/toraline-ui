@@ -2995,14 +2995,16 @@ import { LoginForm } from "@toraline.tech/ui";
 | Prop | Values | Meaning |
 |---|---|---|
 | `onSubmit` | A function | Called with `{ email, password }` when the person sends the form with both fields filled. The email has no space at its ends |
-| `labels` | An object, each key optional | The texts: `email`, `password`, `submit`, `emailRequired`, `passwordRequired`. A missing text is the English one: "Email", "Password", "Log in", "Type your email.", "Type your password." |
+| `labels` | An object, each key optional | The texts: `email`, `password`, `submit`, `emailRequired`, `passwordRequired`, and the two names of the button of `passwordToggle`: `showPassword`, `hidePassword`. A missing text is the English one: "Email", "Password", "Log in", "Type your email.", "Type your password.", "Show password", "Hide password" |
 | `error` | Text or elements | The error of a failed sign-in. It is shown above the button, in a region with `role="alert"`, which a screen reader reads at once. The fields keep what was typed |
 | `pending` | `true` or `false` | `true` while the sign-in request runs: the button shows a spinner and has `aria-busy="true"`, and a press or the Enter key sends nothing. The fields can still be typed in |
+| `passwordToggle` | `true` or `false` | `true`: a button with an eye inside the password field, at the right side. A press shows the password as text, and one more press hides it. When missing: `false`, and the field has no button |
 
 - The parts are 16 pixels apart, one above the other. The error box has the classes `border-error`, `bg-error` and `text-error`.
 - A press on the button, or the Enter key in a field, with an empty field sends nothing: each empty field gets the message of `labels` under it, linked to it by `Field` (`aria-describedby` and `aria-invalid="true"`), and the focus moves to the first empty field. The message goes away when the person fills the field. An email of spaces only counts as empty.
 - The email field has `type="email"` and `autoComplete="username"`; the password field has `type="password"` and `autoComplete="current-password"`. The form has `noValidate`, so the browser shows no message of its own.
 - Main native element: the `<form>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `email-field` and `password-field` (the two `Field`), `alert` (the error box) and `submit` (the button).
+- With `passwordToggle` the password is hidden at the start, and the button never sends the form. It is an [`IconButton`](#iconbutton) of 40 pixels, and of 32 pixels from the breakpoint `lg`. Its name changes with the state: `showPassword`, then `hidePassword`. The button that Microsoft Edge adds to a password field is hidden. The button has the `data-slot` `password-toggle`, and the `<div>` around the field and the button has `password-wrapper`. A theme that sets the padding of a field in its own CSS leaves room for the button there: 48 pixels, and 40 from the breakpoint `lg`.
 - The types `LoginFormProps`, `LoginFormLabels` and `LoginFormCredentials` are exported.
 - It is a Client Component, because it holds what the person typed. `onSubmit` is a function, so the file of the app that uses it is a Client Component too.
 
