@@ -66,12 +66,15 @@ type PasswordInputProps = Omit<TextInputProps, "type" | "size" | "icon"> & {
  * A password field with a button inside it that shows the password as text,
  * and hides it again. The password is hidden at the start. Every other prop
  * and "ref" go to the <input>.
+ *
+ * The <div> around them is not named "wrapper", as the one of a TextInput with
+ * an icon: a theme can move the text of that one to the right of its icon.
  */
 export function PasswordInput({ showLabel, hideLabel, className, ...inputProps }: PasswordInputProps) {
   const [isVisible, setIsVisible] = useState(false);
 
   return (
-    <div className="relative w-full" data-slot="wrapper">
+    <div className="relative w-full" data-slot="password-wrapper">
       <TextInput
         // Without these 3, a browser corrects or checks the spelling of a password that is shown as text.
         autoCapitalize="none"

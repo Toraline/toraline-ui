@@ -195,6 +195,8 @@ describe("LoginForm", () => {
     await user.type(getEmail(), "ana@example.com");
     await user.type(getPassword(), "sample-password");
     expect(getPassword().type).toBe("password");
+    // Not "wrapper", the name of a field with an icon at its left side: a theme can style that one.
+    expect(getPassword().parentElement?.getAttribute("data-slot")).toBe("password-wrapper");
 
     await user.click(screen.getByRole("button", { name: "Show password" }));
     expect(getPassword().type).toBe("text");
