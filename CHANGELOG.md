@@ -6,22 +6,25 @@ The old package `@toraline/toraline-ui` (versions 0 and 1) is not in this list.
 
 The date of a version is the date in the local time of the person who started the release. The releases so far were started from Brasília (UTC-3). The time that npm records for a version is in UTC, and can be the next day.
 
-## Next version
+## 0.4.3 (2026-12-23)
+
+The login form can have a button that shows and hides the password. Nothing breaks: an app written for 0.4.2 builds unchanged. Only `@toraline.tech/ui` has something new; `@toraline.tech/tokens` has the same content as 0.4.2.
 
 ### New
 
-- Steps: the steps of a task side by side, with a line and a name for each one, which shows the open step and the ones before it (OPS-83).
-- ProgressBar: with the prop `segmented` the bar has one part for each unit of `max`, for example 4 of 5 places, and the text shows the two numbers ("4/5"). Without it nothing changes (OPS-84).
+- LoginForm: with the prop `passwordToggle` the password field has a button with an eye that shows the password as text and hides it again, with its two names in `labels` (`showPassword`, `hidePassword`). Without it nothing changes (OPS-86).
 
 ## 0.4.2 (2026-12-23)
 
-A grid of photos has its two tiles: one that shows a photo, with a label and buttons, and one that adds a photo. An item of the bottom menu of a phone can be a button, for example to log out. Nothing breaks when an app gives its items to `BottomNav`. An app whose own code reads `href` from a value of the type `BottomNavItem` now gets `string | undefined`, and must check it. Only `@toraline.tech/ui` has something new; `@toraline.tech/tokens` has the same content as 0.4.1.
+A grid of photos has its two tiles: one that shows a photo, with a label and buttons, and one that adds a photo. An item of the bottom menu of a phone can be a button, for example to log out. An app can show which step of a task is open, and a progress bar can have one part for each unit. Nothing breaks when an app gives its items to `BottomNav`. An app whose own code reads `href` from a value of the type `BottomNavItem` now gets `string | undefined`, and must check it. Only `@toraline.tech/ui` has something new; `@toraline.tech/tokens` has the same content as 0.4.1.
 
 ### New
 
 - PhotoTile: one photo in a grid of photos, with a place for a label, a place for buttons, an optional press on the photo, and the states sending, failed and no photo (OPS-73).
 - AddPhotoTile: the tile that adds a photo, which opens the camera or the files of the device and gives the files to the app, one or more than one at a time (OPS-73).
 - BottomNav: an item can have `onClick` in the place of `href`. It is then a button, for example to log out, and it is never the current item. Without it nothing changes (OPS-81).
+- Steps: the steps of a task side by side, with a line and a name for each one, which shows the open step and the ones before it (OPS-83).
+- ProgressBar: with the prop `segmented` the bar has one part for each unit of `max`, for example 4 of 5 places, and the text shows the two numbers ("4/5"). Without it nothing changes (OPS-84).
 
 ## 0.4.1 (2026-12-22)
 

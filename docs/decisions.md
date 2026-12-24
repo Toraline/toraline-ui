@@ -12,6 +12,16 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-23 - A button that shows the password: `passwordToggle` in LoginForm (OPS-86)
+- Decision: off when the prop is missing. With it on for everyone, an app in another language would get a button with an English name after an update.
+- Decision: the name of the button changes ("Show password", "Hide password"), and there is no `aria-pressed`. With both, a screen reader would say "Hide password, pressed", which has two meanings.
+- Decision: `showPassword` and `hidePassword` are optional in the type `LoginFormLabels`, with English defaults. As required keys, an app that already uses the type would not build after the update.
+- Decision: the button has no border. Only the focus ring of the library shows, while the button has the keyboard focus.
+- Decision: the two icons are drawn by the library, as the cross of `CloseButton`: they are part of the component, so the app gives none.
+- Decision: the password field with the button is a file of `login-form`, not an export. Only the login needs it today.
+- Alternatives: a place at the right side of `TextInput` for any button (more than this needs; OPS-80 asks for a clear button there); a checkbox "Show password" under the field.
+- Decided by: Juliana, 2026-12-23 (an icon button inside the field, at the right side, with no border; the two texts are optional); the name of the prop and the rest, agent, to be confirmed in review.
+
 ## 2026-12-23 - A progress bar in parts: `segmented` in ProgressBar (OPS-84)
 - Decision: a prop of `ProgressBar`, not a new component. The name, the value and what a screen reader gets are the same.
 - Decision: without `valueText` the text is the two numbers ("4/5"), not the percentage: with few units a person counts them. A value over `max` shows its real number ("6/5") and fills every part, and `aria-valuenow` stays at `max`, because ARIA does not allow more.
