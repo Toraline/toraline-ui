@@ -715,6 +715,45 @@ const priceError = price !== null && Number.isNaN(price) ? "Type a number, for e
 - Elemento nativo principal: o `<input>`. `className`, todas as outras props e `ref` vão para ele, como no TextInput. Uma classe de largura do app (`w-24`) substitui a largura total.
 - O tipo `DecimalInputProps` é exportado. Ele não tem `"use client"`.
 
+### `FileUpload`
+
+Um controle de formulário que recebe um arquivo: a pessoa escolhe o arquivo ou o solta na área. Ele não tem rótulo próprio: coloque-o dentro de [`Field`](#field).
+
+```tsx
+"use client";
+
+import { Field, FileUpload } from "@toraline.tech/ui";
+
+<Field label="Photo ID" hint="PDF, JPG or PNG, up to 10 MB." error={uploadError}>
+  <FileUpload
+    accept=".pdf,image/jpeg,image/png"
+    fileName={file?.name}
+    loading={isUploading}
+    progress={progress}
+    onFileSelect={(chosen) => checkAndSend(chosen)}
+  />
+</Field>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `onFileSelect` | `(file: File) => void`. Obrigatório | Chamada com o arquivo que a pessoa escolheu ou soltou. O app confere o tamanho e o tipo, e envia |
+| `fileName` | Texto | O nome do arquivo atual. Quando falta: a área está vazia |
+| `fileMeta` | Texto ou elementos | Uma segunda linha sobre o arquivo atual, por exemplo o tamanho |
+| `loading` | `true`, `false` (padrão) | `true` enquanto o arquivo é enviado. Pressionar ou soltar um arquivo não faz nada, e a área mantém o foco do teclado |
+| `progress` | Um número de 0 a 100 | Quanto foi enviado, como uma barra de progresso. Quando falta durante `loading`: um círculo que gira |
+| `actions` | Elementos | Controles abaixo da área, por exemplo "Try again". Pressionar um deles não escolhe um arquivo |
+| `labels` | `{ choose, replace, uploading }` | Os textos. Cada um que falta fica em inglês: "Choose a file or drop it here", "Choose another file", "Uploading" |
+| `accept` | O atributo HTML | Os tipos de arquivo que a pessoa pode escolher. Ele não impede um arquivo solto de outro tipo, então o app também confere |
+| `disabled` | O atributo HTML | Nenhum arquivo pode ser escolhido. A área tem metade da opacidade |
+
+- Um envio que falhou é o `error` de `Field`: a borda fica vermelha e a mensagem aparece abaixo da área.
+- É um `<input type="file">` de verdade. Depois de cada escolha ele fica vazio de novo, então o mesmo arquivo pode ser escolhido duas vezes. O arquivo está só em `onFileSelect`: um formulário enviado não o tem.
+- Teclado: Tab leva o foco até ele, Enter e Espaço abrem os arquivos do aparelho.
+- Leitor de tela: o rótulo de `Field` é o nome dele. O que a área mostra é a descrição, seguida da dica ou da mensagem de erro. Sem `Field`, passe `aria-label`.
+- Elemento nativo principal: o `<input>`. `className` vai para o elemento mais externo. Todas as outras props e `ref` vão para o `<input>`. As partes internas têm `data-slot`: `area`, `content`, `input`, `upload-icon`, `spinner`, `choose`, `file-name`, `file-meta`, `replace`, `uploading`, `actions`.
+- Os tipos `FileUploadProps` e `FileUploadLabels` são exportados. Ele tem `"use client"`.
+
 ### `Checkbox` e `CheckboxControl`
 
 `Checkbox` é uma caixa de seleção com o seu label. `CheckboxControl` é só a caixa, para uma lista ou uma tabela que tem o seu próprio label.

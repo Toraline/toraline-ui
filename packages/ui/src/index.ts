@@ -331,6 +331,9 @@ export type { PhotoPickerOrientation, PhotoPickerPhoto, PhotoPickerProps } from 
 // OPS-73: PhotoTile and AddPhotoTile
 export { AddPhotoTile, PhotoTile, photoTileSizes, photoTileStatuses } from "./photo-tile/index.js";
 export type { AddPhotoTileProps, PhotoTileProps, PhotoTileSize, PhotoTileStatus } from "./photo-tile/index.js";
+// OPS-88: FileUpload
+export { FileUpload } from "./file-upload/index.js";
+export type { FileUploadLabels, FileUploadProps } from "./file-upload/index.js";
 // OPS-83: Steps
 export { Steps } from "./steps/index.js";
 export type { StepsProps } from "./steps/index.js";

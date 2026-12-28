@@ -715,6 +715,45 @@ const priceError = price !== null && Number.isNaN(price) ? "Type a number, for e
 - Main native element: the `<input>`. `className`, every other prop and `ref` go to it, as in TextInput. A width class of the app (`w-24`) replaces the full width.
 - The type `DecimalInputProps` is exported. It has no `"use client"`.
 
+### `FileUpload`
+
+A form control that takes one file: the person chooses it or drops it on the area. It has no label of its own: put it inside [`Field`](#field).
+
+```tsx
+"use client";
+
+import { Field, FileUpload } from "@toraline.tech/ui";
+
+<Field label="Photo ID" hint="PDF, JPG or PNG, up to 10 MB." error={uploadError}>
+  <FileUpload
+    accept=".pdf,image/jpeg,image/png"
+    fileName={file?.name}
+    loading={isUploading}
+    progress={progress}
+    onFileSelect={(chosen) => checkAndSend(chosen)}
+  />
+</Field>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `onFileSelect` | `(file: File) => void`. Required | Called with the file the person chose or dropped. The app checks its size and type, and sends it |
+| `fileName` | Text | The name of the current file. When missing: the area is empty |
+| `fileMeta` | Text or elements | A second line about the current file, for example its size |
+| `loading` | `true`, `false` (default) | `true` while the file is being sent. A press or a dropped file does nothing, and the area keeps the keyboard focus |
+| `progress` | A number from 0 to 100 | How much was sent, as a progress bar. When missing while `loading`: a turning circle |
+| `actions` | Elements | Controls under the area, for example "Try again". A press on them does not choose a file |
+| `labels` | `{ choose, replace, uploading }` | The texts. Each missing one is in English: "Choose a file or drop it here", "Choose another file", "Uploading" |
+| `accept` | The HTML attribute | The types of file the person can choose. It does not stop a dropped file of another type, so the app checks it too |
+| `disabled` | The HTML attribute | No file can be chosen. The area has half of its opacity |
+
+- A failed upload is the `error` of `Field`: the border gets red and the message shows under the area.
+- It is a real `<input type="file">`. After each choice it is empty again, so the same file can be chosen twice. The file is only in `onFileSelect`: a form that is sent does not have it.
+- Keyboard: Tab moves the focus to it, Enter and Space open the files of the device.
+- Screen reader: the label of `Field` is its name. What the area shows is its description, followed by the hint or the error message. With no `Field`, give `aria-label`.
+- Main native element: the `<input>`. `className` goes to the outermost element. Every other prop and `ref` go to the `<input>`. The inner parts have `data-slot`: `area`, `content`, `input`, `upload-icon`, `spinner`, `choose`, `file-name`, `file-meta`, `replace`, `uploading`, `actions`.
+- The types `FileUploadProps` and `FileUploadLabels` are exported. It has `"use client"`.
+
 ### `Checkbox` and `CheckboxControl`
 
 `Checkbox` is a checkbox with its label. `CheckboxControl` is only the box, for a list or a table that has its own label.
