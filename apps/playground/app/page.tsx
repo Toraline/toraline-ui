@@ -121,6 +121,11 @@ export default function Page() {
         </a>
       </p>
       <p className="mt-2">
+        <a className="text-brand underline" href="/document-row">
+          DocumentRow: a document in a list, with its status, who acts next and what went wrong
+        </a>
+      </p>
+      <p className="mt-2">
         <a className="text-brand underline" href="/issue-message">
           IssueMessage: what is wrong with one thing, why, and how to fix it
         </a>

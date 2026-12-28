@@ -2206,6 +2206,57 @@ import { ListItem } from "@toraline.tech/ui";
 - A lista `listItemSizes` e os tipos `ListItemProps` e `ListItemSize` são exportados.
 - Ele não tem `"use client"`: também renderiza em um Server Component. Um item com `onClick` precisa de um Client Component em volta dele, porque uma função não pode ir de um Server Component para o navegador.
 
+### `DocumentRow`
+
+Um documento em uma lista: o que é, onde está, de quem é a vez, e o que deu errado.
+
+```tsx
+import { IdCard } from "lucide-react";
+import Link from "next/link";
+import { Button, DocumentRow, IssueMessage, StatusBadge } from "@toraline.tech/ui";
+
+<ul>
+  <li>
+    <DocumentRow
+      icon={IdCard}
+      title="Photo ID"
+      meta="Proves who you are"
+      status={<StatusBadge label="Needs fix" variant="error" dot />}
+      nextStep="Your turn: see what to fix"
+      href="/documents/photo-id"
+      linkComponent={Link}
+      issue={
+        <IssueMessage
+          title="Your ID has expired"
+          fix="Upload a current passport or driver's license."
+          action={<Button size="sm">Upload a new ID</Button>}
+        />
+      }
+    />
+  </li>
+</ul>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `title` | Texto ou elementos. Obrigatório | O nome do documento. Um nome longo continua na próxima linha |
+| `meta` | Texto ou elementos | Uma segunda linha, por exemplo por que o documento é necessário |
+| `status` | Elementos. Obrigatório | O estado do documento, em geral um [`StatusBadge`](#statusbadge). Os status e as cores são do app |
+| `nextStep` | Texto ou elementos | De quem é a vez, e até quando |
+| `action` | Elementos | A ação principal, em geral um `Button` do tamanho `sm` |
+| `issue` | Elementos | O que deu errado, em geral um [`IssueMessage`](#issuemessage). Aparece abaixo da linha, na largura toda |
+| `icon` | Um componente de ícone | Um ícone antes do texto, em um quadro de 40 pixels. É decoração |
+| `href` | Um endereço | Com ele, o título é um link |
+| `onOpen` | `() => void` | Com ela e sem `href`, o título é um botão |
+| `linkComponent` | Um componente. Quando falta: `"a"` | O componente que desenha o link. Um app Next.js passa o `Link` de `next/link` |
+
+- Só o título abre o documento. O resto da linha não é pressionado, porque pode ter botões.
+- A partir do breakpoint `sm`, o status e a ação ficam à direita. Em um celular eles ficam abaixo do texto.
+- Coloque cada linha dentro de um `<li>` de uma lista, em geral em um [`Card`](#card). Para um registro com textos curtos, veja [`ListItem`](#listitem).
+- Teclado: Tab leva o foco até o título quando ele abre o documento, depois até a ação e os controles do problema.
+- Elemento nativo principal: a `<div>` mais externa. `className`, todas as outras props e `ref` vão para ela. As partes internas têm `data-slot`: `row`, `main`, `icon`, `text`, `title`, `meta`, `next-step`, `end`, `issue`.
+- O tipo `DocumentRowProps` é exportado. Ele não tem `"use client"`.
+
 ### `DetailPanel`
 
 O detalhe do registro selecionado, mostrado ao lado de uma lista. Ele não cobre a página e não prende o foco dentro dele: a lista ainda pode ser usada.

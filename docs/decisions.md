@@ -12,6 +12,15 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-28 - A document in a list: DocumentRow (OPS-89)
+- Decision: a new component. `ListItem` cuts a long title, and its whole row is one link or button. `DocumentRow` shows the whole title, and has a place for the next step and for a problem.
+- Decision: only the title opens the document. The row has buttons, and a button inside a link is not valid HTML.
+- Decision: `status` is an element, usually a `StatusBadge`. The library has no list of statuses, because each app has its own.
+- Decision: `status` is required and `nextStep` is not. A document with nothing left to do may have no next step.
+- Decision: under the breakpoint `sm`, the status and the action are under the text and start where the text starts.
+- Alternatives: more props in `ListItem` (its row is made for one press and short texts); a table (it does not fit on a phone).
+- Decided by: agent, to be confirmed in review.
+
 ## 2026-12-28 - What is wrong with one thing: IssueMessage (OPS-87)
 - Decision: a new component next to `StateMessage`. `StateMessage` has one text, for a list or a page that failed to load. `IssueMessage` has three (what is wrong, why, how to fix it), for one thing the person has to correct.
 - Decision: `fix` is required and `reason` is not. TypeScript refuses a problem with no next step.

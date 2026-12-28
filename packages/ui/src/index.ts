@@ -337,6 +337,9 @@ export type { StepsProps } from "./steps/index.js";
 // OPS-87: IssueMessage
 export { IssueMessage, issueMessageVariants } from "./issue-message/index.js";
 export type { IssueMessageProps, IssueMessageVariant } from "./issue-message/index.js";
+// OPS-89: DocumentRow
+export { DocumentRow } from "./document-row/index.js";
+export type { DocumentRowProps } from "./document-row/index.js";
 // OPS-23: StateMessage
 export { StateMessage, stateMessageKinds } from "./state-message/index.js";
 export type { StateMessageKind, StateMessageProps } from "./state-message/index.js";

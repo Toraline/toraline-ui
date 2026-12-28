@@ -99,6 +99,7 @@ import {
   Skeleton,
   SkeletonGroup,
   SkeletonValue,
+  DocumentRow,
   IssueMessage,
   issueMessageVariants,
   StateMessage,
@@ -653,6 +654,10 @@ function AppComponentsExamples() {
           action={<Button size="sm">Try again</Button>}
         />
       ))}
+      {/* OPS-89: DocumentRow */}
+      <DocumentRow title="Photo ID" meta="An ID" status="Needed" nextStep="Your turn" issue="Expired" icon={PlusIcon} href="/id" />
+      <DocumentRow title="A contract" status="Verified" onOpen={() => {}} />
+      <DocumentRow title="A form" status="Checking" />
       {/* OPS-79: PhotoPicker */}
       {photoPickerOrientations.map((orientation) => (
         <PhotoPicker
