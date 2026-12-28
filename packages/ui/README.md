@@ -3073,6 +3073,34 @@ import { Panel, Skeleton, SkeletonGroup, SkeletonValue } from "@toraline.tech/ui
 - Main native element: the `<span>` of `Skeleton` and of `SkeletonValue`, the `<div>` of `SkeletonGroup`. `className`, every other prop and `ref` go to it. `data-slot`: `skeleton`, `skeleton-value`, `skeleton-group`, and `label` on the sentence of the group.
 - The types `SkeletonProps`, `SkeletonValueProps` and `SkeletonGroupProps` are exported. No file has `"use client"`.
 
+### `IssueMessage`
+
+What is wrong with one thing, why, and how to fix it, for example a document that was sent back.
+
+```tsx
+import { Button, IssueMessage } from "@toraline.tech/ui";
+
+<IssueMessage
+  title="Your ID has expired"
+  reason="It expired on March 12, 2026."
+  fix="Upload a current passport or driver's license."
+  action={<Button size="sm" onClick={startUpload}>Upload a new ID</Button>}
+/>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `title` | Text or elements. Required | What is wrong |
+| `reason` | Text or elements | Why it is wrong |
+| `fix` | Text or elements. Required | How to fix it. It is required, so a problem always has a next step |
+| `action` | Elements | A control 12 pixels under the text, usually a `Button` |
+| `variant` | `"error"` (default), `"warning"` | `error`: the person cannot go on until it is fixed. `warning`: they can |
+
+- It has no `role`, so a page that opens with three problems does not interrupt a screen reader three times. Give `role="alert"` when the message shows after something the person just did.
+- For a list or a page that failed to load, see [`StateMessage`](#statemessage). For the error of a form control, see [`Field`](#field).
+- Main native element: the `<div>`. `className`, every other prop and `ref` go to it. It has `data-variant`; the inner parts have `data-slot`: `error-icon`, `content`, `title`, `reason`, `fix`, `action`.
+- The list `issueMessageVariants` and the types `IssueMessageProps` and `IssueMessageVariant` are exported. It has no `"use client"`.
+
 ### `StateMessage`
 
 One line that says the state of a list or a page, loading, empty or failed, in a bordered box.

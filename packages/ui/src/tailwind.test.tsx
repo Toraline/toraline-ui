@@ -99,6 +99,8 @@ import {
   Skeleton,
   SkeletonGroup,
   SkeletonValue,
+  IssueMessage,
+  issueMessageVariants,
   StateMessage,
   TagBadge,
   UserMenu,
@@ -639,6 +641,17 @@ function AppComponentsExamples() {
         <StateMessage key={kind} kind={kind} action={<Button size="sm">Try again</Button>}>
           The orders, {kind}.
         </StateMessage>
+      ))}
+      {/* OPS-87: IssueMessage */}
+      {issueMessageVariants.map((variant) => (
+        <IssueMessage
+          key={variant}
+          variant={variant}
+          title="The file cannot be read"
+          reason="The photo is not clear."
+          fix="Take it again."
+          action={<Button size="sm">Try again</Button>}
+        />
       ))}
       {/* OPS-79: PhotoPicker */}
       {photoPickerOrientations.map((orientation) => (

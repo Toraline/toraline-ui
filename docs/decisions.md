@@ -12,6 +12,14 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-28 - What is wrong with one thing: IssueMessage (OPS-87)
+- Decision: a new component next to `StateMessage`. `StateMessage` has one text, for a list or a page that failed to load. `IssueMessage` has three (what is wrong, why, how to fix it), for one thing the person has to correct.
+- Decision: `fix` is required and `reason` is not. TypeScript refuses a problem with no next step.
+- Decision: no `role`. A page can open with several problems, and `role="alert"` on each one interrupts a screen reader each time. The app gives the role when the message shows after something the person did.
+- Decision: both variants show the error icon of the library. The variants differ in color, and the title says what is wrong.
+- Alternatives: three texts in `StateMessage` (it would have two uses, and its error is always an alert); `EmptyState` (a card with a large icon, for a page).
+- Decided by: agent, to be confirmed in review.
+
 ## 2026-12-23 - A button that shows the password: `passwordToggle` in LoginForm (OPS-86)
 - Decision: off when the prop is missing. With it on for everyone, an app in another language would get a button with an English name after an update.
 - Decision: the name of the button changes ("Show password", "Hide password"), and there is no `aria-pressed`. With both, a screen reader would say "Hide password, pressed", which has two meanings.

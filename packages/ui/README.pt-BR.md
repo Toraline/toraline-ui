@@ -3073,6 +3073,34 @@ import { Panel, Skeleton, SkeletonGroup, SkeletonValue } from "@toraline.tech/ui
 - Elemento nativo principal: o `<span>` de `Skeleton` e de `SkeletonValue`, o `<div>` de `SkeletonGroup`. `className`, todas as outras props e `ref` vão para ele. `data-slot`: `skeleton`, `skeleton-value`, `skeleton-group`, e `label` na frase do grupo.
 - Os tipos `SkeletonProps`, `SkeletonValueProps` e `SkeletonGroupProps` são exportados. Nenhum arquivo tem `"use client"`.
 
+### `IssueMessage`
+
+O que está errado com uma coisa, por que, e como corrigir, por exemplo um documento que foi devolvido.
+
+```tsx
+import { Button, IssueMessage } from "@toraline.tech/ui";
+
+<IssueMessage
+  title="Your ID has expired"
+  reason="It expired on March 12, 2026."
+  fix="Upload a current passport or driver's license."
+  action={<Button size="sm" onClick={startUpload}>Upload a new ID</Button>}
+/>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `title` | Texto ou elementos. Obrigatório | O que está errado |
+| `reason` | Texto ou elementos | Por que está errado |
+| `fix` | Texto ou elementos. Obrigatório | Como corrigir. É obrigatório, então um problema sempre tem um próximo passo |
+| `action` | Elementos | Um controle 12 pixels abaixo do texto, em geral um `Button` |
+| `variant` | `"error"` (padrão), `"warning"` | `error`: a pessoa não pode continuar até corrigir. `warning`: ela pode |
+
+- Ele não tem `role`, então uma página que abre com três problemas não interrompe um leitor de tela três vezes. Passe `role="alert"` quando a mensagem aparece depois de algo que a pessoa acabou de fazer.
+- Para uma lista ou uma página que não carregou, veja [`StateMessage`](#statemessage). Para o erro de um controle de formulário, veja [`Field`](#field).
+- Elemento nativo principal: a `<div>`. `className`, todas as outras props e `ref` vão para ela. Ela tem `data-variant`; as partes internas têm `data-slot`: `error-icon`, `content`, `title`, `reason`, `fix`, `action`.
+- A lista `issueMessageVariants` e os tipos `IssueMessageProps` e `IssueMessageVariant` são exportados. Ele não tem `"use client"`.
+
 ### `StateMessage`
 
 Uma linha que diz o estado de uma lista ou de uma página, carregando, vazia ou com falha, em uma caixa com borda.
