@@ -1,5 +1,6 @@
+import { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { Button, IssueMessage, issueMessageVariants } from "@toraline.tech/ui";
 
 /**
@@ -64,6 +65,57 @@ export const Variants: Story = {
   ),
 };
 
+/**
+ * With "onClose" the message has a button with a cross. The story closes the
+ * first message. The app hides it, and moves the keyboard focus to the button
+ * that shows it again.
+ */
+export const CanBeClosed: Story = {
+  render: function CanBeClosed(args) {
+    const [isOpen, setIsOpen] = useState(true);
+    const showRef = useRef<HTMLButtonElement>(null);
+    return (
+      <div className="grid gap-4">
+        {isOpen ? (
+          <IssueMessage
+            {...args}
+            closeLabel="Close: your ID has expired"
+            onClose={() => {
+              setIsOpen(false);
+              showRef.current?.focus();
+            }}
+          />
+        ) : null}
+        <IssueMessage
+          variant="warning"
+          title="Your ID expires soon"
+          fix="You can go on. Upload the new one when you have it."
+          onClose={() => {}}
+          closeLabel="Close: your ID expires soon"
+        />
+        <Button
+          ref={showRef}
+          variant="secondary"
+          size="sm"
+          className="justify-self-start"
+          onClick={() => setIsOpen(true)}
+        >
+          Show the first message again
+        </Button>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Close: your ID has expired" }));
+    await expect(canvas.queryByText("Your ID has expired")).toBeNull();
+    const show = canvas.getByRole("button", { name: "Show the first message again" });
+    await expect(show).toHaveFocus();
+    await userEvent.click(show);
+    await expect(canvas.getByText("Your ID has expired")).toBeVisible();
+  },
+};
+
 /** The fewest parts: what is wrong and how to fix it. */
 export const OnlyTheFix: Story = {
   args: { reason: undefined, action: undefined, title: "The photo is not clear", fix: "Take it again in a place with more light." },
@@ -75,6 +127,7 @@ export const SmallScreen: Story = {
     title: "The file scan_of_my_passport_first_and_second_page_final_version.pdf cannot be read",
     reason: "The names and the dates are not clear enough to be compared with your registration.",
     fix: "Scan the page again with more light, or take a photo with the whole page inside the picture.",
+    onClose: fn(),
   },
   decorators: [
     (Story) => (

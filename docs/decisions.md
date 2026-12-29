@@ -27,8 +27,9 @@ Format of one entry:
 - Decision: `fix` is required and `reason` is not. TypeScript refuses a problem with no next step.
 - Decision: no `role`. A page can open with several problems, and `role="alert"` on each one interrupts a screen reader each time. The app gives the role when the message shows after something the person did.
 - Decision: both variants show the error icon of the library. The variants differ in color, and the title says what is wrong.
+- Decision: `onClose` adds a button with a cross, as in `DetailPanel`. It is a prop and not a variant, so an error and a warning can both have it. The app hides the message, because it knows if the problem is still there.
 - Alternatives: three texts in `StateMessage` (it would have two uses, and its error is always an alert); `EmptyState` (a card with a large icon, for a page).
-- Decided by: agent, to be confirmed in review.
+- Decided by: Juliana, 2026-12-28 (it can be closed); the rest, agent, to be confirmed in review.
 
 ## 2026-12-23 - A button that shows the password: `passwordToggle` in LoginForm (OPS-86)
 - Decision: off when the prop is missing. With it on for everyone, an app in another language would get a button with an English name after an update.

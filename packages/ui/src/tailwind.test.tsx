@@ -652,6 +652,7 @@ function AppComponentsExamples() {
           reason="The photo is not clear."
           fix="Take it again."
           action={<Button size="sm">Try again</Button>}
+          onClose={() => {}}
         />
       ))}
       {/* OPS-89: DocumentRow */}

@@ -3152,8 +3152,11 @@ import { Button, IssueMessage } from "@toraline.tech/ui";
 | `fix` | Texto ou elementos. Obrigatório | Como corrigir. É obrigatório, então um problema sempre tem um próximo passo |
 | `action` | Elementos | Um controle 12 pixels abaixo do texto, em geral um `Button` |
 | `variant` | `"error"` (padrão), `"warning"` | `error`: a pessoa não pode continuar até corrigir. `warning`: ela pode |
+| `onClose` | `() => void` | Com ela, a mensagem tem um botão com um X. O app então deixa de mostrar a mensagem |
+| `closeLabel` | Texto. Quando falta: `"Close"` | O nome desse botão para um leitor de tela |
 
 - Ele não tem `role`, então uma página que abre com três problemas não interrompe um leitor de tela três vezes. Passe `role="alert"` quando a mensagem aparece depois de algo que a pessoa acabou de fazer.
+- Quando a mensagem é fechada o botão some, então o app move o foco do teclado, por exemplo para o título da lista. Com várias mensagens, diga em `closeLabel` qual delas o botão fecha.
 - Para uma lista ou uma página que não carregou, veja [`StateMessage`](#statemessage). Para o erro de um controle de formulário, veja [`Field`](#field).
 - Elemento nativo principal: a `<div>`. `className`, todas as outras props e `ref` vão para ela. Ela tem `data-variant`; as partes internas têm `data-slot`: `error-icon`, `content`, `title`, `reason`, `fix`, `action`.
 - A lista `issueMessageVariants` e os tipos `IssueMessageProps` e `IssueMessageVariant` são exportados. Ele não tem `"use client"`.
