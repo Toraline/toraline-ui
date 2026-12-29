@@ -30,6 +30,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 const text = {
   loading: "Loading the todos.",
   empty: "You have no todo yet.",
+  warning: "Some todos are not saved yet.",
   error: "The todos could not be loaded.",
 };
 
@@ -40,6 +41,11 @@ const action = {
     </Button>
   ),
   empty: <Button size="sm">New todo</Button>,
+  warning: (
+    <Button variant="secondary" size="sm">
+      Save now
+    </Button>
+  ),
   error: (
     <Button variant="secondary" size="sm">
       Try again
@@ -52,9 +58,10 @@ export default function StateMessagePage() {
     <main className="mx-auto max-w-3xl p-8">
       <h1 className="font-heading text-3xl font-semibold text-brand">StateMessage</h1>
       <p className="mt-4">
-        One line that says the state of a list or a page: loading, empty or failed, in a bordered
-        box. &quot;loading&quot; and &quot;empty&quot; are read by a screen reader when it has time
-        (role &quot;status&quot;); &quot;error&quot; is read at once (role &quot;alert&quot;).
+        A message in a bordered box: the state of a list or a page, or what is wrong with one thing,
+        why, and how to fix it. &quot;loading&quot;, &quot;empty&quot; and &quot;warning&quot; are read
+        by a screen reader when it has time (role &quot;status&quot;); &quot;error&quot; is read at once
+        (role &quot;alert&quot;).
       </p>
       <p className="mt-2">
         <Link className="text-brand underline" href="/components">
@@ -75,6 +82,23 @@ export default function StateMessagePage() {
           {stateMessageKinds.map((kind) => (
             <StateMessage key={kind} kind={kind} action={action[kind]}>
               {text[kind]}
+            </StateMessage>
+          ))}
+        </Row>
+      </Section>
+
+      <Section title="With a title and how to fix it (OPS-87)">
+        <Row label="They are part of the page, so they have no role">
+          {(["error", "warning"] as const).map((kind) => (
+            <StateMessage
+              key={kind}
+              kind={kind}
+              announce={false}
+              title="Your ID has expired"
+              fix="Upload a current passport or driver's license."
+              action={<Button size="sm">Upload a new ID</Button>}
+            >
+              It expired on March 12, 2026.
             </StateMessage>
           ))}
         </Row>

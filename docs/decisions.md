@@ -12,6 +12,15 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-28 - What is wrong with one thing: StateMessage with a title and a fix (OPS-87)
+- Decision: `StateMessage` says it, with the kind `warning` and the props `title`, `fix`, `onClose` and `closeLabel`. A first version was a component of its own, `IssueMessage`. It had the same meaning and the same use, so it was removed before a release.
+- Decision: a message with only a text and an action has the same HTML and the same look as before.
+- Decision: with a title, the text has 14 pixels, and a warning and an error show the error icon. The meaning is then not only in the color.
+- Decision: `announce={false}` takes the role away. The role stays when the prop is missing, because the apps count on it. A list with several problems gives `announce={false}`, or each error interrupts a screen reader.
+- Decision: `onClose` is a prop and not a kind, so every kind can have it. The app hides the message, because it knows if the problem is still there.
+- Alternatives: the component `IssueMessage` (two components with one use); no role when there is a title (the role would change for a reason nobody sees).
+- Decided by: Juliana, 2026-12-28 (one component, and it can be closed); the names of the props and `announce`, agent, to be confirmed in review.
+
 ## 2026-12-28 - A form control that takes one file: FileUpload (OPS-88)
 - Decision: a new component. `AddPhotoTile` stays the tile that adds a photo to a grid. `FileUpload` holds one place for one file, goes inside `Field`, and shows the file again after it was sent.
 - Decision: the app holds the file and the state. The component never sends a file and never checks its size or type: `accept` does not stop a dropped file of another type.

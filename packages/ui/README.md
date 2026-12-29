@@ -3115,7 +3115,7 @@ import { Panel, Skeleton, SkeletonGroup, SkeletonValue } from "@toraline.tech/ui
 
 ### `StateMessage`
 
-One line that says the state of a list or a page, loading, empty or failed, in a bordered box.
+A message in a bordered box: the state of a list or a page (loading, empty or failed), or what is wrong with one thing, why, and how to fix it.
 
 ```tsx
 import { Button, StateMessage } from "@toraline.tech/ui";
@@ -3130,18 +3130,35 @@ import { Button, StateMessage } from "@toraline.tech/ui";
 >
   The todos could not be loaded.
 </StateMessage>
+
+<StateMessage
+  kind="error"
+  title="Your ID has expired"
+  fix="Upload a current passport or driver's license."
+  action={<Button size="sm" onClick={startUpload}>Upload a new ID</Button>}
+  onClose={hideMessage}
+>
+  It expired on March 12, 2026.
+</StateMessage>
 ```
 
 | Prop | Values | Meaning |
 |---|---|---|
-| `kind` | `loading`, `empty`, `error` | What the message says: the answer is not there yet, the answer has no rows, or the request failed. Required; the list `stateMessageKinds` has the three values |
-| `children` | Text or elements | The text of the message. The library holds no text: the app gives it, translated |
+| `kind` | `loading`, `empty`, `warning`, `error` | What the message says: the answer is not there yet, the answer has no rows, something needs care and the person can go on, or something failed or must be fixed. Required; the list `stateMessageKinds` has the four values |
+| `title` | Text or elements | What is wrong. With it, the texts have 14 pixels, and `warning` and `error` show an icon |
+| `children` | Text or elements. Required | The text of the message. With a `title`, it is the reason. The app gives it, translated |
+| `fix` | Text or elements | How to fix it, under the text |
 | `action` | Elements | A control under the text, for example a button that sends the request again |
+| `onClose` | `() => void` | With it, the message has a button with a cross. The app then stops showing the message |
+| `closeLabel` | Text. When missing: `"Close"` | The name of that button for a screen reader |
+| `announce` | `true` (when missing), `false` | `false`: no `role`, so a screen reader reads the message only when the person gets to it |
 
-- `loading` and `empty` have `role="status"`: a screen reader reads the text when it has time. `error` has `role="alert"`: it reads the text at once.
-- `loading` and `empty` have the quiet colors `border-default bg-surface text-secondary`; `error` has the error colors `border-error bg-error text-error`. The box has the corner `rounded-md`, a padding of 16 pixels, and the action 12 pixels under the text, both at the left.
+- `loading`, `empty` and `warning` have `role="status"`: a screen reader reads the text when it has time. `error` has `role="alert"`: it reads the text at once.
+- For messages that are part of the page, for example one for each document in a list, give `announce={false}`. Without it, each error interrupts a screen reader.
+- When the message is closed its button goes away, so the app moves the keyboard focus, for example to the title of the list. With several messages, say in `closeLabel` which one the button closes.
+- `loading` and `empty` have the quiet colors `border-default bg-surface text-secondary`; `warning` has `border-warning bg-warning text-warning`; `error` has `border-error bg-error text-error`. The box has the corner `rounded-md`, a padding of 16 pixels, and the action 12 pixels under the text, both at the left.
 - `loading` is a text, with no spinner. For gray shapes in the place of the content, see `Skeleton`. For the large form with an icon and a title, see [`EmptyState`](#emptystate).
-- Main native element: the `<div>`. `className`, every other prop and `ref` go to it. It has `data-variant` with the kind. The text is a `<p>` with `data-slot="text"`; the action is rendered as the app gives it.
+- Main native element: the `<div>`. `className`, every other prop and `ref` go to it. It has `data-variant` with the kind. The text is a `<p>` with `data-slot="text"`; the action is rendered as the app gives it. With a `title`, a `fix` or `onClose` there are also the parts `error-icon`, `content`, `texts`, `title` and `fix`.
 - The types `StateMessageProps` and `StateMessageKind` and the list `stateMessageKinds` are exported. It has no `"use client"`.
 
 ### `ActionBar`
