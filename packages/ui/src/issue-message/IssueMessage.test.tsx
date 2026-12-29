@@ -65,6 +65,22 @@ describe("IssueMessage", () => {
     expect(onFix).toHaveBeenCalledTimes(1);
   });
 
+  test("without onClose there is no button", () => {
+    render(<IssueMessage {...texts} />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  test("with onClose, a button with a name calls the app, also from the keyboard", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    const { rerender } = render(<IssueMessage {...texts} onClose={onClose} />);
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    await user.keyboard("{Enter}");
+    expect(onClose.mock.calls).toEqual([[], []]);
+    rerender(<IssueMessage {...texts} onClose={onClose} closeLabel="Fechar" />);
+    expect(screen.getByRole("button", { name: "Fechar" })).toBeTruthy();
+  });
+
   test("className, the other props and ref go to the outermost element", () => {
     const ref = createRef<HTMLDivElement>();
     const { container } = render(<IssueMessage {...texts} ref={ref} id="id-issue" className="p-2" />);

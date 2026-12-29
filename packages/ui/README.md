@@ -3095,8 +3095,11 @@ import { Button, IssueMessage } from "@toraline.tech/ui";
 | `fix` | Text or elements. Required | How to fix it. It is required, so a problem always has a next step |
 | `action` | Elements | A control 12 pixels under the text, usually a `Button` |
 | `variant` | `"error"` (default), `"warning"` | `error`: the person cannot go on until it is fixed. `warning`: they can |
+| `onClose` | `() => void` | With it, the message has a button with a cross. The app then stops showing the message |
+| `closeLabel` | Text. When missing: `"Close"` | The name of that button for a screen reader |
 
 - It has no `role`, so a page that opens with three problems does not interrupt a screen reader three times. Give `role="alert"` when the message shows after something the person just did.
+- When the message is closed its button goes away, so the app moves the keyboard focus, for example to the title of the list. With several messages, say in `closeLabel` which one the button closes.
 - For a list or a page that failed to load, see [`StateMessage`](#statemessage). For the error of a form control, see [`Field`](#field).
 - Main native element: the `<div>`. `className`, every other prop and `ref` go to it. It has `data-variant`; the inner parts have `data-slot`: `error-icon`, `content`, `title`, `reason`, `fix`, `action`.
 - The list `issueMessageVariants` and the types `IssueMessageProps` and `IssueMessageVariant` are exported. It has no `"use client"`.
