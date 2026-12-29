@@ -10,8 +10,8 @@ The date of a version is the date in the local time of the person who started th
 
 ### New
 
-- IssueMessage: what is wrong with one thing, why, and how to fix it, for example a document that was sent back, with a place for a button, the variants `error` and `warning`, and a button that closes it when the app gives `onClose` (OPS-87).
 - FileUpload: a form control that takes one file, chosen or dropped on it, with the states empty, sending (with a progress bar or a turning circle), done, failed and disabled. It goes inside `Field`, and `required` works in a native form (OPS-88).
+- StateMessage: the kind `warning`, a title, how to fix the problem, and a button that closes the message (`title`, `fix`, `onClose`, `closeLabel`). With `announce={false}` a screen reader does not interrupt the person, for example with one message for each row of a list. Without them nothing changes on the screen. An app whose code has one value for each `StateMessageKind` must add `warning`; `title` is now a text on the screen and not the HTML attribute (OPS-87).
 
 ## 0.4.3 (2026-12-23)
 

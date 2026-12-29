@@ -3113,40 +3113,9 @@ import { Panel, Skeleton, SkeletonGroup, SkeletonValue } from "@toraline.tech/ui
 - Elemento nativo principal: o `<span>` de `Skeleton` e de `SkeletonValue`, o `<div>` de `SkeletonGroup`. `className`, todas as outras props e `ref` vão para ele. `data-slot`: `skeleton`, `skeleton-value`, `skeleton-group`, e `label` na frase do grupo.
 - Os tipos `SkeletonProps`, `SkeletonValueProps` e `SkeletonGroupProps` são exportados. Nenhum arquivo tem `"use client"`.
 
-### `IssueMessage`
-
-O que está errado com uma coisa, por que, e como corrigir, por exemplo um documento que foi devolvido.
-
-```tsx
-import { Button, IssueMessage } from "@toraline.tech/ui";
-
-<IssueMessage
-  title="Your ID has expired"
-  reason="It expired on March 12, 2026."
-  fix="Upload a current passport or driver's license."
-  action={<Button size="sm" onClick={startUpload}>Upload a new ID</Button>}
-/>
-```
-
-| Prop | Valores | Significado |
-|---|---|---|
-| `title` | Texto ou elementos. Obrigatório | O que está errado |
-| `reason` | Texto ou elementos | Por que está errado |
-| `fix` | Texto ou elementos. Obrigatório | Como corrigir. É obrigatório, então um problema sempre tem um próximo passo |
-| `action` | Elementos | Um controle 12 pixels abaixo do texto, em geral um `Button` |
-| `variant` | `"error"` (padrão), `"warning"` | `error`: a pessoa não pode continuar até corrigir. `warning`: ela pode |
-| `onClose` | `() => void` | Com ela, a mensagem tem um botão com um X. O app então deixa de mostrar a mensagem |
-| `closeLabel` | Texto. Quando falta: `"Close"` | O nome desse botão para um leitor de tela |
-
-- Ele não tem `role`, então uma página que abre com três problemas não interrompe um leitor de tela três vezes. Passe `role="alert"` quando a mensagem aparece depois de algo que a pessoa acabou de fazer.
-- Quando a mensagem é fechada o botão some, então o app move o foco do teclado, por exemplo para o título da lista. Com várias mensagens, diga em `closeLabel` qual delas o botão fecha.
-- Para uma lista ou uma página que não carregou, veja [`StateMessage`](#statemessage). Para o erro de um controle de formulário, veja [`Field`](#field).
-- Elemento nativo principal: a `<div>`. `className`, todas as outras props e `ref` vão para ela. Ela tem `data-variant`; as partes internas têm `data-slot`: `error-icon`, `content`, `title`, `reason`, `fix`, `action`.
-- A lista `issueMessageVariants` e os tipos `IssueMessageProps` e `IssueMessageVariant` são exportados. Ele não tem `"use client"`.
-
 ### `StateMessage`
 
-Uma linha que diz o estado de uma lista ou de uma página, carregando, vazia ou com falha, em uma caixa com borda.
+Uma mensagem em uma caixa com borda: o estado de uma lista ou de uma página (carregando, vazia ou com falha), ou o que está errado com uma coisa, por que, e como corrigir.
 
 ```tsx
 import { Button, StateMessage } from "@toraline.tech/ui";
@@ -3161,18 +3130,35 @@ import { Button, StateMessage } from "@toraline.tech/ui";
 >
   The todos could not be loaded.
 </StateMessage>
+
+<StateMessage
+  kind="error"
+  title="Your ID has expired"
+  fix="Upload a current passport or driver's license."
+  action={<Button size="sm" onClick={startUpload}>Upload a new ID</Button>}
+  onClose={hideMessage}
+>
+  It expired on March 12, 2026.
+</StateMessage>
 ```
 
 | Prop | Valores | Significado |
 |---|---|---|
-| `kind` | `loading`, `empty`, `error` | O que a mensagem diz: a resposta ainda não chegou, a resposta não tem linhas, ou a requisição falhou. Obrigatória; a lista `stateMessageKinds` tem os três valores |
-| `children` | Texto ou elementos | O texto da mensagem. A biblioteca não tem texto: o app dá o texto, traduzido |
+| `kind` | `loading`, `empty`, `warning`, `error` | O que a mensagem diz: a resposta ainda não chegou, a resposta não tem linhas, algo precisa de atenção e a pessoa pode continuar, ou algo falhou ou precisa ser corrigido. Obrigatória; a lista `stateMessageKinds` tem os quatro valores |
+| `title` | Texto ou elementos | O que está errado. Com ele, os textos têm 14 pixels, e `warning` e `error` mostram um ícone |
+| `children` | Texto ou elementos. Obrigatório | O texto da mensagem. Com um `title`, é o motivo. O app dá o texto, traduzido |
+| `fix` | Texto ou elementos | Como corrigir, abaixo do texto |
 | `action` | Elementos | Um controle abaixo do texto, por exemplo um botão que envia a requisição de novo |
+| `onClose` | `() => void` | Com ela, a mensagem tem um botão com um X. O app então deixa de mostrar a mensagem |
+| `closeLabel` | Texto. Quando falta: `"Close"` | O nome desse botão para um leitor de tela |
+| `announce` | `true` (quando falta), `false` | `false`: sem `role`, então um leitor de tela lê a mensagem só quando a pessoa chega nela |
 
-- `loading` e `empty` têm `role="status"`: um leitor de tela lê o texto quando tem tempo. `error` tem `role="alert"`: ele lê o texto na hora.
-- `loading` e `empty` têm as cores discretas `border-default bg-surface text-secondary`; `error` tem as cores de erro `border-error bg-error text-error`. A caixa tem o canto `rounded-md`, um padding de 16 pixels, e a ação 12 pixels abaixo do texto, os dois à esquerda.
+- `loading`, `empty` e `warning` têm `role="status"`: um leitor de tela lê o texto quando tem tempo. `error` tem `role="alert"`: ele lê o texto na hora.
+- Para mensagens que fazem parte da página, por exemplo uma para cada documento de uma lista, passe `announce={false}`. Sem isso, cada erro interrompe um leitor de tela.
+- Quando a mensagem é fechada o botão some, então o app move o foco do teclado, por exemplo para o título da lista. Com várias mensagens, diga em `closeLabel` qual delas o botão fecha.
+- `loading` e `empty` têm as cores discretas `border-default bg-surface text-secondary`; `warning` tem `border-warning bg-warning text-warning`; `error` tem `border-error bg-error text-error`. A caixa tem o canto `rounded-md`, um padding de 16 pixels, e a ação 12 pixels abaixo do texto, os dois à esquerda.
 - `loading` é um texto, sem spinner. Para formas cinzas no lugar do conteúdo, veja `Skeleton`. Para a forma grande com um ícone e um título, veja [`EmptyState`](#emptystate).
-- Elemento nativo principal: o `<div>`. `className`, todas as outras props e `ref` vão para ele. Ele tem `data-variant` com o tipo. O texto é um `<p>` com `data-slot="text"`; a ação é renderizada como o app a dá.
+- Elemento nativo principal: o `<div>`. `className`, todas as outras props e `ref` vão para ele. Ele tem `data-variant` com o tipo. O texto é um `<p>` com `data-slot="text"`; a ação é renderizada como o app a dá. Com um `title`, um `fix` ou `onClose` existem também as partes `error-icon`, `content`, `texts`, `title` e `fix`.
 - Os tipos `StateMessageProps` e `StateMessageKind` e a lista `stateMessageKinds` são exportados. Ele não tem `"use client"`.
 
 ### `ActionBar`

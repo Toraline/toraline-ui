@@ -100,8 +100,6 @@ import {
   Skeleton,
   SkeletonGroup,
   SkeletonValue,
-  IssueMessage,
-  issueMessageVariants,
   StateMessage,
   TagBadge,
   UserMenu,
@@ -642,23 +640,15 @@ function AppComponentsExamples() {
       <SkeletonGroup label="Loading the orders." className="flex flex-col gap-2">
         <Skeleton className="h-4 w-full" />
       </SkeletonGroup>
+      {/* OPS-87: StateMessage with a title, a fix and a button that closes it */}
+      <StateMessage kind="warning" title="Your ID expires soon" fix="Upload a new one." onClose={() => {}}>
+        It expires on January 20, 2027.
+      </StateMessage>
       {/* OPS-23: StateMessage */}
       {stateMessageKinds.map((kind) => (
         <StateMessage key={kind} kind={kind} action={<Button size="sm">Try again</Button>}>
           The orders, {kind}.
         </StateMessage>
-      ))}
-      {/* OPS-87: IssueMessage */}
-      {issueMessageVariants.map((variant) => (
-        <IssueMessage
-          key={variant}
-          variant={variant}
-          title="The file cannot be read"
-          reason="The photo is not clear."
-          fix="Take it again."
-          action={<Button size="sm">Try again</Button>}
-          onClose={() => {}}
-        />
       ))}
       {/* OPS-79: PhotoPicker */}
       {photoPickerOrientations.map((orientation) => (
