@@ -2248,12 +2248,12 @@ import { ListItem } from "@toraline.tech/ui";
 
 ### `DocumentRow`
 
-One document in a list: what it is, where it is, who acts next, and what went wrong.
+One document: what it is, where it is, who acts next, and what went wrong. It is a row of a list, or a card, and it can take the file of the document.
 
 ```tsx
 import { IdCard } from "lucide-react";
 import Link from "next/link";
-import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/ui";
+import { DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/ui";
 
 <ul>
   <li>
@@ -2264,7 +2264,7 @@ import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/u
       fileName="passport.pdf"
       fileHref="/api/documents/photo-id/file"
       status={<StatusBadge label="Needs fix" variant="error" dot />}
-      nextStep="Your turn: see what to fix"
+      nextStep="Your turn: send a new one"
       href="/documents/photo-id"
       linkComponent={Link}
       issue={
@@ -2273,7 +2273,6 @@ import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/u
           announce={false}
           title="Your ID has expired"
           fix="Upload a current passport or driver's license."
-          action={<Button size="sm">Upload a new ID</Button>}
         >
           It expired on March 12, 2026.
         </StateMessage>
@@ -2283,30 +2282,68 @@ import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/u
 </ul>
 ```
 
+A card that takes a file. The app keeps the file and gives its name back, or nothing shows after the choice:
+
+```tsx
+"use client";
+import { useState } from "react";
+import { IdCard } from "lucide-react";
+import { DocumentRow, StatusBadge } from "@toraline.tech/ui";
+
+export function PhotoId() {
+  const [file, setFile] = useState<File>();
+  return (
+    <ul className="grid gap-4 sm:grid-cols-3">
+      <li>
+        <DocumentRow
+          orientation="vertical"
+          icon={IdCard}
+          title="Photo ID"
+          status={file ? <StatusBadge label="Uploaded" variant="info" dot /> : <StatusBadge label="Needed" dot />}
+          accept=".pdf,image/*"
+          fileName={file?.name}
+          onFileSelect={setFile}
+          onFileRemove={() => setFile(undefined)}
+        />
+      </li>
+    </ul>
+  );
+}
+```
+
 | Prop | Values | Meaning |
 |---|---|---|
 | `title` | Text or elements. Required | The name of the document. A long one goes to the next line |
 | `meta` | Text or elements | A second line, for example why the document is needed |
+| `orientation` | `"horizontal"` (default), `"vertical"` | `"horizontal"`: a row of a list. `"vertical"`: a card with its own border, as high as the highest one next to it |
 | `fileName` | Text | The name of the file the person sent. When missing, there is no file yet |
 | `fileHref` | An address | With it and `fileName`, the name of the file is a link that downloads it |
 | `downloadLabel` | Text. When missing: `"Download"` | The word a screen reader says before the name of the file in that link |
-| `status` | Elements. Required | The state of the document, usually a [`StatusBadge`](#statusbadge). The app has the statuses and their colors |
+| `onFileSelect` | `(file: File) => void` | With it, the row takes a file: a button opens the file selector, and a file can be dropped anywhere on the row. The app checks the file and sends it |
+| `onFileRemove` | `() => void` | With it, the file has a button with a cross. The app takes `fileName` away, and the button that chooses a file is back. When missing, the file cannot be removed, and with `onFileSelect` a new one replaces it |
+| `accept` | Text, for example `".pdf,image/*"` | The types the file selector shows. It is not a check: a dropped file can have another type |
+| `loading` | `true`, `false` (default) | `true` while the file is sent. No file can be chosen, dropped or removed |
+| `progress` | 0 to 100 | How much was sent. When missing while `loading`: a turning circle |
+| `labels` | `{ upload, replace, drop, uploading, remove }` | The texts of the part that takes a file. Each missing one has its English text |
+| `status` | Elements. Required | The state of the document, usually a [`StatusBadge`](#statusbadge). It is beside the title. The app has the statuses and their colors |
 | `nextStep` | Text or elements | Who acts next, and by when |
-| `action` | Elements | The main action, usually a `Button` of the size `sm` |
-| `issue` | Elements | What went wrong, usually a [`StateMessage`](#statemessage) with a `title` and a `fix`. It shows under the row, in its whole width |
-| `icon` | An icon component | An icon before the text, in a box of 40 pixels. See [Icons](#icons). It is decoration |
+| `action` | Elements | Another action, usually a `Button` of the size `sm`. To take a file, use `onFileSelect` |
+| `issue` | Elements | What went wrong, usually a [`StateMessage`](#statemessage) with a `title` and a `fix`. It has the whole width: under the row, or in the card before the file |
+| `icon` | An icon component | An icon before the text, in a box. In a row the box is as high as the texts; in a card and on a phone it has 40 pixels, and the texts start under it. See [Icons](#icons). It is decoration |
 | `href` | An address | With it, the title is a link |
 | `onOpen` | `() => void` | With it and no `href`, the title is a button |
 | `linkComponent` | A component. When missing: `"a"` | The component that renders the link. A Next.js app gives the `Link` of `next/link` |
 
 - Only the title opens the document. The rest of the row is not pressed, because it can have buttons.
 - The link of the file is a plain `<a download>`. A browser can open a file of another site and not save it: that server has to answer with `Content-Disposition: attachment`.
-- From the breakpoint `sm` on, the status and the action are at the right. On a phone they are under the text.
+- From the breakpoint `sm` on, the file and the action of a row are at the right. On a phone they are under the text.
+- The app decides if a file can be removed. For example, give `onFileRemove` only until the documents are submitted.
 - Give `announce={false}` to the message of `issue` when it is there as the page opens, so a list with several problems does not interrupt a screen reader.
-- Put each row inside an `<li>` of a list, usually in a [`Card`](#card). For a record with short texts, see [`ListItem`](#listitem).
-- Keyboard: Tab moves the focus to the title when it opens the document, then to the file, to the action and to the controls of the issue.
-- Main native element: the outermost `<div>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `row`, `main`, `icon`, `text`, `title`, `meta`, `file`, `download-icon`, `next-step`, `end`, `issue`.
-- The type `DocumentRowProps` is exported. It has no `"use client"`.
+- Put each one inside an `<li>`: rows in a list, usually in a [`Card`](#card), and cards in a list that is a grid. For a record with short texts, see [`ListItem`](#listitem). For a file in a form, with a label and a hint, see [`FileUpload`](#fileupload).
+- Keyboard: Tab moves the focus to the title when it opens the document, then to the file, to the button that removes or chooses it, to the action and to the controls of the issue. In a card, the issue comes before the file. Enter and Space open the file selector. After a file is chosen or removed, the focus goes to the button that takes the place of the pressed one.
+- Screen reader: the names of the two buttons have the document and the file, for example "Upload Photo ID" and "Remove passport.pdf".
+- Main native element: the outermost `<div>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `row`, `main`, `icon`, `heading`, `title`, `details`, `meta`, `next-step`, `end`, `file-area`, `file`, `upload`, `drop`, `uploading`, `issue`.
+- The list `documentRowOrientations` and the types `DocumentRowProps`, `DocumentRowOrientation` and `DocumentRowLabels` are exported. It has no `"use client"`; an app that gives `onFileSelect` renders it in a Client Component.
 
 ### `DetailPanel`
 
