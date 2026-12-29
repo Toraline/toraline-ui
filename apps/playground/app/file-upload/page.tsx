@@ -18,7 +18,7 @@ export default function FileUploadPage() {
       </div>
       <h2 className="mt-8 mb-4 font-heading text-lg font-semibold">Choose a file</h2>
       <FileUploadExample />
-      <h2 className="mt-8 mb-4 font-heading text-lg font-semibold">Every state</h2>
+      <h2 className="mt-8 mb-4 font-heading text-lg font-semibold">Every state (choosing a file here changes nothing)</h2>
       <FileUploadStates />
     </main>
   );

@@ -2,6 +2,7 @@
 import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef, useState } from "react";
+import type { FormEvent } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { Field } from "../field/index";
@@ -145,22 +146,43 @@ describe("FileUpload", () => {
     expect(container.querySelector('[data-slot="content"]')?.getAttribute("aria-disabled")).toBe("true");
   });
 
-  test("required: a native form waits for a file, and a file the app holds is enough", async () => {
+  test("required: a native form is stopped only while the app has no file", async () => {
     const user = userEvent.setup();
+    const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
     function RequiredForm() {
       const [file, setFile] = useState<File>();
       return (
-        <form aria-label="Documents">
+        <form onSubmit={onSubmit}>
           <FileUpload aria-label="Photo ID" required onFileSelect={setFile} fileName={file?.name} />
+          <button type="button" onClick={() => setFile(undefined)}>
+            Remove
+          </button>
+          <button type="submit">Send</button>
         </form>
       );
     }
     render(<RequiredForm />);
-    const form = screen.getByRole<HTMLFormElement>("form");
-    expect(form.checkValidity()).toBe(false);
+    const send = () => user.click(screen.getByRole("button", { name: "Send" }));
+
+    await send();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(input().validity.valueMissing).toBe(true);
+    expect(input().getAttribute("aria-required")).toBe("true");
+
     await user.upload(input(), passport);
-    expect(input().value).toBe("");
-    expect(form.checkValidity()).toBe(true);
+    await send();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(input().getAttribute("aria-required")).toBe("true");
+
+    await user.click(screen.getByRole("button", { name: "Remove" }));
+    await send();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  test("not required: a native form is sent with no file", () => {
+    render(<FileUpload aria-label="Photo ID" onFileSelect={nothing} />);
+    expect(input().checkValidity()).toBe(true);
+    expect(input().hasAttribute("aria-required")).toBe(false);
   });
 
   test("className goes to the outermost element, and every other prop and ref go to the input", () => {

@@ -749,7 +749,7 @@ import { Field, FileUpload } from "@toraline.tech/ui";
 
 - A failed upload is the `error` of `Field`: the border gets red and the message shows under the area.
 - It is a real `<input type="file">`. After each choice it is empty again, so the same file can be chosen twice. The file is only in `onFileSelect`: a form that is sent does not have it.
-- `required`: the browser does not send the form while there is no `fileName`.
+- `required`: the browser does not send the form while there is no `fileName`, and sends it when there is one. A screen reader says that the file is required in both cases. The form does not wait for `loading`: the app turns off its submit button while the file is sent.
 - Keyboard: Tab moves the focus to it, Enter and Space open the files of the device.
 - Screen reader: the label of `Field` is its name. What the area shows is its description, followed by the hint or the error message. With no `Field`, give `aria-label`.
 - Main native element: the `<input>`. `className` goes to the outermost element. Every other prop and `ref` go to the `<input>`. The inner parts have `data-slot`: `area`, `content`, `input`, `upload-icon`, `spinner`, `choose`, `file-name`, `file-meta`, `replace`, `uploading`, `actions`.

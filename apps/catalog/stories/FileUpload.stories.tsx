@@ -1,9 +1,36 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { Button, Field, FileUpload } from "@toraline.tech/ui";
 
 const hint = "PDF, JPG or PNG, up to 10 MB.";
+const maxBytes = 10 * 1024 * 1024;
+
+const sizeText = (bytes: number) =>
+  bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+
+/**
+ * What an app does: it keeps the file it gets from "onFileSelect" and gives its
+ * name back. Without that the area stays as it is. A new file replaces the
+ * state the story starts with.
+ */
+function PhotoIdField({ error, ...args }: ComponentProps<typeof FileUpload> & { error?: string }) {
+  const [file, setFile] = useState<File>();
+  const current = file ? { fileName: file.name, fileMeta: sizeText(file.size), actions: undefined } : {};
+  return (
+    <Field label="Photo ID" hint={hint} error={file ? undefined : error} className="w-md max-w-full">
+      <FileUpload
+        {...args}
+        {...current}
+        onFileSelect={(chosen) => {
+          setFile(chosen);
+          args.onFileSelect(chosen);
+        }}
+      />
+    </Field>
+  );
+}
 
 /**
  * A form control that takes one file: the person chooses it or drops it on the
@@ -24,18 +51,14 @@ const meta = {
       </div>
     ),
   ],
-  render: (args) => (
-    <Field label="Photo ID" hint={hint} className="w-md max-w-full">
-      <FileUpload {...args} />
-    </Field>
-  ),
+  render: (args) => <PhotoIdField {...args} />,
 } satisfies Meta<typeof FileUpload>;
 
 export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Empty: no file yet. */
+/** Empty: no file yet. Choose one, or drop it on the area: its name and size show. */
 export const Default: Story = {};
 
 /** The app knows how much was sent: a progress bar. A press does nothing. */
@@ -59,14 +82,7 @@ export const Failed: Story = {
     ),
   },
   render: (args) => (
-    <Field
-      label="Photo ID"
-      hint={hint}
-      error="The file was not sent. Check your connection and try again."
-      className="w-md max-w-full"
-    >
-      <FileUpload {...args} />
-    </Field>
+    <PhotoIdField {...args} error="The file was not sent. Check your connection and try again." />
   ),
 };
 
@@ -97,21 +113,53 @@ export const SmallScreen: Story = {
   },
 };
 
-/** The story chooses a file that is too large, then a good one. The app checks the size and gives the message to Field. */
+/** The story chooses a file, and the area shows its name and its size. */
+export const ShowsTheChosenFile: Story = {
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.upload(
+      canvas.getByLabelText("Photo ID"),
+      new File(["a".repeat(2048)], "passport.pdf", { type: "application/pdf" }),
+    );
+    await expect(args.onFileSelect).toHaveBeenCalledTimes(1);
+    await expect(canvas.getByText("passport.pdf")).toBeVisible();
+    await expect(canvas.getByText("2 KB")).toBeVisible();
+  },
+};
+
+/**
+ * The whole path: the app checks the size, sends the file, and shows how much
+ * was sent. Nothing is sent here: a timer moves the progress. The story chooses
+ * a file that is too large, then a good one.
+ */
 export const ChooseAFile: Story = {
   render: function ChooseAFile(args) {
     const [file, setFile] = useState<File>();
+    const [progress, setProgress] = useState(0);
     const [error, setError] = useState<string>();
+    const isSending = file !== undefined && progress < 100;
+
+    useEffect(() => {
+      if (!isSending) {
+        return;
+      }
+      const timer = setInterval(() => setProgress((sent) => sent + 10), 150);
+      return () => clearInterval(timer);
+    }, [isSending]);
+
     return (
-      <Field label="Photo ID" hint="Up to 1 KB, for this example." error={error} className="w-md max-w-full">
+      <Field label="Photo ID" hint={hint} error={error} className="w-md max-w-full">
         <FileUpload
           {...args}
           fileName={file?.name}
-          fileMeta={file ? `${file.size} bytes` : undefined}
+          fileMeta={file ? sizeText(file.size) : undefined}
+          loading={isSending}
+          progress={progress}
           onFileSelect={(chosen) => {
-            const isTooLarge = chosen.size > 1024;
-            setError(isTooLarge ? `${chosen.name} is larger than 1 KB. Choose a smaller file.` : undefined);
+            const isTooLarge = chosen.size > maxBytes;
+            setError(isTooLarge ? `${chosen.name} is larger than 10 MB. Choose a smaller file.` : undefined);
             setFile(isTooLarge ? undefined : chosen);
+            setProgress(0);
           }}
         />
       </Field>
@@ -120,11 +168,74 @@ export const ChooseAFile: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByLabelText("Photo ID");
-    await userEvent.upload(input, new File(["a".repeat(2000)], "large.pdf", { type: "application/pdf" }));
-    await expect(canvas.getByText("large.pdf is larger than 1 KB. Choose a smaller file.")).toBeVisible();
+    const large = new File([new Uint8Array(maxBytes + 1)], "large.pdf", { type: "application/pdf" });
+    await userEvent.upload(input, large);
+    await expect(canvas.getByText("large.pdf is larger than 10 MB. Choose a smaller file.")).toBeVisible();
     await expect(input).toHaveAttribute("aria-invalid", "true");
     await userEvent.upload(input, new File(["passport"], "passport.pdf", { type: "application/pdf" }));
-    await expect(canvas.getByText("passport.pdf")).toBeVisible();
+    await expect(canvas.getByRole("progressbar")).toBeVisible();
     await expect(input).not.toHaveAttribute("aria-invalid");
+    await expect(await canvas.findByText("Choose another file", undefined, { timeout: 5000 })).toBeVisible();
+    await expect(canvas.getByText("passport.pdf")).toBeVisible();
+  },
+};
+
+/**
+ * In a native form with "required", the browser stops "Send" while there is no
+ * file. The story presses "Send" with no file, with a file, and after the file
+ * is removed.
+ */
+export const RequiredInAForm: Story = {
+  render: function RequiredInAForm(args) {
+    const [file, setFile] = useState<File>();
+    const [timesSent, setTimesSent] = useState(0);
+    return (
+      <form
+        className="grid w-md max-w-full gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setTimesSent((times) => times + 1);
+        }}
+      >
+        <Field label="Photo ID" hint={hint}>
+          <FileUpload
+            {...args}
+            required
+            fileName={file?.name}
+            fileMeta={file ? sizeText(file.size) : undefined}
+            onFileSelect={setFile}
+            actions={
+              file ? (
+                <Button variant="secondary" size="sm" onClick={() => setFile(undefined)}>
+                  Remove the file
+                </Button>
+              ) : null
+            }
+          />
+        </Field>
+        <Button type="submit" className="justify-self-start">
+          Send
+        </Button>
+        <p className="text-sm text-secondary">Times sent: {timesSent}</p>
+      </form>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByLabelText("Photo ID");
+    const send = canvas.getByRole("button", { name: "Send" });
+
+    await userEvent.click(send);
+    await expect(canvas.getByText("Times sent: 0")).toBeVisible();
+    await expect(input).toBeInvalid();
+
+    await userEvent.upload(input, new File(["passport"], "passport.pdf", { type: "application/pdf" }));
+    await userEvent.click(send);
+    await expect(canvas.getByText("Times sent: 1")).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Remove the file" }));
+    await userEvent.click(send);
+    await expect(canvas.getByText("Times sent: 1")).toBeVisible();
+    await expect(input).toBeRequired();
   },
 };
