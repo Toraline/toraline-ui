@@ -6,6 +6,17 @@ The old package `@toraline/toraline-ui` (versions 0 and 1) is not in this list.
 
 The date of a version is the date in the local time of the person who started the release. The releases so far were started from Brasília (UTC-3). The time that npm records for a version is in UTC, and can be the next day.
 
+## Next version
+
+### New
+
+- DocumentRow: it takes the file of the document. With `onFileSelect` it has a button that opens the file selector, and a file can be dropped anywhere on it; with `onFileRemove` the file has a button that removes it. `accept`, `loading`, `progress` and `labels` go with them (OPS-91).
+- DocumentRow: `orientation="vertical"` is a card, so several documents can be side by side (OPS-91).
+
+### Changed
+
+- DocumentRow: the status is beside the title, the name of the file is at the right of a row, and there is no empty space under the icon. An app written for 0.4.4 builds unchanged. An app that selects the part `data-slot="text"` now selects `heading` and `details` (OPS-91).
+
 ## 0.4.4 (2026-12-29)
 
 An app can take a file from a person, show a list of documents with the status of each one, and say what went wrong and how to fix it. No new dependency. Only `@toraline.tech/ui` has something new; `@toraline.tech/tokens` has the same content as 0.4.3.

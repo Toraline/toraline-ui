@@ -108,6 +108,7 @@ import {
   cardElements,
   cardVariants,
   countConditions,
+  documentRowOrientations,
   dragRowClass,
   stateMessageKinds,
   useDragReorder,
@@ -655,6 +656,15 @@ function AppComponentsExamples() {
       <DocumentRow title="Photo ID" meta="An ID" fileName="id.pdf" fileHref="/id.pdf" status="Needed" nextStep="Your turn" issue="Expired" icon={PlusIcon} href="/id" />
       <DocumentRow title="A contract" fileName="contract.pdf" status="Verified" onOpen={() => {}} />
       <DocumentRow title="A form" status="Checking" />
+      {/* OPS-91: DocumentRow as a card, and with a file it takes */}
+      {documentRowOrientations.map((orientation) => (
+        <div key={orientation}>
+          <DocumentRow orientation={orientation} title="Empty" status="Needed" meta="An ID" issue="Expired" icon={PlusIcon} onFileSelect={() => {}} />
+          <DocumentRow orientation={orientation} title="Chosen" status="Uploaded" fileName="id.pdf" onFileSelect={() => {}} onFileRemove={() => {}} />
+          <DocumentRow orientation={orientation} title="Sent" status="Needed" fileName="id.pdf" loading />
+          <DocumentRow orientation={orientation} title="Half sent" status="Needed" fileName="id.pdf" loading progress={50} />
+        </div>
+      ))}
       {/* OPS-79: PhotoPicker */}
       {photoPickerOrientations.map((orientation) => (
         <PhotoPicker

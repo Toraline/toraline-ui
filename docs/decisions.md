@@ -12,6 +12,17 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-29 - DocumentRow takes the file, and can be a card (OPS-91)
+- Decision: the status is beside the title in every size, and the file is at the right of a row, where its button was.
+- Decision: no empty space under the icon. In a row the box of the icon is as high as the texts. In a card and on a phone the texts start under the icon, because a high box would take the width of the text.
+- Decision: `orientation="vertical"` draws its own border and background, so an app does not put each one in a `Card`. The name of the prop is the one of `PhotoPicker`.
+- Decision: the row takes a file by itself (`onFileSelect`, `onFileRemove`). The `<input>` is the one of `FileUpload`, now in `shared/FileInput.tsx`. The app still holds the file, sends it, and decides if it can be removed.
+- Decision: a file can be dropped anywhere on the row, which is larger than the button. While a file cannot be taken, a drop does nothing, so the browser does not leave the page to open it.
+- Decision: a file with no `onFileRemove` can be replaced, for example one that was sent back. With `onFileRemove` there is only the cross, and the button is back after it.
+- Decision: a card shows the issue before the file, so the problem is read before the button that fixes it.
+- Alternatives: a `FileUpload` inside each row (its area is 128 pixels high, and it is made for a form); a second component for the card (the same parts and the same use).
+- Decided by: Juliana, 2026-12-29 (the card, the place of the status and of the file, the drop, the cross); the rest, agent, to be confirmed in review.
+
 ## 2026-12-28 - A document in a list: DocumentRow (OPS-89)
 - Decision: a new component. `ListItem` cuts a long title, and its whole row is one link or button. `DocumentRow` shows the whole title, and has a place for the next step and for a problem.
 - Decision: only the title opens the document. The row has buttons, and a button inside a link is not valid HTML.

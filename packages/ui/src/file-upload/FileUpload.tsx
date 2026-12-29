@@ -1,10 +1,12 @@
 "use client";
 
 import { useId } from "react";
-import type { ChangeEvent, ComponentProps, MouseEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ProgressBar } from "../progress/index.js";
 import { classNames } from "../shared/class-names.js";
 import { hasContent } from "../shared/field-messages.js";
+import { FileInput } from "../shared/FileInput.js";
+import type { FileInputProps } from "../shared/FileInput.js";
 import { spinnerClass } from "../shared/spinner.js";
 
 const rootClass = "font-body";
@@ -24,9 +26,6 @@ const areaClass = classNames(
 
 const readyClass = "cursor-pointer not-has-disabled:hover:bg-muted";
 const loadingClass = "cursor-progress";
-
-/** The <input> covers the area and cannot be seen: a press on the area is a press on it, and a file can be dropped on it. */
-const inputClass = "absolute inset-0 m-0 size-full cursor-[inherit] opacity-0 file:cursor-[inherit]";
 
 const iconClass = "size-6 shrink-0 text-icon";
 const spinnerSizeClass = "size-6 shrink-0 text-icon-brand";
@@ -54,10 +53,7 @@ const defaultLabels: FileUploadLabels = {
   uploading: "Uploading",
 };
 
-export type FileUploadProps = Omit<
-  ComponentProps<"input">,
-  "type" | "children" | "size" | "value" | "defaultValue" | "onChange" | "multiple"
-> & {
+export type FileUploadProps = Omit<FileInputProps, "onFileSelect" | "loading"> & {
   /** Called with the file the person chose or dropped. The app checks its size and type, and sends it. */
   onFileSelect: (file: File) => void;
   /** The name of the current file. When missing: the area is empty. */
@@ -128,28 +124,11 @@ export function FileUpload({
   labels,
   className,
   required = false,
-  onClick,
   ...inputProps
 }: FileUploadProps) {
   const contentId = useId();
   const texts = { ...defaultLabels, ...labels };
   const hasFile = hasContent(fileName);
-
-  function handleClick(event: MouseEvent<HTMLInputElement>) {
-    if (loading) {
-      event.preventDefault();
-      return;
-    }
-    onClick?.(event);
-  }
-
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.currentTarget.files?.[0];
-    event.currentTarget.value = "";
-    if (!loading && file !== undefined) {
-      onFileSelect(file);
-    }
-  }
 
   // A screen reader says what the area shows, then the hint or the error message of Field.
   const describedBy = [contentId, inputProps["aria-describedby"]].filter(Boolean).join(" ");
@@ -214,19 +193,14 @@ export function FileUpload({
         >
           {content}
         </div>
-        <input
+        <FileInput
           {...inputProps}
-          type="file"
+          onFileSelect={onFileSelect}
+          loading={loading}
           // The app holds the file and the <input> is always empty, so "fileName" says if there is a file.
           required={required && !hasFile}
           aria-required={required ? "true" : inputProps["aria-required"]}
           aria-describedby={describedBy}
-          aria-disabled={loading ? "true" : inputProps["aria-disabled"]}
-          aria-busy={loading ? "true" : inputProps["aria-busy"]}
-          onClick={handleClick}
-          onChange={handleChange}
-          className={inputClass}
-          data-slot="input"
         />
       </div>
       {hasContent(actions) ? (

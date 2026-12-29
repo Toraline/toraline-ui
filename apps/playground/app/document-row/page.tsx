@@ -1,21 +1,12 @@
 import Link from "next/link";
-import type { ComponentProps } from "react";
 import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/ui";
 import { ThemeToggle } from "@toraline.tech/ui/theme";
-
-/** The icon "file" of Lucide (https://lucide.dev, ISC license). */
-function FileIcon(props: ComponentProps<"svg">) {
-  return (
-    <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-      <path d="M14 2v4a2 2 0 0 0 2 2h4" />
-    </svg>
-  );
-}
+import { FileIcon } from "./FileIcon";
+import { WorkingDocuments } from "./WorkingDocuments";
 
 const itemClass = "border-b border-subtle last:border-b-0";
 
-/** The route /document-row: the component DocumentRow (OPS-89), rendered on the server, in each status. */
+/** The route /document-row: the component DocumentRow (OPS-89, OPS-91): cards that take a file, and rows rendered on the server in each status. */
 export default function DocumentRowPage() {
   return (
     <main className="mx-auto max-w-3xl p-6">
@@ -28,7 +19,10 @@ export default function DocumentRowPage() {
         <h1 className="font-heading text-2xl font-semibold">DocumentRow</h1>
         <ThemeToggle />
       </div>
-      <ul aria-label="Documents" className="mt-8 overflow-hidden rounded-xl bg-surface shadow-card">
+      <h2 className="mt-8 font-heading text-lg font-semibold">Cards that take a file</h2>
+      <WorkingDocuments />
+      <h2 className="mt-8 font-heading text-lg font-semibold">Rows, rendered on the server</h2>
+      <ul aria-label="Documents" className="mt-4 overflow-hidden rounded-xl bg-surface shadow-card">
         <li className={itemClass}>
           <DocumentRow
             icon={FileIcon}

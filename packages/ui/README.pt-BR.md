@@ -2248,12 +2248,12 @@ import { ListItem } from "@toraline.tech/ui";
 
 ### `DocumentRow`
 
-Um documento em uma lista: o que é, onde está, de quem é a vez, e o que deu errado.
+Um documento: o que é, onde está, de quem é a vez, e o que deu errado. É uma linha de uma lista, ou um cartão, e pode receber o arquivo do documento.
 
 ```tsx
 import { IdCard } from "lucide-react";
 import Link from "next/link";
-import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/ui";
+import { DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/ui";
 
 <ul>
   <li>
@@ -2264,7 +2264,7 @@ import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/u
       fileName="passport.pdf"
       fileHref="/api/documents/photo-id/file"
       status={<StatusBadge label="Needs fix" variant="error" dot />}
-      nextStep="Your turn: see what to fix"
+      nextStep="Your turn: send a new one"
       href="/documents/photo-id"
       linkComponent={Link}
       issue={
@@ -2273,7 +2273,6 @@ import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/u
           announce={false}
           title="Your ID has expired"
           fix="Upload a current passport or driver's license."
-          action={<Button size="sm">Upload a new ID</Button>}
         >
           It expired on March 12, 2026.
         </StateMessage>
@@ -2283,30 +2282,68 @@ import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/u
 </ul>
 ```
 
+Um cartão que recebe um arquivo. O app guarda o arquivo e devolve o nome dele, ou nada aparece depois da escolha:
+
+```tsx
+"use client";
+import { useState } from "react";
+import { IdCard } from "lucide-react";
+import { DocumentRow, StatusBadge } from "@toraline.tech/ui";
+
+export function PhotoId() {
+  const [file, setFile] = useState<File>();
+  return (
+    <ul className="grid gap-4 sm:grid-cols-3">
+      <li>
+        <DocumentRow
+          orientation="vertical"
+          icon={IdCard}
+          title="Photo ID"
+          status={file ? <StatusBadge label="Uploaded" variant="info" dot /> : <StatusBadge label="Needed" dot />}
+          accept=".pdf,image/*"
+          fileName={file?.name}
+          onFileSelect={setFile}
+          onFileRemove={() => setFile(undefined)}
+        />
+      </li>
+    </ul>
+  );
+}
+```
+
 | Prop | Valores | Significado |
 |---|---|---|
 | `title` | Texto ou elementos. Obrigatório | O nome do documento. Um nome longo continua na próxima linha |
 | `meta` | Texto ou elementos | Uma segunda linha, por exemplo por que o documento é necessário |
+| `orientation` | `"horizontal"` (padrão), `"vertical"` | `"horizontal"`: uma linha de uma lista. `"vertical"`: um cartão com borda própria, tão alto quanto o mais alto ao lado |
 | `fileName` | Texto | O nome do arquivo que a pessoa enviou. Quando falta, ainda não há arquivo |
 | `fileHref` | Um endereço | Com ele e `fileName`, o nome do arquivo é um link que baixa o arquivo |
 | `downloadLabel` | Texto. Quando falta: `"Download"` | A palavra que um leitor de tela diz antes do nome do arquivo nesse link |
-| `status` | Elementos. Obrigatório | O estado do documento, em geral um [`StatusBadge`](#statusbadge). Os status e as cores são do app |
+| `onFileSelect` | `(file: File) => void` | Com ela, a linha recebe um arquivo: um botão abre o seletor de arquivos, e um arquivo pode ser solto em qualquer lugar da linha. O app confere o arquivo e envia |
+| `onFileRemove` | `() => void` | Com ela, o arquivo tem um botão com um X. O app retira `fileName`, e o botão que escolhe um arquivo volta. Quando falta, o arquivo não pode ser removido, e com `onFileSelect` um novo substitui o atual |
+| `accept` | Texto, por exemplo `".pdf,image/*"` | Os tipos que o seletor de arquivos mostra. Não é uma conferência: um arquivo solto pode ter outro tipo |
+| `loading` | `true`, `false` (padrão) | `true` enquanto o arquivo é enviado. Nenhum arquivo pode ser escolhido, solto ou removido |
+| `progress` | 0 a 100 | Quanto já foi enviado. Quando falta durante `loading`: um círculo que gira |
+| `labels` | `{ upload, replace, drop, uploading, remove }` | Os textos da parte que recebe um arquivo. Cada um que falta tem o texto em inglês |
+| `status` | Elementos. Obrigatório | O estado do documento, em geral um [`StatusBadge`](#statusbadge). Fica ao lado do título. Os status e as cores são do app |
 | `nextStep` | Texto ou elementos | De quem é a vez, e até quando |
-| `action` | Elementos | A ação principal, em geral um `Button` do tamanho `sm` |
-| `issue` | Elementos | O que deu errado, em geral um [`StateMessage`](#statemessage) com um `title` e um `fix`. Aparece abaixo da linha, na largura toda |
-| `icon` | Um componente de ícone | Um ícone antes do texto, em um quadro de 40 pixels. É decoração |
+| `action` | Elementos | Outra ação, em geral um `Button` do tamanho `sm`. Para receber um arquivo, use `onFileSelect` |
+| `issue` | Elementos | O que deu errado, em geral um [`StateMessage`](#statemessage) com um `title` e um `fix`. Ocupa a largura toda: abaixo da linha, ou no cartão antes do arquivo |
+| `icon` | Um componente de ícone | Um ícone antes do texto, em um quadro. Em uma linha o quadro tem a altura dos textos; em um cartão e em um celular ele tem 40 pixels, e os textos começam abaixo dele. É decoração |
 | `href` | Um endereço | Com ele, o título é um link |
 | `onOpen` | `() => void` | Com ela e sem `href`, o título é um botão |
 | `linkComponent` | Um componente. Quando falta: `"a"` | O componente que desenha o link. Um app Next.js passa o `Link` de `next/link` |
 
 - Só o título abre o documento. O resto da linha não é pressionado, porque pode ter botões.
 - O link do arquivo é um `<a download>` simples. Um navegador pode abrir um arquivo de outro site em vez de salvar: esse servidor precisa responder com `Content-Disposition: attachment`.
-- A partir do breakpoint `sm`, o status e a ação ficam à direita. Em um celular eles ficam abaixo do texto.
+- A partir do breakpoint `sm`, o arquivo e a ação de uma linha ficam à direita. Em um celular eles ficam abaixo do texto.
+- O app decide se um arquivo pode ser removido. Por exemplo, passe `onFileRemove` só até os documentos serem enviados.
 - Passe `announce={false}` para a mensagem de `issue` quando ela já está lá ao abrir a página, para uma lista com vários problemas não interromper um leitor de tela.
-- Coloque cada linha dentro de um `<li>` de uma lista, em geral em um [`Card`](#card). Para um registro com textos curtos, veja [`ListItem`](#listitem).
-- Teclado: Tab leva o foco até o título quando ele abre o documento, depois até o arquivo, a ação e os controles do problema.
-- Elemento nativo principal: a `<div>` mais externa. `className`, todas as outras props e `ref` vão para ela. As partes internas têm `data-slot`: `row`, `main`, `icon`, `text`, `title`, `meta`, `file`, `download-icon`, `next-step`, `end`, `issue`.
-- O tipo `DocumentRowProps` é exportado. Ele não tem `"use client"`.
+- Coloque cada um dentro de um `<li>`: linhas em uma lista, em geral em um [`Card`](#card), e cartões em uma lista que é uma grade. Para um registro com textos curtos, veja [`ListItem`](#listitem). Para um arquivo em um formulário, com rótulo e dica, veja [`FileUpload`](#fileupload).
+- Teclado: Tab leva o foco até o título quando ele abre o documento, depois até o arquivo, o botão que remove ou escolhe o arquivo, a ação e os controles do problema. Em um cartão, o problema vem antes do arquivo. Enter e Espaço abrem o seletor de arquivos. Depois que um arquivo é escolhido ou removido, o foco vai para o botão que fica no lugar do que foi pressionado.
+- Leitor de tela: os nomes dos dois botões têm o documento e o arquivo, por exemplo "Upload Photo ID" e "Remove passport.pdf".
+- Elemento nativo principal: a `<div>` mais externa. `className`, todas as outras props e `ref` vão para ela. As partes internas têm `data-slot`: `row`, `main`, `icon`, `heading`, `title`, `details`, `meta`, `next-step`, `end`, `file-area`, `file`, `upload`, `drop`, `uploading`, `issue`.
+- A lista `documentRowOrientations` e os tipos `DocumentRowProps`, `DocumentRowOrientation` e `DocumentRowLabels` são exportados. Ele não tem `"use client"`; um app que passa `onFileSelect` o usa em um Client Component.
 
 ### `DetailPanel`
 
