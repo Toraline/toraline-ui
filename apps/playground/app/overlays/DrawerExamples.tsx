@@ -8,7 +8,7 @@ import { Button, Drawer, Field, TextInput } from "@toraline.tech/ui";
  * panel is open in state, and "onClose" is a function.
  */
 export function DrawerExamples() {
-  const [open, setOpen] = useState<"narrow" | "wide" | "left" | null>(null);
+  const [open, setOpen] = useState<"narrow" | "wide" | "left" | "beside" | null>(null);
   const [clicks, setClicks] = useState(0);
   const close = () => setOpen(null);
 
@@ -24,6 +24,9 @@ export function DrawerExamples() {
         <Button variant="secondary" onClick={() => setOpen("left")}>
           Open the Drawer from the left
         </Button>
+        <Button variant="secondary" onClick={() => setOpen("beside")}>
+          Open the Drawer next to a page that stays usable
+        </Button>
         <Button variant="ghost" onClick={() => setClicks(clicks + 1)}>
           A button of the page
         </Button>
@@ -34,6 +37,7 @@ export function DrawerExamples() {
           title={open === "wide" ? "Order 12 (wide)" : open === "left" ? "Shortcuts (left)" : "Order 12"}
           wide={open === "wide"}
           side={open === "left" ? "left" : "right"}
+          modal={open !== "beside"}
           onClose={close}
           footer={
             <>

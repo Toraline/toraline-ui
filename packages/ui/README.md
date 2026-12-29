@@ -1287,12 +1287,13 @@ import { Button, Drawer } from "@toraline.tech/ui";
 ) : null}
 ```
 
-A panel on one side of the screen (the right by default, or the left) that leaves the page next to it visible and usable, for example the details of the row a person chose in a list. The app renders the Drawer while it is open, and stops rendering it in `onClose`.
+A panel on one side of the screen (the right by default, or the left) above a dark layer that covers the page, for example the details of the row a person chose in a list. The app renders the Drawer while it is open, and stops rendering it in `onClose`.
 
 | Prop | Values | Meaning |
 |---|---|---|
 | `title` | Text or elements. Required | The title of the panel. It is also its name for a screen reader |
-| `onClose` | A function. Required | Called when a person closes the panel: the button with the cross or the Escape key |
+| `onClose` | A function. Required | Called when a person closes the panel: the button with the cross, the Escape key or a press on the dark layer |
+| `modal` | `true` (default), `false` | `true`: a dark layer covers the page, and a press on it closes the panel. `false`: from 768 pixels there is no layer, and the page next to the panel stays usable |
 | `children` | Elements | The content. It scrolls; the header and the footer stay in place |
 | `footer` | Elements | Stays at the bottom of the panel, outside the part that scrolls. Its content is lined up to the right |
 | `actions` | Elements | Buttons or links next to the title, before the button that closes |
@@ -1302,12 +1303,13 @@ A panel on one side of the screen (the right by default, or the left) that leave
 | `discardConfirmation` | `{ title, description, discardLabel, keepEditingLabel }` | The 4 texts of the question before unsaved changes are lost. When missing: the panel never asks. See [`DiscardConfirmation`](#discardconfirmation) |
 
 - Focus: when the panel opens, the focus goes to the element inside it that has the attribute `data-overlay-autofocus`, or to the panel itself. When it closes, the focus goes back to the element that had it before.
-- Keyboard: Tab and Shift+Tab stay inside the panel while the focus is in it; after the last element (in the footer) comes the first. Escape closes the panel. With several overlays open, Escape closes only the newest one.
-- Pointer: the panel has no dark layer. A person can still click the page next to it, and the focus then stays where they clicked.
-- Screen reader: the panel has `role="dialog"`, `aria-modal="false"` (`"true"` on a phone) and `aria-labelledby` with the id of its title.
+- Keyboard: Tab and Shift+Tab stay inside the panel; after the last element (in the footer) comes the first. Escape closes the panel. With several overlays open, Escape closes only the newest one.
+- Pointer: a press on the dark layer (`bg-overlay`) closes the panel, and asks first with `discardConfirmation`. The page under the layer cannot be used.
+- With `modal={false}`, from 768 pixels there is no layer. A person can still click the page next to the panel, and the focus then stays where they clicked. Use it when the page and the panel are used together, for example a list whose rows open in the panel.
+- Screen reader: the panel has `role="dialog"`, `aria-modal="true"` (`"false"` with `modal={false}`, from 768 pixels) and `aria-labelledby` with the id of its title.
 - Content with nothing to stop at (only text) is in the Tab order itself, so a person who uses the keyboard can scroll it.
 - While the panel is open, `<body>` has the attribute `data-drawer-open` with the value `narrow` or `wide`, and the attribute `data-drawer-side` with the value `right` or `left`. The library adds no style for it. An app that wants the page to make room writes its own rule, as Intraweb does: `body[data-drawer-open="narrow"] main { padding-right: 34rem; }`.
-- On a screen less than 768 pixels wide the panel is 56 pixels narrower than the screen, on both sides: the page stays visible on the other side, behind a dark layer (`bg-overlay`). A tap on the layer closes the panel, and asks first with `discardConfirmation`. There the page behind cannot be used, so the panel behaves as a [`Modal`](#modal): `aria-modal="true"`, and the focus stays inside. From 768 pixels it is as before: no layer, and the page next to it stays usable.
+- On a screen less than 768 pixels wide the panel is 56 pixels narrower than the screen, on both sides: the page stays visible on the other side, behind the dark layer. There `modal={false}` changes nothing: the layer and `aria-modal="true"` stay.
 - The list `drawerSides` and the types `DrawerProps` and `DrawerSide` are exported.
 - Main element: the `<div role="dialog">`, which is also the outermost element. `className`, every other prop and `ref` go to it. The parts have `data-slot`: `header`, `title`, `actions`, `body`, `footer`.
 - The panel is rendered in `<body>` (a portal), so it renders nothing on the server.
@@ -1350,7 +1352,7 @@ The question a person gets before something they typed is lost. The library has 
 - `className`, every other prop and `ref` go to the `<div role="alertdialog">`. The parts have `data-slot`: `backdrop`, `title`, `description`, `buttons`.
 - In a Modal or a Drawer with `discardConfirmation`:
   - A person who typed in a field inside it (an `input` or `change` event) and did not send the form (a `submit` event) is asked before it closes: the button with the cross, Escape, or the dark layer of the Modal.
-  - A click on the page next to a Drawer is stopped and asks first. After "discard", the same click is done again.
+  - A click on the page next to a Drawer with `modal={false}` is stopped and asks first. After "discard", the same click is done again.
   - The browser asks before the page is left or loaded again.
   - A field with the attribute `data-overlay-ignore-dirty`, or inside an element with it, does not count as a change, for example a search field.
 - The type `DiscardConfirmationTexts` is the 4 texts, for a file of the app that holds them once.

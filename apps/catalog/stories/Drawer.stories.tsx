@@ -62,9 +62,10 @@ function DrawerExample({ children, onClose, footer, ...drawerProps }: Partial<Dr
 const getPage = (canvasElement: HTMLElement) => within(canvasElement.ownerDocument.body);
 
 /**
- * A panel on one side of the screen (the right by default, or the left) that
- * leaves the page next to it visible and usable. On a phone it leaves 56
- * pixels of the page visible behind a dark layer. Its footer stays at the bottom, outside the part that
+ * A panel on one side of the screen (the right by default, or the left), above
+ * a dark layer that covers the page. A press on the layer closes it. With
+ * modal={false} there is no layer on a large screen, and the page next to the
+ * panel stays usable. Its footer stays at the bottom, outside the part that
  * scrolls. The focus goes into the panel, the Tab key stays inside, Escape
  * closes it, and the focus goes back to the button that opened it.
  */
@@ -98,6 +99,54 @@ export const Open: Story = {
     const drawer = page.getByRole("dialog", { name: "Order 12" });
     await expect(drawer).toBeVisible();
     await expect(drawer).toHaveFocus();
+  },
+};
+
+/** A press on the dark layer closes the panel. The story opens it and presses the page next to it. */
+export const ClosesFromTheDarkLayer: Story = {
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    const opener = page.getByRole("button", { name: "Order 12" });
+    await userEvent.click(opener);
+    const drawer = page.getByRole("dialog", { name: "Order 12" });
+    // The element the person sees at the top left corner, next to the panel, is the layer.
+    const layer = drawer.ownerDocument.elementFromPoint(4, 4) as HTMLElement;
+    await expect(layer).toHaveAttribute("data-slot", "backdrop");
+    await userEvent.click(layer);
+    await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
+    await expect(opener).toHaveFocus();
+  },
+};
+
+/**
+ * With modal={false}, a screen of 768 pixels or more has no dark layer: the page
+ * next to the panel stays usable, for example to choose another row of a list.
+ */
+export const PageStaysUsable: Story = {
+  render: function PageStaysUsable(args) {
+    const [order, setOrder] = useState<string>();
+    return (
+      <>
+        <div className="flex w-fit flex-col gap-2">
+          {["Order 12", "Order 13", "Order 14"].map((name) => (
+            <Button key={name} variant="secondary" onClick={() => setOrder(name)}>
+              {name}
+            </Button>
+          ))}
+        </div>
+        {order === undefined ? null : (
+          <Drawer {...args} modal={false} title={order} onClose={() => setOrder(undefined)}>
+            The details of {order}.
+          </Drawer>
+        )}
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const page = getPage(canvasElement);
+    await userEvent.click(page.getByRole("button", { name: "Order 12" }));
+    await userEvent.click(page.getByRole("button", { name: "Order 13" }));
+    await expect(page.getByRole("dialog", { name: "Order 13" })).toBeVisible();
   },
 };
 

@@ -57,9 +57,9 @@ describe("Drawer on a phone", () => {
     delete window.matchMedia;
   });
 
-  test("shows a dark layer that closes the panel on a tap, hidden from 768 pixels", async () => {
+  test("modal={false}: a phone still has the dark layer that closes the panel, hidden from 768 pixels", async () => {
     setPhone(true);
-    render(<Page />);
+    render(<Page modal={false} />);
     await openDrawer();
     const backdrop = document.querySelector('[data-slot="backdrop"]') as HTMLElement;
     expect(backdrop.getAttribute("aria-hidden")).toBe("true");
@@ -83,10 +83,10 @@ describe("Drawer on a phone", () => {
     expect(getDrawer()).toBeDefined();
   });
 
-  test("is modal: aria-modal is true and the focus stays inside", async () => {
+  test.each([true, false])("modal={%s}: aria-modal is true and the focus stays inside", async (modal) => {
     setPhone(true);
     const user = userEvent.setup();
-    render(<Page />);
+    render(<Page modal={modal} />);
     await user.click(getOpener());
     expect(getDrawer().getAttribute("aria-modal")).toBe("true");
     screen.getByRole("button", { name: "Order 13" }).focus();
@@ -100,10 +100,10 @@ describe("Drawer on a phone", () => {
     expect(getDrawer().className.split(" ")).toEqual(expect.arrayContaining(["w-[calc(100%-var(--spacing)*14)]", "md:w-full"]));
   });
 
-  test("on a desktop the panel is not modal and the focus can leave it", async () => {
+  test("modal={false}: on a desktop the panel is not modal and the focus can leave it", async () => {
     setPhone(false);
     const user = userEvent.setup();
-    render(<Page />);
+    render(<Page modal={false} />);
     await user.click(getOpener());
     expect(getDrawer().getAttribute("aria-modal")).toBe("false");
     const other = screen.getByRole("button", { name: "Order 13" });
@@ -113,8 +113,50 @@ describe("Drawer on a phone", () => {
 });
 
 describe("Drawer", () => {
-  test("is a dialog that leaves the page usable, with its title as its name, rendered in <body>", async () => {
+  test("a dark layer covers the page at every size, and a press on it closes the panel and gives the focus back", async () => {
     render(<Page />);
+    const user = await openDrawer();
+    const backdrop = document.querySelector('[data-slot="backdrop"]') as HTMLElement;
+    expect(backdrop.className.split(" ")).toEqual(expect.arrayContaining(["fixed", "inset-0", "bg-overlay"]));
+    expect(backdrop.className).not.toContain("hidden");
+    await user.click(getDrawer());
+    expect(queryDrawer()).not.toBeNull();
+    await user.click(backdrop);
+    expect(queryDrawer()).toBeNull();
+    expect(document.activeElement).toBe(getOpener());
+  });
+
+  test("is modal: aria-modal is true, and the focus stays inside", async () => {
+    render(<Page />);
+    await openDrawer();
+    expect(getDrawer().getAttribute("aria-modal")).toBe("true");
+    screen.getByRole("button", { name: "Order 13" }).focus();
+    expect(document.activeElement).toBe(getDrawer());
+  });
+
+  test("a press on the dark layer closes only the newest Drawer", async () => {
+    const user = userEvent.setup();
+    const onCloseFirst = vi.fn();
+    const onCloseSecond = vi.fn();
+    render(
+      <>
+        <Drawer title="Document" onClose={onCloseFirst}>
+          The document
+        </Drawer>
+        <Drawer title="Sign" onClose={onCloseSecond}>
+          The form
+        </Drawer>
+      </>,
+    );
+    const backdrops = document.querySelectorAll('[data-slot="backdrop"]');
+    // The last one is above the first panel.
+    await user.click(backdrops[1] as HTMLElement);
+    expect(onCloseSecond).toHaveBeenCalledTimes(1);
+    expect(onCloseFirst).not.toHaveBeenCalled();
+  });
+
+  test("modal={false}: is a dialog that leaves the page usable, with its title as its name, rendered in <body>", async () => {
+    render(<Page modal={false} />);
     await openDrawer();
     const drawer = getDrawer();
     expect(drawer.getAttribute("aria-modal")).toBe("false");
@@ -279,8 +321,8 @@ describe("Drawer", () => {
     expect(body.hasAttribute("tabindex")).toBe(false);
   });
 
-  test("the page next to the panel can still be clicked, and keeps the focus it gets", async () => {
-    render(<Page />);
+  test("modal={false}: the page next to the panel can still be clicked, and keeps the focus it gets", async () => {
+    render(<Page modal={false} />);
     const user = await openDrawer();
     const other = screen.getByRole("button", { name: "Order 13" });
     await user.click(other);
