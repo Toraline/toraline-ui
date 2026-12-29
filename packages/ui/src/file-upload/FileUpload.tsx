@@ -107,6 +107,7 @@ function UploadIcon() {
  *   "fileName", "loading" and "progress" back, and the component shows them.
  * - After each choice the <input> is empty again, so the same file can be
  *   chosen twice. The file is only in "onFileSelect", not in the form.
+ * - "required" stops a native form only while there is no "fileName".
  * - "accept" is a help for the person and not a check: a dropped file can have
  *   another type. The app checks the file.
  * - Screen reader: the label of Field is the name of the <input>, and what the
@@ -214,6 +215,8 @@ export function FileUpload({
         <input
           {...inputProps}
           type="file"
+          // The <input> is empty after each choice. With "required" the browser would never send the form.
+          required={inputProps.required && !hasFile}
           aria-describedby={describedBy}
           aria-disabled={loading ? "true" : inputProps["aria-disabled"]}
           aria-busy={loading ? "true" : inputProps["aria-busy"]}

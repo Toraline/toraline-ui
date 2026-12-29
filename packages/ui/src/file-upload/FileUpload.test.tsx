@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createRef } from "react";
+import { createRef, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { Field } from "../field/index";
@@ -143,6 +143,24 @@ describe("FileUpload", () => {
     const { container } = render(<FileUpload aria-label="Photo ID" onFileSelect={nothing} disabled />);
     expect(input().disabled).toBe(true);
     expect(container.querySelector('[data-slot="content"]')?.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  test("required: a native form waits for a file, and a file the app holds is enough", async () => {
+    const user = userEvent.setup();
+    function RequiredForm() {
+      const [file, setFile] = useState<File>();
+      return (
+        <form aria-label="Documents">
+          <FileUpload aria-label="Photo ID" required onFileSelect={setFile} fileName={file?.name} />
+        </form>
+      );
+    }
+    render(<RequiredForm />);
+    const form = screen.getByRole<HTMLFormElement>("form");
+    expect(form.checkValidity()).toBe(false);
+    await user.upload(input(), passport);
+    expect(input().value).toBe("");
+    expect(form.checkValidity()).toBe(true);
   });
 
   test("className goes to the outermost element, and every other prop and ref go to the input", () => {

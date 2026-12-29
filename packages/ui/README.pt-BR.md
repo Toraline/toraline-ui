@@ -749,6 +749,7 @@ import { Field, FileUpload } from "@toraline.tech/ui";
 
 - Um envio que falhou é o `error` de `Field`: a borda fica vermelha e a mensagem aparece abaixo da área.
 - É um `<input type="file">` de verdade. Depois de cada escolha ele fica vazio de novo, então o mesmo arquivo pode ser escolhido duas vezes. O arquivo está só em `onFileSelect`: um formulário enviado não o tem.
+- `required`: o navegador não envia o formulário enquanto não há `fileName`.
 - Teclado: Tab leva o foco até ele, Enter e Espaço abrem os arquivos do aparelho.
 - Leitor de tela: o rótulo de `Field` é o nome dele. O que a área mostra é a descrição, seguida da dica ou da mensagem de erro. Sem `Field`, passe `aria-label`.
 - Elemento nativo principal: o `<input>`. `className` vai para o elemento mais externo. Todas as outras props e `ref` vão para o `<input>`. As partes internas têm `data-slot`: `area`, `content`, `input`, `upload-icon`, `spinner`, `choose`, `file-name`, `file-meta`, `replace`, `uploading`, `actions`.
