@@ -101,6 +101,11 @@ export default function Page() {
         </a>
       </p>
       <p className="mt-2">
+        <a className="text-brand underline" href="/file-upload">
+          FileUpload: a form control that takes one file
+        </a>
+      </p>
+      <p className="mt-2">
         <a className="text-brand underline" href="/photo-picker">
           PhotoPicker: small photos that choose the main photo, with 20 photos
         </a>

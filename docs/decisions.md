@@ -12,6 +12,17 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-28 - A form control that takes one file: FileUpload (OPS-88)
+- Decision: a new component. `AddPhotoTile` stays the tile that adds a photo to a grid. `FileUpload` holds one place for one file, goes inside `Field`, and shows the file again after it was sent.
+- Decision: the app holds the file and the state. The component never sends a file and never checks its size or type: `accept` does not stop a dropped file of another type.
+- Decision: the area is a `<div>` with the `<input>` over it, and not a `<label>` as in `AddPhotoTile`. The label of `Field` is then the only name of the control, and what the area shows is its description.
+- Decision: a failed upload is the `error` of `Field`, with no state of its own, so the red border and the message always come together.
+- Decision: it draws its own upload icon. It has `"use client"`, and a component with `"use client"` cannot have the prop `icon`.
+- Known limit: no highlight while a file is dragged over it, one file at a time, and no preview.
+- Decision: `required` counts only while there is no `fileName`, and a screen reader always hears it (`aria-required`). The `<input>` is empty after each choice, so its own `required` would stop a native form for ever.
+- Alternatives: a `<button>` that opens a hidden `<input>` (a dropped file would need code of its own).
+- Decided by: Juliana, 2026-12-28 (`required` stops a form only while there is no file); the rest, agent, to be confirmed in review.
+
 ## 2026-12-23 - A button that shows the password: `passwordToggle` in LoginForm (OPS-86)
 - Decision: off when the prop is missing. With it on for everyone, an app in another language would get a button with an English name after an update.
 - Decision: the name of the button changes ("Show password", "Hide password"), and there is no `aria-pressed`. With both, a screen reader would say "Hide password, pressed", which has two meanings.
