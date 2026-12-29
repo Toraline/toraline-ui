@@ -23,10 +23,11 @@ import type { DrawerSide } from "./drawer-options.js";
 /*
  * The classes of Drawer are the ones of the Drawer of the app Intraweb
  * (components/ui/overlay.tsx). A panel on one side of the screen (the right
- * by default, or the left). On a phone it leaves a strip of 56 pixels of the
- * page visible behind a dark layer; from the breakpoint "md" of Tailwind CSS
- * (768 pixels) it has round corners on the side that faces the page, and the
- * page next to it stays usable.
+ * by default, or the left), above a dark layer that covers the page. On a
+ * phone it leaves a strip of 56 pixels of the page visible; from the
+ * breakpoint "md" of Tailwind CSS (768 pixels) it has round corners on the side
+ * that faces the page. The dark layer from "md" on is the library's own:
+ * Intraweb keeps the page next to the panel usable, which is modal={false}.
  */
 
 /**
@@ -37,8 +38,10 @@ import type { DrawerSide } from "./drawer-options.js";
 const panelClass =
   "fixed inset-y-0 z-40 flex w-[calc(100%-var(--spacing)*14)] flex-col bg-surface shadow-2xl focus:outline-none md:w-full";
 
-/** The dark layer behind the panel on a phone. From "md" there is none: the page next to the panel stays usable. */
-const backdropClass = "fixed inset-0 z-40 bg-overlay md:hidden";
+/** The dark layer behind the panel. */
+const backdropClass = "fixed inset-0 z-40 bg-overlay";
+/** With modal={false} there is none from "md" on: the page next to the panel stays usable. */
+const phoneBackdropClass = "md:hidden";
 
 /**
  * The side the panel opens from. From the breakpoint "md" the round corners
@@ -70,8 +73,8 @@ export type DrawerProps = Omit<ComponentProps<"div">, "title"> & {
   /** The title of the panel. It is also its name for a screen reader. */
   title: ReactNode;
   /**
-   * Called when a person closes the panel: the button with the cross or the
-   * Escape key. The app then stops rendering the Drawer.
+   * Called when a person closes the panel: the button with the cross, the
+   * Escape key or a press on the dark layer. The app then stops rendering the Drawer.
    */
   onClose: () => void;
   /** Buttons or links next to the title, before the button that closes the panel. */
@@ -89,38 +92,44 @@ export type DrawerProps = Omit<ComponentProps<"div">, "title"> & {
    * side is the same in a right-to-left page. When missing: "right".
    */
   side?: DrawerSide;
+  /**
+   * true: a dark layer covers the page, a press on it closes the panel, and the
+   * focus stays inside. false: from the breakpoint "md" there is no layer, and
+   * the page next to the panel stays usable, for example a list whose rows open
+   * in the panel. On a phone the panel is always as with true. When missing: true.
+   */
+  modal?: boolean;
   /** The name of the button that closes the panel, for a screen reader. When missing: "Close". */
   closeLabel?: string;
   /**
    * The 4 texts of the question "discard the changes?". When the app gives
    * them, the panel asks before it closes with something typed and not saved,
-   * and before a click on the page next to it is done. When missing: no question.
+   * and with modal={false} before a click on the page next to it is done. When missing: no question.
    */
   discardConfirmation?: DiscardConfirmationTexts;
 };
 
 /**
- * A panel on one side of the screen (the right by default, or the left) that
- * leaves the page next to it visible and usable, for example the details of
- * the row a person chose in a list.
+ * A panel on one side of the screen (the right by default, or the left), above
+ * the page, for example the details of the row a person chose in a list.
  *
  * The app renders it while it is open, and stops rendering it in "onClose":
  * {isOpen ? <Drawer title="Order 12" onClose={close}>...</Drawer> : null}
  *
  * - The focus goes into the panel when it opens: to the element with the
  *   attribute data-overlay-autofocus, or to the panel itself.
- * - Tab and Shift+Tab stay inside the panel while the focus is in it.
+ * - Tab and Shift+Tab stay inside the panel.
  * - Escape closes the panel. With several overlays open, only the newest.
  * - When it closes, the focus goes back to the element that had it before.
- * - From the breakpoint "md", the page next to the panel can still be
- *   clicked: the panel has no dark layer. On a phone, a dark layer covers the
- *   56 pixels of the page left visible; a tap on it closes the panel (and asks
- *   first with "discardConfirmation"), and the panel behaves as a Modal:
- *   aria-modal="true", and the focus stays inside.
+ * - A dark layer covers the page. A press on it closes the panel, and asks
+ *   first with "discardConfirmation".
+ * - With "modal={false}", from the breakpoint "md" there is no dark layer: the
+ *   page next to the panel can still be clicked, and gets the focus. On a phone
+ *   the page next to the panel is only 56 pixels wide, so the layer stays.
  * - With "discardConfirmation": a person who typed in a field inside the
- *   panel and did not send the form is asked before the panel closes, and
- *   before a click on the page next to it is done. After "discard", that click
- *   is done again. A field with the attribute data-overlay-ignore-dirty does not count.
+ *   panel and did not send the form is asked before the panel closes, and with
+ *   "modal={false}" before a click on the page next to it is done. After
+ *   "discard", that click is done again. A field with the attribute data-overlay-ignore-dirty does not count.
  * - While it is open, <body> has the attribute data-drawer-open ("narrow" or
  *   "wide") and data-drawer-side ("right" or "left"), so the CSS of the app
  *   can make room for the panel on the correct side.
@@ -138,6 +147,7 @@ function DrawerPanel({
   footer,
   wide = false,
   side = "right",
+  modal = true,
   closeLabel = "Close",
   discardConfirmation,
   className,
@@ -158,7 +168,8 @@ function DrawerPanel({
     onClose,
   });
   const isPhone = useIsPhone();
-  useOverlayLayer({ token, panelRef, onEscape: requestClose, containFocus: isPhone });
+  const isModal = modal || isPhone;
+  useOverlayLayer({ token, panelRef, onEscape: requestClose, containFocus: isModal });
 
   // Content with nothing to stop at (only text) is put in the Tab order itself,
   // so a person who uses the keyboard can scroll it with the arrow keys.
@@ -184,7 +195,7 @@ function DrawerPanel({
       <div
         aria-hidden="true"
         {...{ [OVERLAY_PANEL_ATTRIBUTE]: "" }}
-        className={backdropClass}
+        className={classNames(backdropClass, !modal && phoneBackdropClass)}
         data-slot="backdrop"
         onClick={requestClose}
       />
@@ -194,7 +205,7 @@ function DrawerPanel({
         ref={mergeRefs(panelRef, ref)}
         {...{ [OVERLAY_PANEL_ATTRIBUTE]: "" }}
         role="dialog"
-        aria-modal={isPhone ? "true" : "false"}
+        aria-modal={isModal ? "true" : "false"}
         tabIndex={-1}
         className={classNames(panelClass, sideClass[side], wide ? wideClass : narrowClass, className)}
         data-wide={wide}

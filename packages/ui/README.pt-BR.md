@@ -1287,12 +1287,13 @@ import { Button, Drawer } from "@toraline.tech/ui";
 ) : null}
 ```
 
-Um painel em um lado da tela (o direito por padrão, ou o esquerdo) que deixa a página ao lado dele visível e utilizável, por exemplo os detalhes da linha que a pessoa escolheu em uma lista. O app renderiza o Drawer enquanto ele está aberto, e para de renderizá-lo em `onClose`.
+Um painel em um lado da tela (o direito por padrão, ou o esquerdo) acima de uma camada escura que cobre a página, por exemplo os detalhes da linha que a pessoa escolheu em uma lista. O app renderiza o Drawer enquanto ele está aberto, e para de renderizá-lo em `onClose`.
 
 | Prop | Valores | Significado |
 |---|---|---|
 | `title` | Texto ou elementos. Obrigatório | O título do painel. Ele também é o nome do painel para um leitor de tela |
-| `onClose` | Uma função. Obrigatório | Chamada quando a pessoa fecha o painel: o botão com o xis ou a tecla Escape |
+| `onClose` | Uma função. Obrigatório | Chamada quando a pessoa fecha o painel: o botão com o xis, a tecla Escape ou um clique na camada escura |
+| `modal` | `true` (padrão), `false` | `true`: uma camada escura cobre a página, e um clique nela fecha o painel. `false`: a partir de 768 pixels não há camada, e a página ao lado do painel continua utilizável |
 | `children` | Elementos | O conteúdo. Ele rola; o cabeçalho e o rodapé ficam no lugar |
 | `footer` | Elementos | Fica na parte de baixo do painel, fora da parte que rola. O conteúdo dele é alinhado à direita |
 | `actions` | Elementos | Botões ou links ao lado do título, antes do botão que fecha |
@@ -1302,12 +1303,13 @@ Um painel em um lado da tela (o direito por padrão, ou o esquerdo) que deixa a 
 | `discardConfirmation` | `{ title, description, discardLabel, keepEditingLabel }` | Os 4 textos da pergunta antes de as alterações não salvas serem perdidas. Quando falta: o painel nunca pergunta. Veja [`DiscardConfirmation`](#discardconfirmation) |
 
 - Foco: quando o painel abre, o foco vai para o elemento dentro dele que tem o atributo `data-overlay-autofocus`, ou para o próprio painel. Quando ele fecha, o foco volta para o elemento que o tinha antes.
-- Teclado: Tab e Shift+Tab ficam dentro do painel enquanto o foco está nele; depois do último elemento (no rodapé) vem o primeiro. Escape fecha o painel. Com vários overlays abertos, Escape fecha só o mais novo.
-- Ponteiro: o painel não tem camada escura. A pessoa ainda pode clicar na página ao lado dele, e o foco então fica onde ela clicou.
-- Leitor de tela: o painel tem `role="dialog"`, `aria-modal="false"` (`"true"` no celular) e `aria-labelledby` com o id do título dele.
+- Teclado: Tab e Shift+Tab ficam dentro do painel; depois do último elemento (no rodapé) vem o primeiro. Escape fecha o painel. Com vários overlays abertos, Escape fecha só o mais novo.
+- Ponteiro: um clique na camada escura (`bg-overlay`) fecha o painel, e pergunta antes com `discardConfirmation`. A página embaixo da camada não pode ser usada.
+- Com `modal={false}`, a partir de 768 pixels não há camada. A pessoa ainda pode clicar na página ao lado do painel, e o foco então fica onde ela clicou. Use quando a página e o painel são usados juntos, por exemplo uma lista cujas linhas abrem no painel.
+- Leitor de tela: o painel tem `role="dialog"`, `aria-modal="true"` (`"false"` com `modal={false}`, a partir de 768 pixels) e `aria-labelledby` com o id do título dele.
 - Um conteúdo sem nenhum ponto de parada (só texto) entra ele mesmo na ordem do Tab, para que uma pessoa que usa o teclado possa rolá-lo.
 - Enquanto o painel está aberto, `<body>` tem o atributo `data-drawer-open` com o valor `narrow` ou `wide`, e o atributo `data-drawer-side` com o valor `right` ou `left`. A biblioteca não adiciona nenhum estilo para ele. Um app que quer que a página abra espaço escreve a sua própria regra, como o Intraweb faz: `body[data-drawer-open="narrow"] main { padding-right: 34rem; }`.
-- Em uma tela com menos de 768 pixels de largura o painel é 56 pixels mais estreito que a tela, dos dois lados: a página continua visível do outro lado, atrás de uma camada escura (`bg-overlay`). Um toque na camada fecha o painel, e pergunta antes com `discardConfirmation`. Ali a página de trás não pode ser usada, então o painel se comporta como um [`Modal`](#modal): `aria-modal="true"`, e o foco fica dentro. A partir de 768 pixels é como antes: sem camada, e a página ao lado continua utilizável.
+- Em uma tela com menos de 768 pixels de largura o painel é 56 pixels mais estreito que a tela, dos dois lados: a página continua visível do outro lado, atrás da camada escura. Ali `modal={false}` não muda nada: a camada e `aria-modal="true"` continuam.
 - A lista `drawerSides` e os tipos `DrawerProps` e `DrawerSide` são exportados.
 - Elemento principal: o `<div role="dialog">`, que também é o elemento mais externo. `className`, todas as outras props e `ref` vão para ele. As partes têm `data-slot`: `header`, `title`, `actions`, `body`, `footer`.
 - O painel é renderizado em `<body>` (um portal), então ele não renderiza nada no servidor.
@@ -1350,7 +1352,7 @@ A pergunta que a pessoa recebe antes de algo que ela digitou ser perdido. A bibl
 - `className`, todas as outras props e `ref` vão para o `<div role="alertdialog">`. As partes têm `data-slot`: `backdrop`, `title`, `description`, `buttons`.
 - Em um Modal ou um Drawer com `discardConfirmation`:
   - Uma pessoa que digitou em um campo dentro dele (um evento `input` ou `change`) e não enviou o formulário (um evento `submit`) recebe a pergunta antes de ele fechar: o botão com o xis, Escape, ou a camada escura do Modal.
-  - Um clique na página ao lado de um Drawer é interrompido e pergunta primeiro. Depois de "descartar", o mesmo clique é feito de novo.
+  - Um clique na página ao lado de um Drawer com `modal={false}` é interrompido e pergunta primeiro. Depois de "descartar", o mesmo clique é feito de novo.
   - O navegador pergunta antes de a página ser deixada ou carregada de novo.
   - Um campo com o atributo `data-overlay-ignore-dirty`, ou dentro de um elemento com ele, não conta como uma alteração, por exemplo um campo de busca.
 - O tipo `DiscardConfirmationTexts` são os 4 textos, para um arquivo do app que os guarda uma vez só.

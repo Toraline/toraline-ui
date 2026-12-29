@@ -6,6 +6,12 @@ The old package `@toraline/toraline-ui` (versions 0 and 1) is not in this list.
 
 The date of a version is the date in the local time of the person who started the release. The releases so far were started from Brasília (UTC-3). The time that npm records for a version is in UTC, and can be the next day.
 
+## Next version
+
+### Changed
+
+- Drawer: a dark layer covers the page at every screen size, a press on it closes the panel, and the focus stays inside. Before, a screen of 768 pixels or more had no layer. **An app where the page next to an open Drawer must stay usable gives the new prop `modal={false}`**, which is how it was in 0.4.4 (OPS-92).
+
 ## 0.4.4 (2026-12-29)
 
 An app can take a file from a person, show a list of documents with the status of each one, and say what went wrong and how to fix it. No new dependency. Only `@toraline.tech/ui` has something new; `@toraline.tech/tokens` has the same content as 0.4.3.

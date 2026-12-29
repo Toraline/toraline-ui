@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { createRef, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { Drawer } from "../drawer/index";
+import { Drawer, type DrawerProps } from "../drawer/index";
 import { Modal } from "../modal/index";
 import { DiscardConfirmation } from "./index";
 import type { DiscardConfirmationTexts } from "./index";
@@ -149,10 +149,15 @@ describe("DiscardConfirmation", () => {
   });
 });
 
+function BesideDrawer(props: DrawerProps) {
+  return <Drawer {...props} modal={false} />;
+}
+
 /** A Modal or a Drawer with a form, opened by a button, next to a button of the page. */
 function Page({ overlay, onPageClick }: { overlay: "modal" | "drawer"; onPageClick?: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
-  const Overlay = overlay === "modal" ? Modal : Drawer;
+  // The page next to the Drawer stays usable, so a person can click it.
+  const Overlay = overlay === "modal" ? Modal : BesideDrawer;
   return (
     <>
       <button onClick={() => setIsOpen(true)}>New client</button>
@@ -264,7 +269,24 @@ describe("the question before unsaved changes are lost: a click outside", () => 
     expect(queryOverlay()).toBeNull();
   });
 
-  test("Drawer: a click on the page is stopped and asks; discard does that click again", async () => {
+  test("Drawer: a click on the dark layer asks, and discard closes the panel", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(
+      <Drawer title="New client" discardConfirmation={texts} onClose={onClose}>
+        <input aria-label="Name" />
+      </Drawer>,
+    );
+    await user.type(screen.getByRole("textbox", { name: "Name" }), "Ana");
+    await user.click(document.querySelector('[data-slot="backdrop"]') as HTMLElement);
+    expect(getQuestion()).toBeDefined();
+    expect(onClose).not.toHaveBeenCalled();
+
+    await user.click(getDiscard());
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  test("Drawer with modal={false}: a click on the page is stopped and asks; discard does that click again", async () => {
     const user = userEvent.setup();
     const onPageClick = vi.fn();
     render(<Page overlay="drawer" onPageClick={onPageClick} />);
@@ -285,7 +307,7 @@ describe("the question before unsaved changes are lost: a click outside", () => 
     expect(queryQuestion()).toBeNull();
   });
 
-  test("Drawer: with nothing typed, a click on the page is done at once", async () => {
+  test("Drawer with modal={false}: with nothing typed, a click on the page is done at once", async () => {
     const user = userEvent.setup();
     const onPageClick = vi.fn();
     render(<Page overlay="drawer" onPageClick={onPageClick} />);

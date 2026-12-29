@@ -377,6 +377,7 @@ function OverlayExamples() {
           key={String(wide)}
           title={`A side panel, wide: ${wide}`}
           wide={wide}
+          modal={!wide}
           footer="The footer"
           onClose={() => undefined}
         >

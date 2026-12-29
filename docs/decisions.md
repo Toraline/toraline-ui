@@ -12,6 +12,14 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-29 - A dark layer behind the Drawer at every size (OPS-92)
+- Decision: a Drawer has the dark layer by default, and a press on it closes the panel. Without it, a person did not see that the panel is above the page, and expected a press outside to close it.
+- Decision: `modal={false}` keeps what 0.4.4 did from 768 pixels: no layer, and the page next to the panel stays usable. Intraweb needs it for a list whose rows open in the panel.
+- Decision: on a phone the layer is always there, because only 56 pixels of the page are visible.
+- Known limit: the page under the layer can still scroll, as on a phone in 0.4.4. `Modal` stops it.
+- Alternatives: a prop that turns the layer on, with the old default (each app has to know about it, and the default stays unclear for a person).
+- Decided by: Juliana, 2026-12-29 (the layer by default, and an option to turn it off); the name `modal`, agent, to be confirmed in review.
+
 ## 2026-12-28 - A document in a list: DocumentRow (OPS-89)
 - Decision: a new component. `ListItem` cuts a long title, and its whole row is one link or button. `DocumentRow` shows the whole title, and has a place for the next step and for a problem.
 - Decision: only the title opens the document. The row has buttons, and a button inside a link is not valid HTML.
