@@ -101,6 +101,11 @@ export default function Page() {
         </a>
       </p>
       <p className="mt-2">
+        <a className="text-brand underline" href="/file-upload">
+          FileUpload: a form control that takes one file
+        </a>
+      </p>
+      <p className="mt-2">
         <a className="text-brand underline" href="/photo-picker">
           PhotoPicker: small photos that choose the main photo, with 20 photos
         </a>
@@ -121,8 +126,13 @@ export default function Page() {
         </a>
       </p>
       <p className="mt-2">
+        <a className="text-brand underline" href="/document-row">
+          DocumentRow: a document in a list, with its status, who acts next and what went wrong
+        </a>
+      </p>
+      <p className="mt-2">
         <a className="text-brand underline" href="/state-message">
-          StateMessage: one line that says the state of a list, loading, empty or failed
+          StateMessage: the state of a list, or what is wrong with one thing and how to fix it
         </a>
       </p>
       <p className="mt-2">

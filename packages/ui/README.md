@@ -715,6 +715,46 @@ const priceError = price !== null && Number.isNaN(price) ? "Type a number, for e
 - Main native element: the `<input>`. `className`, every other prop and `ref` go to it, as in TextInput. A width class of the app (`w-24`) replaces the full width.
 - The type `DecimalInputProps` is exported. It has no `"use client"`.
 
+### `FileUpload`
+
+A form control that takes one file: the person chooses it or drops it on the area. It has no label of its own: put it inside [`Field`](#field).
+
+```tsx
+"use client";
+
+import { Field, FileUpload } from "@toraline.tech/ui";
+
+<Field label="Photo ID" hint="PDF, JPG or PNG, up to 10 MB." error={uploadError}>
+  <FileUpload
+    accept=".pdf,image/jpeg,image/png"
+    fileName={file?.name}
+    loading={isUploading}
+    progress={progress}
+    onFileSelect={(chosen) => checkAndSend(chosen)}
+  />
+</Field>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `onFileSelect` | `(file: File) => void`. Required | Called with the file the person chose or dropped. The app checks its size and type, and sends it |
+| `fileName` | Text | The name of the current file. When missing: the area is empty |
+| `fileMeta` | Text or elements | A second line about the current file, for example its size |
+| `loading` | `true`, `false` (default) | `true` while the file is being sent. A press or a dropped file does nothing, and the area keeps the keyboard focus |
+| `progress` | A number from 0 to 100 | How much was sent, as a progress bar. When missing while `loading`: a turning circle |
+| `actions` | Elements | Controls under the area, for example "Try again". A press on them does not choose a file |
+| `labels` | `{ choose, replace, uploading }` | The texts. Each missing one is in English: "Choose a file or drop it here", "Choose another file", "Uploading" |
+| `accept` | The HTML attribute | The types of file the person can choose. It does not stop a dropped file of another type, so the app checks it too |
+| `disabled` | The HTML attribute | No file can be chosen. The area has half of its opacity |
+
+- A failed upload is the `error` of `Field`: the border gets red and the message shows under the area.
+- It is a real `<input type="file">`. After each choice it is empty again, so the same file can be chosen twice. The file is only in `onFileSelect`: a form that is sent does not have it.
+- `required`: the browser does not send the form while there is no `fileName`, and sends it when there is one. A screen reader says that the file is required in both cases. The form does not wait for `loading`: the app turns off its submit button while the file is sent.
+- Keyboard: Tab moves the focus to it, Enter and Space open the files of the device.
+- Screen reader: the label of `Field` is its name. What the area shows is its description, followed by the hint or the error message. With no `Field`, give `aria-label`.
+- Main native element: the `<input>`. `className` goes to the outermost element. Every other prop and `ref` go to the `<input>`. The inner parts have `data-slot`: `area`, `content`, `input`, `upload-icon`, `spinner`, `choose`, `file-name`, `file-meta`, `replace`, `uploading`, `actions`.
+- The types `FileUploadProps` and `FileUploadLabels` are exported. It has `"use client"`.
+
 ### `Checkbox` and `CheckboxControl`
 
 `Checkbox` is a checkbox with its label. `CheckboxControl` is only the box, for a list or a table that has its own label.
@@ -2206,6 +2246,68 @@ import { ListItem } from "@toraline.tech/ui";
 - The list `listItemSizes` and the types `ListItemProps` and `ListItemSize` are exported.
 - It has no `"use client"`: it also renders in a Server Component. An item with `onClick` needs a Client Component around it, because a function cannot go from a Server Component to the browser.
 
+### `DocumentRow`
+
+One document in a list: what it is, where it is, who acts next, and what went wrong.
+
+```tsx
+import { IdCard } from "lucide-react";
+import Link from "next/link";
+import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/ui";
+
+<ul>
+  <li>
+    <DocumentRow
+      icon={IdCard}
+      title="Photo ID"
+      meta="Proves who you are"
+      fileName="passport.pdf"
+      fileHref="/api/documents/photo-id/file"
+      status={<StatusBadge label="Needs fix" variant="error" dot />}
+      nextStep="Your turn: see what to fix"
+      href="/documents/photo-id"
+      linkComponent={Link}
+      issue={
+        <StateMessage
+          kind="error"
+          announce={false}
+          title="Your ID has expired"
+          fix="Upload a current passport or driver's license."
+          action={<Button size="sm">Upload a new ID</Button>}
+        >
+          It expired on March 12, 2026.
+        </StateMessage>
+      }
+    />
+  </li>
+</ul>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `title` | Text or elements. Required | The name of the document. A long one goes to the next line |
+| `meta` | Text or elements | A second line, for example why the document is needed |
+| `fileName` | Text | The name of the file the person sent. When missing, there is no file yet |
+| `fileHref` | An address | With it and `fileName`, the name of the file is a link that downloads it |
+| `downloadLabel` | Text. When missing: `"Download"` | The word a screen reader says before the name of the file in that link |
+| `status` | Elements. Required | The state of the document, usually a [`StatusBadge`](#statusbadge). The app has the statuses and their colors |
+| `nextStep` | Text or elements | Who acts next, and by when |
+| `action` | Elements | The main action, usually a `Button` of the size `sm` |
+| `issue` | Elements | What went wrong, usually a [`StateMessage`](#statemessage) with a `title` and a `fix`. It shows under the row, in its whole width |
+| `icon` | An icon component | An icon before the text, in a box of 40 pixels. See [Icons](#icons). It is decoration |
+| `href` | An address | With it, the title is a link |
+| `onOpen` | `() => void` | With it and no `href`, the title is a button |
+| `linkComponent` | A component. When missing: `"a"` | The component that renders the link. A Next.js app gives the `Link` of `next/link` |
+
+- Only the title opens the document. The rest of the row is not pressed, because it can have buttons.
+- The link of the file is a plain `<a download>`. A browser can open a file of another site and not save it: that server has to answer with `Content-Disposition: attachment`.
+- From the breakpoint `sm` on, the status and the action are at the right. On a phone they are under the text.
+- Give `announce={false}` to the message of `issue` when it is there as the page opens, so a list with several problems does not interrupt a screen reader.
+- Put each row inside an `<li>` of a list, usually in a [`Card`](#card). For a record with short texts, see [`ListItem`](#listitem).
+- Keyboard: Tab moves the focus to the title when it opens the document, then to the file, to the action and to the controls of the issue.
+- Main native element: the outermost `<div>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `row`, `main`, `icon`, `text`, `title`, `meta`, `file`, `download-icon`, `next-step`, `end`, `issue`.
+- The type `DocumentRowProps` is exported. It has no `"use client"`.
+
 ### `DetailPanel`
 
 The detail of the selected record, shown next to a list. It does not cover the page and does not keep the focus inside: the list can still be used.
@@ -3075,7 +3177,7 @@ import { Panel, Skeleton, SkeletonGroup, SkeletonValue } from "@toraline.tech/ui
 
 ### `StateMessage`
 
-One line that says the state of a list or a page, loading, empty or failed, in a bordered box.
+A message in a bordered box: the state of a list or a page (loading, empty or failed), or what is wrong with one thing, why, and how to fix it.
 
 ```tsx
 import { Button, StateMessage } from "@toraline.tech/ui";
@@ -3090,18 +3192,35 @@ import { Button, StateMessage } from "@toraline.tech/ui";
 >
   The todos could not be loaded.
 </StateMessage>
+
+<StateMessage
+  kind="error"
+  title="Your ID has expired"
+  fix="Upload a current passport or driver's license."
+  action={<Button size="sm" onClick={startUpload}>Upload a new ID</Button>}
+  onClose={hideMessage}
+>
+  It expired on March 12, 2026.
+</StateMessage>
 ```
 
 | Prop | Values | Meaning |
 |---|---|---|
-| `kind` | `loading`, `empty`, `error` | What the message says: the answer is not there yet, the answer has no rows, or the request failed. Required; the list `stateMessageKinds` has the three values |
-| `children` | Text or elements | The text of the message. The library holds no text: the app gives it, translated |
+| `kind` | `loading`, `empty`, `warning`, `error` | What the message says: the answer is not there yet, the answer has no rows, something needs care and the person can go on, or something failed or must be fixed. Required; the list `stateMessageKinds` has the four values |
+| `title` | Text or elements | What is wrong. With it, the texts have 14 pixels, and `warning` and `error` show an icon |
+| `children` | Text or elements. Required | The text of the message. With a `title`, it is the reason. The app gives it, translated |
+| `fix` | Text or elements | How to fix it, under the text |
 | `action` | Elements | A control under the text, for example a button that sends the request again |
+| `onClose` | `() => void` | With it, the message has a button with a cross. The app then stops showing the message |
+| `closeLabel` | Text. When missing: `"Close"` | The name of that button for a screen reader |
+| `announce` | `true` (when missing), `false` | `false`: no `role`, so a screen reader reads the message only when the person gets to it |
 
-- `loading` and `empty` have `role="status"`: a screen reader reads the text when it has time. `error` has `role="alert"`: it reads the text at once.
-- `loading` and `empty` have the quiet colors `border-default bg-surface text-secondary`; `error` has the error colors `border-error bg-error text-error`. The box has the corner `rounded-md`, a padding of 16 pixels, and the action 12 pixels under the text, both at the left.
+- `loading`, `empty` and `warning` have `role="status"`: a screen reader reads the text when it has time. `error` has `role="alert"`: it reads the text at once.
+- For messages that are part of the page, for example one for each document in a list, give `announce={false}`. Without it, each error interrupts a screen reader.
+- When the message is closed its button goes away, so the app moves the keyboard focus, for example to the title of the list. With several messages, say in `closeLabel` which one the button closes.
+- `loading` and `empty` have the quiet colors `border-default bg-surface text-secondary`; `warning` has `border-warning bg-warning text-warning`; `error` has `border-error bg-error text-error`. The box has the corner `rounded-md`, a padding of 16 pixels, and the action 12 pixels under the text, both at the left.
 - `loading` is a text, with no spinner. For gray shapes in the place of the content, see `Skeleton`. For the large form with an icon and a title, see [`EmptyState`](#emptystate).
-- Main native element: the `<div>`. `className`, every other prop and `ref` go to it. It has `data-variant` with the kind. The text is a `<p>` with `data-slot="text"`; the action is rendered as the app gives it.
+- Main native element: the `<div>`. `className`, every other prop and `ref` go to it. It has `data-variant` with the kind. The text is a `<p>` with `data-slot="text"`; the action is rendered as the app gives it. With a `title`, a `fix` or `onClose` there are also the parts `error-icon`, `content`, `texts`, `title` and `fix`.
 - The types `StateMessageProps` and `StateMessageKind` and the list `stateMessageKinds` are exported. It has no `"use client"`.
 
 ### `ActionBar`

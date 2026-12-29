@@ -32,6 +32,7 @@ import {
   CheckboxControl,
   CountBadge,
   DecimalInput,
+  FileUpload,
   EmptyState,
   Panel,
   ProgressBar,
@@ -99,6 +100,7 @@ import {
   Skeleton,
   SkeletonGroup,
   SkeletonValue,
+  DocumentRow,
   StateMessage,
   TagBadge,
   UserMenu,
@@ -628,18 +630,31 @@ function AppComponentsExamples() {
       <NavTree sections={navSections} currentPath="/orders/open" aria-label="Tree" />
       <NavLink href="/clients" label="Clients" icon={PlusIcon} current />
       <NavLink href="/orders" label="Orders" icon={PlusIcon} badge={3} />
+      {/* OPS-88: FileUpload */}
+      <FileUpload aria-label="An empty file" onFileSelect={() => {}} />
+      <FileUpload aria-label="A file" onFileSelect={() => {}} fileName="id.pdf" fileMeta="2 MB" actions="Remove" />
+      <FileUpload aria-label="A file on its way" onFileSelect={() => {}} fileName="id.pdf" loading />
+      <FileUpload aria-label="Half a file" onFileSelect={() => {}} fileName="id.pdf" loading progress={50} />
       {/* OPS-22: Skeleton */}
       <Skeleton className="h-4 w-40" />
       <SkeletonValue />
       <SkeletonGroup label="Loading the orders." className="flex flex-col gap-2">
         <Skeleton className="h-4 w-full" />
       </SkeletonGroup>
+      {/* OPS-87: StateMessage with a title, a fix and a button that closes it */}
+      <StateMessage kind="warning" title="Your ID expires soon" fix="Upload a new one." onClose={() => {}}>
+        It expires on January 20, 2027.
+      </StateMessage>
       {/* OPS-23: StateMessage */}
       {stateMessageKinds.map((kind) => (
         <StateMessage key={kind} kind={kind} action={<Button size="sm">Try again</Button>}>
           The orders, {kind}.
         </StateMessage>
       ))}
+      {/* OPS-89: DocumentRow */}
+      <DocumentRow title="Photo ID" meta="An ID" fileName="id.pdf" fileHref="/id.pdf" status="Needed" nextStep="Your turn" issue="Expired" icon={PlusIcon} href="/id" />
+      <DocumentRow title="A contract" fileName="contract.pdf" status="Verified" onOpen={() => {}} />
+      <DocumentRow title="A form" status="Checking" />
       {/* OPS-79: PhotoPicker */}
       {photoPickerOrientations.map((orientation) => (
         <PhotoPicker

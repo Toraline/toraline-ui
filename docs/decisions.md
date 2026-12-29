@@ -12,6 +12,36 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-28 - A document in a list: DocumentRow (OPS-89)
+- Decision: a new component. `ListItem` cuts a long title, and its whole row is one link or button. `DocumentRow` shows the whole title, and has a place for the next step and for a problem.
+- Decision: only the title opens the document. The row has buttons, and a button inside a link is not valid HTML.
+- Decision: `status` is an element, usually a `StatusBadge`. The library has no list of statuses, because each app has its own.
+- Decision: `status` is required and `nextStep` is not. A document with nothing left to do may have no next step.
+- Decision: under the breakpoint `sm`, the status and the action are under the text and start where the text starts.
+- Decision: the name of the file is the link that downloads it, in a line of its own. The title still opens the document, so a person can do each one.
+- Alternatives: more props in `ListItem` (its row is made for one press and short texts); a table (it does not fit on a phone).
+- Decided by: Juliana, 2026-12-28 (the file name and the link to download it); the rest, agent, to be confirmed in review.
+
+## 2026-12-28 - What is wrong with one thing: StateMessage with a title and a fix (OPS-87)
+- Decision: `StateMessage` says it, with the kind `warning` and the props `title`, `fix`, `onClose` and `closeLabel`. A first version was a component of its own, `IssueMessage`. It had the same meaning and the same use, so it was removed before a release.
+- Decision: a message with only a text and an action has the same HTML and the same look as before.
+- Decision: with a title, the text has 14 pixels, and a warning and an error show the error icon. The meaning is then not only in the color.
+- Decision: `announce={false}` takes the role away. The role stays when the prop is missing, because the apps count on it. A list with several problems gives `announce={false}`, or each error interrupts a screen reader.
+- Decision: `onClose` is a prop and not a kind, so every kind can have it. The app hides the message, because it knows if the problem is still there.
+- Alternatives: the component `IssueMessage` (two components with one use); no role when there is a title (the role would change for a reason nobody sees).
+- Decided by: Juliana, 2026-12-28 (one component, and it can be closed); the names of the props and `announce`, agent, to be confirmed in review.
+
+## 2026-12-28 - A form control that takes one file: FileUpload (OPS-88)
+- Decision: a new component. `AddPhotoTile` stays the tile that adds a photo to a grid. `FileUpload` holds one place for one file, goes inside `Field`, and shows the file again after it was sent.
+- Decision: the app holds the file and the state. The component never sends a file and never checks its size or type: `accept` does not stop a dropped file of another type.
+- Decision: the area is a `<div>` with the `<input>` over it, and not a `<label>` as in `AddPhotoTile`. The label of `Field` is then the only name of the control, and what the area shows is its description.
+- Decision: a failed upload is the `error` of `Field`, with no state of its own, so the red border and the message always come together.
+- Decision: it draws its own upload icon. It has `"use client"`, and a component with `"use client"` cannot have the prop `icon`.
+- Known limit: no highlight while a file is dragged over it, one file at a time, and no preview.
+- Decision: `required` counts only while there is no `fileName`, and a screen reader always hears it (`aria-required`). The `<input>` is empty after each choice, so its own `required` would stop a native form for ever.
+- Alternatives: a `<button>` that opens a hidden `<input>` (a dropped file would need code of its own).
+- Decided by: Juliana, 2026-12-28 (`required` stops a form only while there is no file); the rest, agent, to be confirmed in review.
+
 ## 2026-12-23 - A button that shows the password: `passwordToggle` in LoginForm (OPS-86)
 - Decision: off when the prop is missing. With it on for everyone, an app in another language would get a button with an English name after an update.
 - Decision: the name of the button changes ("Show password", "Hide password"), and there is no `aria-pressed`. With both, a screen reader would say "Hide password, pressed", which has two meanings.

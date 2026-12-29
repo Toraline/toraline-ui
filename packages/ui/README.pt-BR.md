@@ -715,6 +715,46 @@ const priceError = price !== null && Number.isNaN(price) ? "Type a number, for e
 - Elemento nativo principal: o `<input>`. `className`, todas as outras props e `ref` vão para ele, como no TextInput. Uma classe de largura do app (`w-24`) substitui a largura total.
 - O tipo `DecimalInputProps` é exportado. Ele não tem `"use client"`.
 
+### `FileUpload`
+
+Um controle de formulário que recebe um arquivo: a pessoa escolhe o arquivo ou o solta na área. Ele não tem rótulo próprio: coloque-o dentro de [`Field`](#field).
+
+```tsx
+"use client";
+
+import { Field, FileUpload } from "@toraline.tech/ui";
+
+<Field label="Photo ID" hint="PDF, JPG or PNG, up to 10 MB." error={uploadError}>
+  <FileUpload
+    accept=".pdf,image/jpeg,image/png"
+    fileName={file?.name}
+    loading={isUploading}
+    progress={progress}
+    onFileSelect={(chosen) => checkAndSend(chosen)}
+  />
+</Field>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `onFileSelect` | `(file: File) => void`. Obrigatório | Chamada com o arquivo que a pessoa escolheu ou soltou. O app confere o tamanho e o tipo, e envia |
+| `fileName` | Texto | O nome do arquivo atual. Quando falta: a área está vazia |
+| `fileMeta` | Texto ou elementos | Uma segunda linha sobre o arquivo atual, por exemplo o tamanho |
+| `loading` | `true`, `false` (padrão) | `true` enquanto o arquivo é enviado. Pressionar ou soltar um arquivo não faz nada, e a área mantém o foco do teclado |
+| `progress` | Um número de 0 a 100 | Quanto foi enviado, como uma barra de progresso. Quando falta durante `loading`: um círculo que gira |
+| `actions` | Elementos | Controles abaixo da área, por exemplo "Try again". Pressionar um deles não escolhe um arquivo |
+| `labels` | `{ choose, replace, uploading }` | Os textos. Cada um que falta fica em inglês: "Choose a file or drop it here", "Choose another file", "Uploading" |
+| `accept` | O atributo HTML | Os tipos de arquivo que a pessoa pode escolher. Ele não impede um arquivo solto de outro tipo, então o app também confere |
+| `disabled` | O atributo HTML | Nenhum arquivo pode ser escolhido. A área tem metade da opacidade |
+
+- Um envio que falhou é o `error` de `Field`: a borda fica vermelha e a mensagem aparece abaixo da área.
+- É um `<input type="file">` de verdade. Depois de cada escolha ele fica vazio de novo, então o mesmo arquivo pode ser escolhido duas vezes. O arquivo está só em `onFileSelect`: um formulário enviado não o tem.
+- `required`: o navegador não envia o formulário enquanto não há `fileName`, e envia quando há. Um leitor de tela diz que o arquivo é obrigatório nos dois casos. O formulário não espera o `loading`: o app desativa o botão de enviar enquanto o arquivo é enviado.
+- Teclado: Tab leva o foco até ele, Enter e Espaço abrem os arquivos do aparelho.
+- Leitor de tela: o rótulo de `Field` é o nome dele. O que a área mostra é a descrição, seguida da dica ou da mensagem de erro. Sem `Field`, passe `aria-label`.
+- Elemento nativo principal: o `<input>`. `className` vai para o elemento mais externo. Todas as outras props e `ref` vão para o `<input>`. As partes internas têm `data-slot`: `area`, `content`, `input`, `upload-icon`, `spinner`, `choose`, `file-name`, `file-meta`, `replace`, `uploading`, `actions`.
+- Os tipos `FileUploadProps` e `FileUploadLabels` são exportados. Ele tem `"use client"`.
+
 ### `Checkbox` e `CheckboxControl`
 
 `Checkbox` é uma caixa de seleção com o seu label. `CheckboxControl` é só a caixa, para uma lista ou uma tabela que tem o seu próprio label.
@@ -2206,6 +2246,68 @@ import { ListItem } from "@toraline.tech/ui";
 - A lista `listItemSizes` e os tipos `ListItemProps` e `ListItemSize` são exportados.
 - Ele não tem `"use client"`: também renderiza em um Server Component. Um item com `onClick` precisa de um Client Component em volta dele, porque uma função não pode ir de um Server Component para o navegador.
 
+### `DocumentRow`
+
+Um documento em uma lista: o que é, onde está, de quem é a vez, e o que deu errado.
+
+```tsx
+import { IdCard } from "lucide-react";
+import Link from "next/link";
+import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/ui";
+
+<ul>
+  <li>
+    <DocumentRow
+      icon={IdCard}
+      title="Photo ID"
+      meta="Proves who you are"
+      fileName="passport.pdf"
+      fileHref="/api/documents/photo-id/file"
+      status={<StatusBadge label="Needs fix" variant="error" dot />}
+      nextStep="Your turn: see what to fix"
+      href="/documents/photo-id"
+      linkComponent={Link}
+      issue={
+        <StateMessage
+          kind="error"
+          announce={false}
+          title="Your ID has expired"
+          fix="Upload a current passport or driver's license."
+          action={<Button size="sm">Upload a new ID</Button>}
+        >
+          It expired on March 12, 2026.
+        </StateMessage>
+      }
+    />
+  </li>
+</ul>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `title` | Texto ou elementos. Obrigatório | O nome do documento. Um nome longo continua na próxima linha |
+| `meta` | Texto ou elementos | Uma segunda linha, por exemplo por que o documento é necessário |
+| `fileName` | Texto | O nome do arquivo que a pessoa enviou. Quando falta, ainda não há arquivo |
+| `fileHref` | Um endereço | Com ele e `fileName`, o nome do arquivo é um link que baixa o arquivo |
+| `downloadLabel` | Texto. Quando falta: `"Download"` | A palavra que um leitor de tela diz antes do nome do arquivo nesse link |
+| `status` | Elementos. Obrigatório | O estado do documento, em geral um [`StatusBadge`](#statusbadge). Os status e as cores são do app |
+| `nextStep` | Texto ou elementos | De quem é a vez, e até quando |
+| `action` | Elementos | A ação principal, em geral um `Button` do tamanho `sm` |
+| `issue` | Elementos | O que deu errado, em geral um [`StateMessage`](#statemessage) com um `title` e um `fix`. Aparece abaixo da linha, na largura toda |
+| `icon` | Um componente de ícone | Um ícone antes do texto, em um quadro de 40 pixels. É decoração |
+| `href` | Um endereço | Com ele, o título é um link |
+| `onOpen` | `() => void` | Com ela e sem `href`, o título é um botão |
+| `linkComponent` | Um componente. Quando falta: `"a"` | O componente que desenha o link. Um app Next.js passa o `Link` de `next/link` |
+
+- Só o título abre o documento. O resto da linha não é pressionado, porque pode ter botões.
+- O link do arquivo é um `<a download>` simples. Um navegador pode abrir um arquivo de outro site em vez de salvar: esse servidor precisa responder com `Content-Disposition: attachment`.
+- A partir do breakpoint `sm`, o status e a ação ficam à direita. Em um celular eles ficam abaixo do texto.
+- Passe `announce={false}` para a mensagem de `issue` quando ela já está lá ao abrir a página, para uma lista com vários problemas não interromper um leitor de tela.
+- Coloque cada linha dentro de um `<li>` de uma lista, em geral em um [`Card`](#card). Para um registro com textos curtos, veja [`ListItem`](#listitem).
+- Teclado: Tab leva o foco até o título quando ele abre o documento, depois até o arquivo, a ação e os controles do problema.
+- Elemento nativo principal: a `<div>` mais externa. `className`, todas as outras props e `ref` vão para ela. As partes internas têm `data-slot`: `row`, `main`, `icon`, `text`, `title`, `meta`, `file`, `download-icon`, `next-step`, `end`, `issue`.
+- O tipo `DocumentRowProps` é exportado. Ele não tem `"use client"`.
+
 ### `DetailPanel`
 
 O detalhe do registro selecionado, mostrado ao lado de uma lista. Ele não cobre a página e não prende o foco dentro dele: a lista ainda pode ser usada.
@@ -3075,7 +3177,7 @@ import { Panel, Skeleton, SkeletonGroup, SkeletonValue } from "@toraline.tech/ui
 
 ### `StateMessage`
 
-Uma linha que diz o estado de uma lista ou de uma página, carregando, vazia ou com falha, em uma caixa com borda.
+Uma mensagem em uma caixa com borda: o estado de uma lista ou de uma página (carregando, vazia ou com falha), ou o que está errado com uma coisa, por que, e como corrigir.
 
 ```tsx
 import { Button, StateMessage } from "@toraline.tech/ui";
@@ -3090,18 +3192,35 @@ import { Button, StateMessage } from "@toraline.tech/ui";
 >
   The todos could not be loaded.
 </StateMessage>
+
+<StateMessage
+  kind="error"
+  title="Your ID has expired"
+  fix="Upload a current passport or driver's license."
+  action={<Button size="sm" onClick={startUpload}>Upload a new ID</Button>}
+  onClose={hideMessage}
+>
+  It expired on March 12, 2026.
+</StateMessage>
 ```
 
 | Prop | Valores | Significado |
 |---|---|---|
-| `kind` | `loading`, `empty`, `error` | O que a mensagem diz: a resposta ainda não chegou, a resposta não tem linhas, ou a requisição falhou. Obrigatória; a lista `stateMessageKinds` tem os três valores |
-| `children` | Texto ou elementos | O texto da mensagem. A biblioteca não tem texto: o app dá o texto, traduzido |
+| `kind` | `loading`, `empty`, `warning`, `error` | O que a mensagem diz: a resposta ainda não chegou, a resposta não tem linhas, algo precisa de atenção e a pessoa pode continuar, ou algo falhou ou precisa ser corrigido. Obrigatória; a lista `stateMessageKinds` tem os quatro valores |
+| `title` | Texto ou elementos | O que está errado. Com ele, os textos têm 14 pixels, e `warning` e `error` mostram um ícone |
+| `children` | Texto ou elementos. Obrigatório | O texto da mensagem. Com um `title`, é o motivo. O app dá o texto, traduzido |
+| `fix` | Texto ou elementos | Como corrigir, abaixo do texto |
 | `action` | Elementos | Um controle abaixo do texto, por exemplo um botão que envia a requisição de novo |
+| `onClose` | `() => void` | Com ela, a mensagem tem um botão com um X. O app então deixa de mostrar a mensagem |
+| `closeLabel` | Texto. Quando falta: `"Close"` | O nome desse botão para um leitor de tela |
+| `announce` | `true` (quando falta), `false` | `false`: sem `role`, então um leitor de tela lê a mensagem só quando a pessoa chega nela |
 
-- `loading` e `empty` têm `role="status"`: um leitor de tela lê o texto quando tem tempo. `error` tem `role="alert"`: ele lê o texto na hora.
-- `loading` e `empty` têm as cores discretas `border-default bg-surface text-secondary`; `error` tem as cores de erro `border-error bg-error text-error`. A caixa tem o canto `rounded-md`, um padding de 16 pixels, e a ação 12 pixels abaixo do texto, os dois à esquerda.
+- `loading`, `empty` e `warning` têm `role="status"`: um leitor de tela lê o texto quando tem tempo. `error` tem `role="alert"`: ele lê o texto na hora.
+- Para mensagens que fazem parte da página, por exemplo uma para cada documento de uma lista, passe `announce={false}`. Sem isso, cada erro interrompe um leitor de tela.
+- Quando a mensagem é fechada o botão some, então o app move o foco do teclado, por exemplo para o título da lista. Com várias mensagens, diga em `closeLabel` qual delas o botão fecha.
+- `loading` e `empty` têm as cores discretas `border-default bg-surface text-secondary`; `warning` tem `border-warning bg-warning text-warning`; `error` tem `border-error bg-error text-error`. A caixa tem o canto `rounded-md`, um padding de 16 pixels, e a ação 12 pixels abaixo do texto, os dois à esquerda.
 - `loading` é um texto, sem spinner. Para formas cinzas no lugar do conteúdo, veja `Skeleton`. Para a forma grande com um ícone e um título, veja [`EmptyState`](#emptystate).
-- Elemento nativo principal: o `<div>`. `className`, todas as outras props e `ref` vão para ele. Ele tem `data-variant` com o tipo. O texto é um `<p>` com `data-slot="text"`; a ação é renderizada como o app a dá.
+- Elemento nativo principal: o `<div>`. `className`, todas as outras props e `ref` vão para ele. Ele tem `data-variant` com o tipo. O texto é um `<p>` com `data-slot="text"`; a ação é renderizada como o app a dá. Com um `title`, um `fix` ou `onClose` existem também as partes `error-icon`, `content`, `texts`, `title` e `fix`.
 - Os tipos `StateMessageProps` e `StateMessageKind` e a lista `stateMessageKinds` são exportados. Ele não tem `"use client"`.
 
 ### `ActionBar`
