@@ -2246,6 +2246,68 @@ import { ListItem } from "@toraline.tech/ui";
 - A lista `listItemSizes` e os tipos `ListItemProps` e `ListItemSize` são exportados.
 - Ele não tem `"use client"`: também renderiza em um Server Component. Um item com `onClick` precisa de um Client Component em volta dele, porque uma função não pode ir de um Server Component para o navegador.
 
+### `DocumentRow`
+
+Um documento em uma lista: o que é, onde está, de quem é a vez, e o que deu errado.
+
+```tsx
+import { IdCard } from "lucide-react";
+import Link from "next/link";
+import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/ui";
+
+<ul>
+  <li>
+    <DocumentRow
+      icon={IdCard}
+      title="Photo ID"
+      meta="Proves who you are"
+      fileName="passport.pdf"
+      fileHref="/api/documents/photo-id/file"
+      status={<StatusBadge label="Needs fix" variant="error" dot />}
+      nextStep="Your turn: see what to fix"
+      href="/documents/photo-id"
+      linkComponent={Link}
+      issue={
+        <StateMessage
+          kind="error"
+          announce={false}
+          title="Your ID has expired"
+          fix="Upload a current passport or driver's license."
+          action={<Button size="sm">Upload a new ID</Button>}
+        >
+          It expired on March 12, 2026.
+        </StateMessage>
+      }
+    />
+  </li>
+</ul>
+```
+
+| Prop | Valores | Significado |
+|---|---|---|
+| `title` | Texto ou elementos. Obrigatório | O nome do documento. Um nome longo continua na próxima linha |
+| `meta` | Texto ou elementos | Uma segunda linha, por exemplo por que o documento é necessário |
+| `fileName` | Texto | O nome do arquivo que a pessoa enviou. Quando falta, ainda não há arquivo |
+| `fileHref` | Um endereço | Com ele e `fileName`, o nome do arquivo é um link que baixa o arquivo |
+| `downloadLabel` | Texto. Quando falta: `"Download"` | A palavra que um leitor de tela diz antes do nome do arquivo nesse link |
+| `status` | Elementos. Obrigatório | O estado do documento, em geral um [`StatusBadge`](#statusbadge). Os status e as cores são do app |
+| `nextStep` | Texto ou elementos | De quem é a vez, e até quando |
+| `action` | Elementos | A ação principal, em geral um `Button` do tamanho `sm` |
+| `issue` | Elementos | O que deu errado, em geral um [`StateMessage`](#statemessage) com um `title` e um `fix`. Aparece abaixo da linha, na largura toda |
+| `icon` | Um componente de ícone | Um ícone antes do texto, em um quadro de 40 pixels. É decoração |
+| `href` | Um endereço | Com ele, o título é um link |
+| `onOpen` | `() => void` | Com ela e sem `href`, o título é um botão |
+| `linkComponent` | Um componente. Quando falta: `"a"` | O componente que desenha o link. Um app Next.js passa o `Link` de `next/link` |
+
+- Só o título abre o documento. O resto da linha não é pressionado, porque pode ter botões.
+- O link do arquivo é um `<a download>` simples. Um navegador pode abrir um arquivo de outro site em vez de salvar: esse servidor precisa responder com `Content-Disposition: attachment`.
+- A partir do breakpoint `sm`, o status e a ação ficam à direita. Em um celular eles ficam abaixo do texto.
+- Passe `announce={false}` para a mensagem de `issue` quando ela já está lá ao abrir a página, para uma lista com vários problemas não interromper um leitor de tela.
+- Coloque cada linha dentro de um `<li>` de uma lista, em geral em um [`Card`](#card). Para um registro com textos curtos, veja [`ListItem`](#listitem).
+- Teclado: Tab leva o foco até o título quando ele abre o documento, depois até o arquivo, a ação e os controles do problema.
+- Elemento nativo principal: a `<div>` mais externa. `className`, todas as outras props e `ref` vão para ela. As partes internas têm `data-slot`: `row`, `main`, `icon`, `text`, `title`, `meta`, `file`, `download-icon`, `next-step`, `end`, `issue`.
+- O tipo `DocumentRowProps` é exportado. Ele não tem `"use client"`.
+
 ### `DetailPanel`
 
 O detalhe do registro selecionado, mostrado ao lado de uma lista. Ele não cobre a página e não prende o foco dentro dele: a lista ainda pode ser usada.

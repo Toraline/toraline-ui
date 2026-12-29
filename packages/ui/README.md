@@ -2246,6 +2246,68 @@ import { ListItem } from "@toraline.tech/ui";
 - The list `listItemSizes` and the types `ListItemProps` and `ListItemSize` are exported.
 - It has no `"use client"`: it also renders in a Server Component. An item with `onClick` needs a Client Component around it, because a function cannot go from a Server Component to the browser.
 
+### `DocumentRow`
+
+One document in a list: what it is, where it is, who acts next, and what went wrong.
+
+```tsx
+import { IdCard } from "lucide-react";
+import Link from "next/link";
+import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/ui";
+
+<ul>
+  <li>
+    <DocumentRow
+      icon={IdCard}
+      title="Photo ID"
+      meta="Proves who you are"
+      fileName="passport.pdf"
+      fileHref="/api/documents/photo-id/file"
+      status={<StatusBadge label="Needs fix" variant="error" dot />}
+      nextStep="Your turn: see what to fix"
+      href="/documents/photo-id"
+      linkComponent={Link}
+      issue={
+        <StateMessage
+          kind="error"
+          announce={false}
+          title="Your ID has expired"
+          fix="Upload a current passport or driver's license."
+          action={<Button size="sm">Upload a new ID</Button>}
+        >
+          It expired on March 12, 2026.
+        </StateMessage>
+      }
+    />
+  </li>
+</ul>
+```
+
+| Prop | Values | Meaning |
+|---|---|---|
+| `title` | Text or elements. Required | The name of the document. A long one goes to the next line |
+| `meta` | Text or elements | A second line, for example why the document is needed |
+| `fileName` | Text | The name of the file the person sent. When missing, there is no file yet |
+| `fileHref` | An address | With it and `fileName`, the name of the file is a link that downloads it |
+| `downloadLabel` | Text. When missing: `"Download"` | The word a screen reader says before the name of the file in that link |
+| `status` | Elements. Required | The state of the document, usually a [`StatusBadge`](#statusbadge). The app has the statuses and their colors |
+| `nextStep` | Text or elements | Who acts next, and by when |
+| `action` | Elements | The main action, usually a `Button` of the size `sm` |
+| `issue` | Elements | What went wrong, usually a [`StateMessage`](#statemessage) with a `title` and a `fix`. It shows under the row, in its whole width |
+| `icon` | An icon component | An icon before the text, in a box of 40 pixels. See [Icons](#icons). It is decoration |
+| `href` | An address | With it, the title is a link |
+| `onOpen` | `() => void` | With it and no `href`, the title is a button |
+| `linkComponent` | A component. When missing: `"a"` | The component that renders the link. A Next.js app gives the `Link` of `next/link` |
+
+- Only the title opens the document. The rest of the row is not pressed, because it can have buttons.
+- The link of the file is a plain `<a download>`. A browser can open a file of another site and not save it: that server has to answer with `Content-Disposition: attachment`.
+- From the breakpoint `sm` on, the status and the action are at the right. On a phone they are under the text.
+- Give `announce={false}` to the message of `issue` when it is there as the page opens, so a list with several problems does not interrupt a screen reader.
+- Put each row inside an `<li>` of a list, usually in a [`Card`](#card). For a record with short texts, see [`ListItem`](#listitem).
+- Keyboard: Tab moves the focus to the title when it opens the document, then to the file, to the action and to the controls of the issue.
+- Main native element: the outermost `<div>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `row`, `main`, `icon`, `text`, `title`, `meta`, `file`, `download-icon`, `next-step`, `end`, `issue`.
+- The type `DocumentRowProps` is exported. It has no `"use client"`.
+
 ### `DetailPanel`
 
 The detail of the selected record, shown next to a list. It does not cover the page and does not keep the focus inside: the list can still be used.

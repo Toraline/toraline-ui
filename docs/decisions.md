@@ -12,6 +12,16 @@ Format of one entry:
 - Decided by: <the person, or "agent, to be confirmed in review">
 ```
 
+## 2026-12-28 - A document in a list: DocumentRow (OPS-89)
+- Decision: a new component. `ListItem` cuts a long title, and its whole row is one link or button. `DocumentRow` shows the whole title, and has a place for the next step and for a problem.
+- Decision: only the title opens the document. The row has buttons, and a button inside a link is not valid HTML.
+- Decision: `status` is an element, usually a `StatusBadge`. The library has no list of statuses, because each app has its own.
+- Decision: `status` is required and `nextStep` is not. A document with nothing left to do may have no next step.
+- Decision: under the breakpoint `sm`, the status and the action are under the text and start where the text starts.
+- Decision: the name of the file is the link that downloads it, in a line of its own. The title still opens the document, so a person can do each one.
+- Alternatives: more props in `ListItem` (its row is made for one press and short texts); a table (it does not fit on a phone).
+- Decided by: Juliana, 2026-12-28 (the file name and the link to download it); the rest, agent, to be confirmed in review.
+
 ## 2026-12-28 - What is wrong with one thing: StateMessage with a title and a fix (OPS-87)
 - Decision: `StateMessage` says it, with the kind `warning` and the props `title`, `fix`, `onClose` and `closeLabel`. A first version was a component of its own, `IssueMessage`. It had the same meaning and the same use, so it was removed before a release.
 - Decision: a message with only a text and an action has the same HTML and the same look as before.

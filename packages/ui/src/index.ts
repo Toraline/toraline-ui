@@ -337,6 +337,9 @@ export type { FileUploadLabels, FileUploadProps } from "./file-upload/index.js";
 // OPS-83: Steps
 export { Steps } from "./steps/index.js";
 export type { StepsProps } from "./steps/index.js";
+// OPS-89: DocumentRow
+export { DocumentRow } from "./document-row/index.js";
+export type { DocumentRowProps } from "./document-row/index.js";
 // OPS-23: StateMessage
 export { StateMessage, stateMessageKinds } from "./state-message/index.js";
 export type { StateMessageKind, StateMessageProps } from "./state-message/index.js";
