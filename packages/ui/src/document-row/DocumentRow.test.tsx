@@ -20,7 +20,7 @@ describe("DocumentRow", () => {
   test("shows only the title and the status when nothing else is given", () => {
     const { container } = render(<DocumentRow {...required} />);
     expect(container.textContent).toBe("Photo IDNeeded");
-    for (const name of ["icon", "meta", "next-step", "issue"]) {
+    for (const name of ["icon", "meta", "file", "next-step", "issue"]) {
       expect(slot(container, name)).toBeNull();
     }
     expect(container.querySelector("a, button")).toBeNull();
@@ -31,13 +31,14 @@ describe("DocumentRow", () => {
       <DocumentRow
         {...required}
         meta="Proves who you are"
+        fileName="passport.pdf"
         nextStep="Your turn"
         action={<button type="button">Upload</button>}
         issue="It has expired"
         icon={FileIcon}
       />,
     );
-    expect(container.textContent).toBe("Photo IDProves who you areYour turnNeededUploadIt has expired");
+    expect(container.textContent).toBe("Photo IDProves who you arepassport.pdfYour turnNeededUploadIt has expired");
     expect(slot(container, "row")?.contains(slot(container, "issue"))).toBe(false);
     expect(screen.getByTestId("icon").getAttribute("aria-hidden")).toBe("true");
   });
@@ -79,6 +80,23 @@ describe("DocumentRow", () => {
     await user.click(screen.getByText("Proves who you are"));
     expect(onUpload).toHaveBeenCalledTimes(1);
     expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  test("with fileName and fileHref, the name of the file is a link that downloads it", () => {
+    const { rerender } = render(<DocumentRow {...required} fileName="passport.pdf" fileHref="/files/1" />);
+    const link = screen.getByRole("link", { name: "Download passport.pdf" });
+    expect(link.getAttribute("href")).toBe("/files/1");
+    expect(link.getAttribute("download")).toBe("passport.pdf");
+    rerender(<DocumentRow {...required} fileName="passport.pdf" fileHref="/files/1" downloadLabel="Baixar" />);
+    expect(screen.getByRole("link", { name: "Baixar passport.pdf" })).toBe(link);
+  });
+
+  test("with only one of fileName and fileHref there is no link", () => {
+    const { container, rerender } = render(<DocumentRow {...required} fileName="passport.pdf" />);
+    expect(slot(container, "file")?.textContent).toBe("passport.pdf");
+    expect(screen.queryByRole("link")).toBeNull();
+    rerender(<DocumentRow {...required} fileHref="/files/1" />);
+    expect(slot(container, "file")).toBeNull();
   });
 
   test("className, the other props and ref go to the outermost element", () => {

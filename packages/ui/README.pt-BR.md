@@ -2221,6 +2221,8 @@ import { Button, DocumentRow, IssueMessage, StatusBadge } from "@toraline.tech/u
       icon={IdCard}
       title="Photo ID"
       meta="Proves who you are"
+      fileName="passport.pdf"
+      fileHref="/api/documents/photo-id/file"
       status={<StatusBadge label="Needs fix" variant="error" dot />}
       nextStep="Your turn: see what to fix"
       href="/documents/photo-id"
@@ -2241,6 +2243,9 @@ import { Button, DocumentRow, IssueMessage, StatusBadge } from "@toraline.tech/u
 |---|---|---|
 | `title` | Texto ou elementos. Obrigatório | O nome do documento. Um nome longo continua na próxima linha |
 | `meta` | Texto ou elementos | Uma segunda linha, por exemplo por que o documento é necessário |
+| `fileName` | Texto | O nome do arquivo que a pessoa enviou. Quando falta, ainda não há arquivo |
+| `fileHref` | Um endereço | Com ele e `fileName`, o nome do arquivo é um link que baixa o arquivo |
+| `downloadLabel` | Texto. Quando falta: `"Download"` | A palavra que um leitor de tela diz antes do nome do arquivo nesse link |
 | `status` | Elementos. Obrigatório | O estado do documento, em geral um [`StatusBadge`](#statusbadge). Os status e as cores são do app |
 | `nextStep` | Texto ou elementos | De quem é a vez, e até quando |
 | `action` | Elementos | A ação principal, em geral um `Button` do tamanho `sm` |
@@ -2251,10 +2256,11 @@ import { Button, DocumentRow, IssueMessage, StatusBadge } from "@toraline.tech/u
 | `linkComponent` | Um componente. Quando falta: `"a"` | O componente que desenha o link. Um app Next.js passa o `Link` de `next/link` |
 
 - Só o título abre o documento. O resto da linha não é pressionado, porque pode ter botões.
+- O link do arquivo é um `<a download>` simples. Um navegador pode abrir um arquivo de outro site em vez de salvar: esse servidor precisa responder com `Content-Disposition: attachment`.
 - A partir do breakpoint `sm`, o status e a ação ficam à direita. Em um celular eles ficam abaixo do texto.
 - Coloque cada linha dentro de um `<li>` de uma lista, em geral em um [`Card`](#card). Para um registro com textos curtos, veja [`ListItem`](#listitem).
-- Teclado: Tab leva o foco até o título quando ele abre o documento, depois até a ação e os controles do problema.
-- Elemento nativo principal: a `<div>` mais externa. `className`, todas as outras props e `ref` vão para ela. As partes internas têm `data-slot`: `row`, `main`, `icon`, `text`, `title`, `meta`, `next-step`, `end`, `issue`.
+- Teclado: Tab leva o foco até o título quando ele abre o documento, depois até o arquivo, a ação e os controles do problema.
+- Elemento nativo principal: a `<div>` mais externa. `className`, todas as outras props e `ref` vão para ela. As partes internas têm `data-slot`: `row`, `main`, `icon`, `text`, `title`, `meta`, `file`, `download-icon`, `next-step`, `end`, `issue`.
 - O tipo `DocumentRowProps` é exportado. Ele não tem `"use client"`.
 
 ### `DetailPanel`

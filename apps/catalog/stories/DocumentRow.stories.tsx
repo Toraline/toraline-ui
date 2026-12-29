@@ -18,6 +18,9 @@ function DocumentItem({ children }: { children: ReactNode }) {
   return <li className="border-b border-subtle last:border-b-0">{children}</li>;
 }
 
+/** A small text file inside its own address, so the link downloads something in the catalog. */
+const sampleFile = "data:text/plain,An%20example%20file";
+
 const expiredId = (action: ReactNode) => (
   <IssueMessage
     title="Your ID has expired"
@@ -76,6 +79,8 @@ export const EveryStatus: Story = {
           icon={IdCard}
           title="Photo ID"
           meta="Proves who you are"
+          fileName="passport.pdf"
+          fileHref={sampleFile}
           status={<StatusBadge label="Needs fix" variant="error" dot />}
           nextStep="Your turn: see what to fix"
           href="#photo-id"
@@ -97,6 +102,8 @@ export const EveryStatus: Story = {
           icon={Landmark}
           title="Transfer form"
           meta="Moves your accounts to the firm"
+          fileName="transfer_form.pdf"
+          fileHref={sampleFile}
           status={<StatusBadge label="Uploaded" variant="info" dot />}
           nextStep="Saved. We check it after you submit"
           href="#transfer"
@@ -107,6 +114,8 @@ export const EveryStatus: Story = {
           icon={Briefcase}
           title="Other jobs form"
           meta="Lists your work outside the firm"
+          fileName="other_jobs.pdf"
+          fileHref={sampleFile}
           status={<StatusBadge label="Checking" variant="info" dot />}
           nextStep="Our turn: we are checking it"
           href="#other-jobs"
@@ -117,6 +126,8 @@ export const EveryStatus: Story = {
           icon={FileSignature}
           title="Registration form"
           meta="Lets you work in your state"
+          fileName="registration_signed.pdf"
+          fileHref={sampleFile}
           status={<StatusBadge label="Signed" variant="success" dot />}
           nextStep="You signed it on January 5"
           href="#registration"
@@ -127,6 +138,8 @@ export const EveryStatus: Story = {
           icon={FileText}
           title="Bank statement"
           meta="Shows where we pay you"
+          fileName="statement_november.pdf"
+          fileHref={sampleFile}
           status={<StatusBadge label="Verified" variant="success" dot />}
           nextStep="Nothing left to do"
           href="#bank-statement"
@@ -148,6 +161,25 @@ export const OpensFromTheTitle: Story = {
   },
 };
 
+/** The name of the file is a link that downloads it. With no "fileHref" it is only text. */
+export const DownloadsTheFile: Story = {
+  args: {
+    status: <StatusBadge label="Uploaded" variant="info" dot />,
+    nextStep: "Saved. We check it after you submit",
+    action: (
+      <Button variant="secondary" size="sm">
+        Replace
+      </Button>
+    ),
+    fileName: "passport.pdf",
+    fileHref: sampleFile,
+  },
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole("link", { name: "Download passport.pdf" });
+    await expect(link).toHaveAttribute("download", "passport.pdf");
+  },
+};
+
 /** Only the parts that are required: the title and the status. */
 export const OnlyTitleAndStatus: Story = {
   args: { meta: undefined, nextStep: undefined, action: undefined, icon: undefined },
@@ -159,6 +191,8 @@ export const SmallScreen: Story = {
   args: {
     title: "Agreement with your previous firm, with every page and every signature",
     meta: "Shows which clients and which documents you can take with you",
+    fileName: "agreement_with_my_previous_firm_signed_final_version_2026.pdf",
+    fileHref: sampleFile,
     status: <StatusBadge label="Needs fix" variant="error" dot />,
     nextStep: "Your turn: see what to fix",
     action: undefined,
@@ -208,7 +242,7 @@ export const FixAndSendAgain: Story = {
     return (
       <DocumentList>
         <DocumentItem>
-          <DocumentRow icon={IdCard} title="Photo ID" meta="Proves who you are" {...parts[status]} />
+          <DocumentRow icon={IdCard} title="Photo ID" meta="Proves who you are" fileName="passport.pdf" fileHref={sampleFile} {...parts[status]} />
         </DocumentItem>
       </DocumentList>
     );

@@ -22,6 +22,12 @@ const titleClass = "block w-fit max-w-full text-sm font-medium text-primary";
 const openClass = classNames("rounded-md text-left hover:underline", focusRingClass);
 
 const metaClass = "text-sm text-tertiary";
+/** The file: 24 pixels high, so its link is large enough to press. */
+const fileClass = "flex w-fit max-w-full items-start gap-1.5 py-0.5 text-sm";
+const fileTextClass = "text-secondary";
+const fileLinkClass = classNames("rounded-md text-brand hover:underline", focusRingClass);
+const downloadIconClass = "mt-0.5 size-4 shrink-0";
+
 const nextStepClass = "mt-1 text-sm text-secondary";
 
 const endClass = "flex flex-wrap items-center gap-3 sm:shrink-0 sm:justify-end";
@@ -36,6 +42,12 @@ export type DocumentRowProps = Omit<ComponentProps<"div">, "title" | "children" 
   title: ReactNode;
   /** A second line, for example why the document is needed. */
   meta?: ReactNode;
+  /** The name of the file the person sent, for example "passport.pdf". When missing: no file yet. */
+  fileName?: string;
+  /** The address that gives the file. With it and "fileName", the name of the file is a link that downloads it. */
+  fileHref?: string;
+  /** The word a screen reader says before the name of the file in that link. When missing: "Download". */
+  downloadLabel?: string;
   /** The state of the document, usually a StatusBadge. The app has the statuses and their colors. */
   status: ReactNode;
   /** Who acts next, and by when, for example "Your turn: upload this document". */
@@ -61,18 +73,45 @@ export type DocumentRowProps = Omit<ComponentProps<"div">, "title" | "children" 
   linkComponent?: ElementType;
 };
 
+/** The shape is the icon "download" of Lucide (https://lucide.dev, ISC license). */
+function DownloadIcon() {
+  return (
+    <svg
+      className={downloadIconClass}
+      data-slot="download-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 15V3" />
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="m7 10 5 5 5-5" />
+    </svg>
+  );
+}
+
 /**
  * One document in a list: what it is, where it is, who acts next, and what
  * went wrong. For a record with short texts, see ListItem.
  *
  * - Only the title opens the document. The row can have buttons, and a button
  *   inside a link is not valid HTML.
+ * - The link of the file is a plain <a download>. For a file of another site the
+ *   browser can open it and not save it, unless the server answers with
+ *   "Content-Disposition: attachment".
  * - Put each row inside an <li> of a list, usually in a Card.
  * - "className", every other prop and "ref" go to the outermost <div>.
  */
 export function DocumentRow({
   title,
   meta,
+  fileName,
+  fileHref,
+  downloadLabel = "Download",
   status,
   nextStep,
   action,
@@ -105,6 +144,27 @@ export function DocumentRow({
     );
   }
 
+  let filePart: ReactNode = null;
+  if (hasContent(fileName)) {
+    filePart =
+      fileHref === undefined ? (
+        <div className={classNames(fileClass, fileTextClass)} data-slot="file">
+          {fileName}
+        </div>
+      ) : (
+        <a
+          href={fileHref}
+          download={fileName}
+          aria-label={`${downloadLabel} ${fileName}`}
+          className={classNames(fileClass, fileLinkClass)}
+          data-slot="file"
+        >
+          <DownloadIcon />
+          <span className="min-w-0">{fileName}</span>
+        </a>
+      );
+  }
+
   return (
     <div {...divProps} className={classNames(rootClass, className)}>
       <div className={rowClass} data-slot="row">
@@ -121,6 +181,7 @@ export function DocumentRow({
                 {meta}
               </div>
             ) : null}
+            {filePart}
             {hasContent(nextStep) ? (
               <div className={nextStepClass} data-slot="next-step">
                 {nextStep}

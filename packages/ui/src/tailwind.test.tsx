@@ -655,8 +655,8 @@ function AppComponentsExamples() {
         />
       ))}
       {/* OPS-89: DocumentRow */}
-      <DocumentRow title="Photo ID" meta="An ID" status="Needed" nextStep="Your turn" issue="Expired" icon={PlusIcon} href="/id" />
-      <DocumentRow title="A contract" status="Verified" onOpen={() => {}} />
+      <DocumentRow title="Photo ID" meta="An ID" fileName="id.pdf" fileHref="/id.pdf" status="Needed" nextStep="Your turn" issue="Expired" icon={PlusIcon} href="/id" />
+      <DocumentRow title="A contract" fileName="contract.pdf" status="Verified" onOpen={() => {}} />
       <DocumentRow title="A form" status="Checking" />
       {/* OPS-79: PhotoPicker */}
       {photoPickerOrientations.map((orientation) => (

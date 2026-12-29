@@ -18,8 +18,9 @@ Format of one entry:
 - Decision: `status` is an element, usually a `StatusBadge`. The library has no list of statuses, because each app has its own.
 - Decision: `status` is required and `nextStep` is not. A document with nothing left to do may have no next step.
 - Decision: under the breakpoint `sm`, the status and the action are under the text and start where the text starts.
+- Decision: the name of the file is the link that downloads it, in a line of its own. The title still opens the document, so a person can do each one.
 - Alternatives: more props in `ListItem` (its row is made for one press and short texts); a table (it does not fit on a phone).
-- Decided by: agent, to be confirmed in review.
+- Decided by: Juliana, 2026-12-28 (the file name and the link to download it); the rest, agent, to be confirmed in review.
 
 ## 2026-12-28 - What is wrong with one thing: IssueMessage (OPS-87)
 - Decision: a new component next to `StateMessage`. `StateMessage` has one text, for a list or a page that failed to load. `IssueMessage` has three (what is wrong, why, how to fix it), for one thing the person has to correct.

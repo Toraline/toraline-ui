@@ -61,6 +61,8 @@ export default function DocumentRowPage() {
           <DocumentRow
             icon={FileIcon}
             title="Transfer form"
+            fileName="transfer_form.pdf"
+            fileHref="data:text/plain,An%20example%20file"
             status={<StatusBadge label="Uploaded" variant="info" dot />}
             nextStep="Saved. We check it after you submit"
           />
@@ -69,6 +71,7 @@ export default function DocumentRowPage() {
           <DocumentRow
             icon={FileIcon}
             title="Other jobs form"
+            fileName="other_jobs.pdf"
             status={<StatusBadge label="Checking" variant="info" dot />}
             nextStep="Our turn: we are checking it"
           />
