@@ -22,14 +22,14 @@ Format of one entry:
 - Alternatives: more props in `ListItem` (its row is made for one press and short texts); a table (it does not fit on a phone).
 - Decided by: Juliana, 2026-12-28 (the file name and the link to download it); the rest, agent, to be confirmed in review.
 
-## 2026-12-28 - What is wrong with one thing: IssueMessage (OPS-87)
-- Decision: a new component next to `StateMessage`. `StateMessage` has one text, for a list or a page that failed to load. `IssueMessage` has three (what is wrong, why, how to fix it), for one thing the person has to correct.
-- Decision: `fix` is required and `reason` is not. TypeScript refuses a problem with no next step.
-- Decision: no `role`. A page can open with several problems, and `role="alert"` on each one interrupts a screen reader each time. The app gives the role when the message shows after something the person did.
-- Decision: both variants show the error icon of the library. The variants differ in color, and the title says what is wrong.
-- Decision: `onClose` adds a button with a cross, as in `DetailPanel`. It is a prop and not a variant, so an error and a warning can both have it. The app hides the message, because it knows if the problem is still there.
-- Alternatives: three texts in `StateMessage` (it would have two uses, and its error is always an alert); `EmptyState` (a card with a large icon, for a page).
-- Decided by: Juliana, 2026-12-28 (it can be closed); the rest, agent, to be confirmed in review.
+## 2026-12-28 - What is wrong with one thing: StateMessage with a title and a fix (OPS-87)
+- Decision: `StateMessage` says it, with the kind `warning` and the props `title`, `fix`, `onClose` and `closeLabel`. A first version was a component of its own, `IssueMessage`. It had the same meaning and the same use, so it was removed before a release.
+- Decision: a message with only a text and an action has the same HTML and the same look as before.
+- Decision: with a title, the text has 14 pixels, and a warning and an error show the error icon. The meaning is then not only in the color.
+- Decision: `announce={false}` takes the role away. The role stays when the prop is missing, because the apps count on it. A list with several problems gives `announce={false}`, or each error interrupts a screen reader.
+- Decision: `onClose` is a prop and not a kind, so every kind can have it. The app hides the message, because it knows if the problem is still there.
+- Alternatives: the component `IssueMessage` (two components with one use); no role when there is a title (the role would change for a reason nobody sees).
+- Decided by: Juliana, 2026-12-28 (one component, and it can be closed); the names of the props and `announce`, agent, to be confirmed in review.
 
 ## 2026-12-28 - A form control that takes one file: FileUpload (OPS-88)
 - Decision: a new component. `AddPhotoTile` stays the tile that adds a photo to a grid. `FileUpload` holds one place for one file, goes inside `Field`, and shows the file again after it was sent.

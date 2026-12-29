@@ -2253,7 +2253,7 @@ One document in a list: what it is, where it is, who acts next, and what went wr
 ```tsx
 import { IdCard } from "lucide-react";
 import Link from "next/link";
-import { Button, DocumentRow, IssueMessage, StatusBadge } from "@toraline.tech/ui";
+import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/ui";
 
 <ul>
   <li>
@@ -2268,11 +2268,15 @@ import { Button, DocumentRow, IssueMessage, StatusBadge } from "@toraline.tech/u
       href="/documents/photo-id"
       linkComponent={Link}
       issue={
-        <IssueMessage
+        <StateMessage
+          kind="error"
+          announce={false}
           title="Your ID has expired"
           fix="Upload a current passport or driver's license."
           action={<Button size="sm">Upload a new ID</Button>}
-        />
+        >
+          It expired on March 12, 2026.
+        </StateMessage>
       }
     />
   </li>
@@ -2289,7 +2293,7 @@ import { Button, DocumentRow, IssueMessage, StatusBadge } from "@toraline.tech/u
 | `status` | Elements. Required | The state of the document, usually a [`StatusBadge`](#statusbadge). The app has the statuses and their colors |
 | `nextStep` | Text or elements | Who acts next, and by when |
 | `action` | Elements | The main action, usually a `Button` of the size `sm` |
-| `issue` | Elements | What went wrong, usually an [`IssueMessage`](#issuemessage). It shows under the row, in its whole width |
+| `issue` | Elements | What went wrong, usually a [`StateMessage`](#statemessage) with a `title` and a `fix`. It shows under the row, in its whole width |
 | `icon` | An icon component | An icon before the text, in a box of 40 pixels. See [Icons](#icons). It is decoration |
 | `href` | An address | With it, the title is a link |
 | `onOpen` | `() => void` | With it and no `href`, the title is a button |
@@ -2298,6 +2302,7 @@ import { Button, DocumentRow, IssueMessage, StatusBadge } from "@toraline.tech/u
 - Only the title opens the document. The rest of the row is not pressed, because it can have buttons.
 - The link of the file is a plain `<a download>`. A browser can open a file of another site and not save it: that server has to answer with `Content-Disposition: attachment`.
 - From the breakpoint `sm` on, the status and the action are at the right. On a phone they are under the text.
+- Give `announce={false}` to the message of `issue` when it is there as the page opens, so a list with several problems does not interrupt a screen reader.
 - Put each row inside an `<li>` of a list, usually in a [`Card`](#card). For a record with short texts, see [`ListItem`](#listitem).
 - Keyboard: Tab moves the focus to the title when it opens the document, then to the file, to the action and to the controls of the issue.
 - Main native element: the outermost `<div>`. `className`, every other prop and `ref` go to it. The inner parts have `data-slot`: `row`, `main`, `icon`, `text`, `title`, `meta`, `file`, `download-icon`, `next-step`, `end`, `issue`.
@@ -3170,40 +3175,9 @@ import { Panel, Skeleton, SkeletonGroup, SkeletonValue } from "@toraline.tech/ui
 - Main native element: the `<span>` of `Skeleton` and of `SkeletonValue`, the `<div>` of `SkeletonGroup`. `className`, every other prop and `ref` go to it. `data-slot`: `skeleton`, `skeleton-value`, `skeleton-group`, and `label` on the sentence of the group.
 - The types `SkeletonProps`, `SkeletonValueProps` and `SkeletonGroupProps` are exported. No file has `"use client"`.
 
-### `IssueMessage`
-
-What is wrong with one thing, why, and how to fix it, for example a document that was sent back.
-
-```tsx
-import { Button, IssueMessage } from "@toraline.tech/ui";
-
-<IssueMessage
-  title="Your ID has expired"
-  reason="It expired on March 12, 2026."
-  fix="Upload a current passport or driver's license."
-  action={<Button size="sm" onClick={startUpload}>Upload a new ID</Button>}
-/>
-```
-
-| Prop | Values | Meaning |
-|---|---|---|
-| `title` | Text or elements. Required | What is wrong |
-| `reason` | Text or elements | Why it is wrong |
-| `fix` | Text or elements. Required | How to fix it. It is required, so a problem always has a next step |
-| `action` | Elements | A control 12 pixels under the text, usually a `Button` |
-| `variant` | `"error"` (default), `"warning"` | `error`: the person cannot go on until it is fixed. `warning`: they can |
-| `onClose` | `() => void` | With it, the message has a button with a cross. The app then stops showing the message |
-| `closeLabel` | Text. When missing: `"Close"` | The name of that button for a screen reader |
-
-- It has no `role`, so a page that opens with three problems does not interrupt a screen reader three times. Give `role="alert"` when the message shows after something the person just did.
-- When the message is closed its button goes away, so the app moves the keyboard focus, for example to the title of the list. With several messages, say in `closeLabel` which one the button closes.
-- For a list or a page that failed to load, see [`StateMessage`](#statemessage). For the error of a form control, see [`Field`](#field).
-- Main native element: the `<div>`. `className`, every other prop and `ref` go to it. It has `data-variant`; the inner parts have `data-slot`: `error-icon`, `content`, `title`, `reason`, `fix`, `action`.
-- The list `issueMessageVariants` and the types `IssueMessageProps` and `IssueMessageVariant` are exported. It has no `"use client"`.
-
 ### `StateMessage`
 
-One line that says the state of a list or a page, loading, empty or failed, in a bordered box.
+A message in a bordered box: the state of a list or a page (loading, empty or failed), or what is wrong with one thing, why, and how to fix it.
 
 ```tsx
 import { Button, StateMessage } from "@toraline.tech/ui";
@@ -3218,18 +3192,35 @@ import { Button, StateMessage } from "@toraline.tech/ui";
 >
   The todos could not be loaded.
 </StateMessage>
+
+<StateMessage
+  kind="error"
+  title="Your ID has expired"
+  fix="Upload a current passport or driver's license."
+  action={<Button size="sm" onClick={startUpload}>Upload a new ID</Button>}
+  onClose={hideMessage}
+>
+  It expired on March 12, 2026.
+</StateMessage>
 ```
 
 | Prop | Values | Meaning |
 |---|---|---|
-| `kind` | `loading`, `empty`, `error` | What the message says: the answer is not there yet, the answer has no rows, or the request failed. Required; the list `stateMessageKinds` has the three values |
-| `children` | Text or elements | The text of the message. The library holds no text: the app gives it, translated |
+| `kind` | `loading`, `empty`, `warning`, `error` | What the message says: the answer is not there yet, the answer has no rows, something needs care and the person can go on, or something failed or must be fixed. Required; the list `stateMessageKinds` has the four values |
+| `title` | Text or elements | What is wrong. With it, the texts have 14 pixels, and `warning` and `error` show an icon |
+| `children` | Text or elements. Required | The text of the message. With a `title`, it is the reason. The app gives it, translated |
+| `fix` | Text or elements | How to fix it, under the text |
 | `action` | Elements | A control under the text, for example a button that sends the request again |
+| `onClose` | `() => void` | With it, the message has a button with a cross. The app then stops showing the message |
+| `closeLabel` | Text. When missing: `"Close"` | The name of that button for a screen reader |
+| `announce` | `true` (when missing), `false` | `false`: no `role`, so a screen reader reads the message only when the person gets to it |
 
-- `loading` and `empty` have `role="status"`: a screen reader reads the text when it has time. `error` has `role="alert"`: it reads the text at once.
-- `loading` and `empty` have the quiet colors `border-default bg-surface text-secondary`; `error` has the error colors `border-error bg-error text-error`. The box has the corner `rounded-md`, a padding of 16 pixels, and the action 12 pixels under the text, both at the left.
+- `loading`, `empty` and `warning` have `role="status"`: a screen reader reads the text when it has time. `error` has `role="alert"`: it reads the text at once.
+- For messages that are part of the page, for example one for each document in a list, give `announce={false}`. Without it, each error interrupts a screen reader.
+- When the message is closed its button goes away, so the app moves the keyboard focus, for example to the title of the list. With several messages, say in `closeLabel` which one the button closes.
+- `loading` and `empty` have the quiet colors `border-default bg-surface text-secondary`; `warning` has `border-warning bg-warning text-warning`; `error` has `border-error bg-error text-error`. The box has the corner `rounded-md`, a padding of 16 pixels, and the action 12 pixels under the text, both at the left.
 - `loading` is a text, with no spinner. For gray shapes in the place of the content, see `Skeleton`. For the large form with an icon and a title, see [`EmptyState`](#emptystate).
-- Main native element: the `<div>`. `className`, every other prop and `ref` go to it. It has `data-variant` with the kind. The text is a `<p>` with `data-slot="text"`; the action is rendered as the app gives it.
+- Main native element: the `<div>`. `className`, every other prop and `ref` go to it. It has `data-variant` with the kind. The text is a `<p>` with `data-slot="text"`; the action is rendered as the app gives it. With a `title`, a `fix` or `onClose` there are also the parts `error-icon`, `content`, `texts`, `title` and `fix`.
 - The types `StateMessageProps` and `StateMessageKind` and the list `stateMessageKinds` are exported. It has no `"use client"`.
 
 ### `ActionBar`

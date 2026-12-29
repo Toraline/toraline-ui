@@ -1,11 +1,15 @@
+import { useRef, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { Button, StateMessage, stateMessageKinds } from "@toraline.tech/ui";
 
 /**
- * One line that says the state of a list or a page: loading, empty or failed,
- * in a bordered box, with an optional control under the text. The text comes
- * from the app. "loading" and "empty" have role="status"; "error" has
- * role="alert". For the large form with an icon and a title, see EmptyState.
+ * A message in a bordered box, with an optional control under the text. It says
+ * the state of a list or a page (loading, empty or failed), or what is wrong
+ * with one thing, why, and how to fix it. The text comes from the app.
+ * "loading", "empty" and "warning" have role="status"; "error" has
+ * role="alert"; with announce={false} there is no role. For the large form with
+ * an icon and a title, see EmptyState.
  */
 const meta = {
   title: "Components/StateMessage",
@@ -98,4 +102,109 @@ export const LongText: Story = {
       </div>
     ),
   ],
+};
+
+/**
+ * With a title: what is wrong, why, how to fix it, and the button that starts
+ * the fix. An "error" stops the person until it is fixed. A "warning" does not.
+ */
+export const WithTitleAndFix: Story = {
+  render: () => (
+    <div className="grid gap-4">
+      <StateMessage
+        kind="error"
+        title="Your ID has expired"
+        fix="Upload a current passport or driver's license."
+        action={<Button size="sm">Upload a new ID</Button>}
+      >
+        It expired on March 12, 2026.
+      </StateMessage>
+      <StateMessage
+        kind="warning"
+        title="Your ID expires soon"
+        fix="You can go on. Upload the new one when you have it."
+        action={
+          <Button variant="secondary" size="sm">
+            Upload a new ID
+          </Button>
+        }
+      >
+        It expires on January 20, 2027.
+      </StateMessage>
+    </div>
+  ),
+};
+
+/**
+ * With "onClose" the message has a button with a cross. The story closes the
+ * first message. The app hides it, and moves the keyboard focus to the button
+ * that shows it again.
+ */
+export const CanBeClosed: Story = {
+  render: function CanBeClosed() {
+    const [isOpen, setIsOpen] = useState(true);
+    const showRef = useRef<HTMLButtonElement>(null);
+    return (
+      <div className="grid gap-4">
+        {isOpen ? (
+          <StateMessage
+            kind="error"
+            title="Your ID has expired"
+            fix="Upload a current passport or driver's license."
+            closeLabel="Close: your ID has expired"
+            onClose={() => {
+              setIsOpen(false);
+              showRef.current?.focus();
+            }}
+          >
+            It expired on March 12, 2026.
+          </StateMessage>
+        ) : null}
+        <StateMessage kind="warning" onClose={() => {}} closeLabel="Close: your ID expires soon">
+          Your ID expires soon.
+        </StateMessage>
+        <Button
+          ref={showRef}
+          variant="secondary"
+          size="sm"
+          className="justify-self-start"
+          onClick={() => setIsOpen(true)}
+        >
+          Show the first message again
+        </Button>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Close: your ID has expired" }));
+    await expect(canvas.queryByText("Your ID has expired")).toBeNull();
+    const show = canvas.getByRole("button", { name: "Show the first message again" });
+    await expect(show).toHaveFocus();
+    await userEvent.click(show);
+    await expect(canvas.getByText("Your ID has expired")).toBeVisible();
+  },
+};
+
+/** On a phone 320 pixels wide, a long text and a long word go to the next line. */
+export const SmallScreen: Story = {
+  args: {
+    kind: "error",
+    title: "The file scan_of_my_passport_first_and_second_page_final_version.pdf cannot be read",
+    children: "The names and the dates are not clear enough to be compared with your registration.",
+    fix: "Scan the page again with more light, or take a photo with the whole page inside the picture.",
+    action: <Button size="sm">Upload a new ID</Button>,
+    onClose: fn(),
+  },
+  decorators: [
+    (Story) => (
+      <div className="w-68" data-testid="screen">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const screen = within(canvasElement).getByTestId("screen");
+    await expect(screen.scrollWidth).toBeLessThanOrEqual(screen.clientWidth);
+  },
 };

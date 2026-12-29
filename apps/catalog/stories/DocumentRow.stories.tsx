@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Briefcase, FileSignature, FileText, IdCard, Landmark } from "lucide-react";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { Button, DocumentRow, IssueMessage, StatusBadge } from "@toraline.tech/ui";
+import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/ui";
 
 /** The place a DocumentRow is shown in an app: a <ul> in a card, with one <li> for each document. */
 function DocumentList({ children }: { children: ReactNode }) {
@@ -22,12 +22,15 @@ function DocumentItem({ children }: { children: ReactNode }) {
 const sampleFile = "data:text/plain,An%20example%20file";
 
 const expiredId = (action: ReactNode) => (
-  <IssueMessage
+  <StateMessage
+    kind="error"
+    announce={false}
     title="Your ID has expired"
-    reason="It expired on March 12, 2026."
     fix="Upload a current passport or driver's license."
     action={action}
-  />
+  >
+    It expired on March 12, 2026.
+  </StateMessage>
 );
 
 /**

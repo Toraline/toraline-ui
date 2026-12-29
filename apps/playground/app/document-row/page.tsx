@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
-import { Button, DocumentRow, IssueMessage, StatusBadge } from "@toraline.tech/ui";
+import { Button, DocumentRow, StateMessage, StatusBadge } from "@toraline.tech/ui";
 import { ThemeToggle } from "@toraline.tech/ui/theme";
 
 /** The icon "file" of Lucide (https://lucide.dev, ISC license). */
@@ -36,15 +36,18 @@ export default function DocumentRowPage() {
             meta="Proves who you are"
             status={<StatusBadge label="Needs fix" variant="error" dot />}
             nextStep="Your turn: see what to fix"
-            href="/issue-message"
+            href="/state-message"
             linkComponent={Link}
             issue={
-              <IssueMessage
+              <StateMessage
+                kind="error"
+                announce={false}
                 title="Your ID has expired"
-                reason="It expired on March 12, 2026."
                 fix="Upload a current passport or driver's license."
                 action={<Button size="sm">Upload a new ID</Button>}
-              />
+              >
+                It expired on March 12, 2026.
+              </StateMessage>
             }
           />
         </li>

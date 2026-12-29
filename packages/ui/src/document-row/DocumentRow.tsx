@@ -54,7 +54,10 @@ export type DocumentRowProps = Omit<ComponentProps<"div">, "title" | "children" 
   nextStep?: ReactNode;
   /** The main action, usually a Button of the size "sm". */
   action?: ReactNode;
-  /** What went wrong, usually an IssueMessage. It shows under the row, in its whole width. */
+  /**
+   * What went wrong, usually a StateMessage with a title and a fix. It
+   * shows under the row, in its whole width. Give it announce={false} when it is there as the page opens.
+   */
   issue?: ReactNode;
   /**
    * An icon shown before the text, in a box of 40 pixels: a component that
