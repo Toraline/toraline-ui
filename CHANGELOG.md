@@ -12,6 +12,7 @@ The date of a version is the date in the local time of the person who started th
 
 - IssueMessage: what is wrong with one thing, why, and how to fix it, for example a document that was sent back, with a place for a button, the variants `error` and `warning`, and a button that closes it when the app gives `onClose` (OPS-87).
 - DocumentRow: one document in a list, with its status, its file and a link that downloads it, who acts next, an action, and a place under the row for what went wrong (OPS-89).
+- FileUpload: a form control that takes one file, chosen or dropped on it, with the states empty, sending (with a progress bar or a turning circle), done, failed and disabled. It goes inside `Field`, and `required` works in a native form (OPS-88).
 
 ## 0.4.3 (2026-12-23)
 

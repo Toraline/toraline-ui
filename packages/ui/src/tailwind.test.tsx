@@ -32,6 +32,7 @@ import {
   CheckboxControl,
   CountBadge,
   DecimalInput,
+  FileUpload,
   EmptyState,
   Panel,
   ProgressBar,
@@ -631,6 +632,11 @@ function AppComponentsExamples() {
       <NavTree sections={navSections} currentPath="/orders/open" aria-label="Tree" />
       <NavLink href="/clients" label="Clients" icon={PlusIcon} current />
       <NavLink href="/orders" label="Orders" icon={PlusIcon} badge={3} />
+      {/* OPS-88: FileUpload */}
+      <FileUpload aria-label="An empty file" onFileSelect={() => {}} />
+      <FileUpload aria-label="A file" onFileSelect={() => {}} fileName="id.pdf" fileMeta="2 MB" actions="Remove" />
+      <FileUpload aria-label="A file on its way" onFileSelect={() => {}} fileName="id.pdf" loading />
+      <FileUpload aria-label="Half a file" onFileSelect={() => {}} fileName="id.pdf" loading progress={50} />
       {/* OPS-22: Skeleton */}
       <Skeleton className="h-4 w-40" />
       <SkeletonValue />
