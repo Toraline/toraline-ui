@@ -60,6 +60,14 @@ export default function DocumentRowPage() {
         <li className={itemClass}>
           <DocumentRow
             icon={FileIcon}
+            title="Transfer form"
+            status={<StatusBadge label="Uploaded" variant="info" dot />}
+            nextStep="Saved. We check it after you submit"
+          />
+        </li>
+        <li className={itemClass}>
+          <DocumentRow
+            icon={FileIcon}
             title="Other jobs form"
             status={<StatusBadge label="Checking" variant="info" dot />}
             nextStep="Our turn: we are checking it"
@@ -69,12 +77,12 @@ export default function DocumentRowPage() {
           <DocumentRow
             icon={FileIcon}
             title="Registration form"
-            status={<StatusBadge label="Submitted" variant="info" dot />}
-            nextStep="With the state regulator"
+            status={<StatusBadge label="Signed" variant="success" dot />}
+            nextStep="You signed it on January 5"
           />
         </li>
         <li className={itemClass}>
-          <DocumentRow title="Signed contract, with no icon" status={<StatusBadge label="Verified" variant="success" dot />} />
+          <DocumentRow title="Bank statement, with no icon" status={<StatusBadge label="Verified" variant="success" dot />} />
         </li>
       </ul>
     </main>

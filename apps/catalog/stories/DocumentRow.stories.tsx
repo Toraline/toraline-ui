@@ -67,7 +67,7 @@ type Story = StoryObj<typeof meta>;
 /** A document the person has to upload. */
 export const Default: Story = {};
 
-/** A list with a document in each status: needs fix, needed, checking, submitted and verified. */
+/** A list with a document in each status: needs fix, needed, uploaded, checking, signed and verified. */
 export const EveryStatus: Story = {
   render: () => (
     <DocumentList>
@@ -84,12 +84,22 @@ export const EveryStatus: Story = {
       </DocumentItem>
       <DocumentItem>
         <DocumentRow
-          icon={FileSignature}
+          icon={FileText}
           title="Agreement with your previous firm"
           meta="Shows what you can take with you"
           status={<StatusBadge label="Needed" dot />}
           nextStep="Your turn: upload this document"
           action={<Button size="sm">Upload</Button>}
+        />
+      </DocumentItem>
+      <DocumentItem>
+        <DocumentRow
+          icon={Landmark}
+          title="Transfer form"
+          meta="Moves your accounts to the firm"
+          status={<StatusBadge label="Uploaded" variant="info" dot />}
+          nextStep="Saved. We check it after you submit"
+          href="#transfer"
         />
       </DocumentItem>
       <DocumentItem>
@@ -104,22 +114,22 @@ export const EveryStatus: Story = {
       </DocumentItem>
       <DocumentItem>
         <DocumentRow
-          icon={Landmark}
+          icon={FileSignature}
           title="Registration form"
           meta="Lets you work in your state"
-          status={<StatusBadge label="Submitted" variant="info" dot />}
-          nextStep="With the state regulator. Expected by January 5"
+          status={<StatusBadge label="Signed" variant="success" dot />}
+          nextStep="You signed it on January 5"
           href="#registration"
         />
       </DocumentItem>
       <DocumentItem>
         <DocumentRow
           icon={FileText}
-          title="Signed contract"
-          meta="Your contract with the firm"
+          title="Bank statement"
+          meta="Shows where we pay you"
           status={<StatusBadge label="Verified" variant="success" dot />}
           nextStep="Nothing left to do"
-          href="#contract"
+          href="#bank-statement"
         />
       </DocumentItem>
     </DocumentList>
